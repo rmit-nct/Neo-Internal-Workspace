@@ -1,0 +1,28 @@
+import { format, parseISO } from "date-fns";
+import { enGB } from "date-fns/locale";
+
+// Formats follow the chosen language (docs/DESIGN.md, "Language and formats").
+// English: 5 Dec 2026. Vietnamese: 05/12/2026.
+export function formatDate(isoDate: string, locale: string): string {
+  const date = parseISO(isoDate);
+  return locale === "vi" ? format(date, "dd/MM/yyyy") : format(date, "d MMM yyyy", { locale: enGB });
+}
+
+export function formatFileSize(bytes: number, locale: string): string {
+  const kilobytes = Math.max(1, Math.round(bytes / 1024));
+  const number = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-GB").format(kilobytes);
+  return `${number} KB`;
+}
+
+export function formatList(items: string[], locale: string): string {
+  return new Intl.ListFormat(locale === "vi" ? "vi-VN" : "en-GB", { style: "long", type: "conjunction" }).format(items);
+}
+
+// Two letters for an avatar: first letter of the first and the last word ("Nguyễn Văn A" gives "NA").
+export function initials(fullName: string): string {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : "";
+  return (first + last).toLocaleUpperCase();
+}

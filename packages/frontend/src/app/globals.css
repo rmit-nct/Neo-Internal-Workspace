@@ -1,0 +1,365 @@
+/* Design tokens. This file is the one source of truth. docs/THEME.md describes it, and
+   `node docs/tools/theme-check.mjs contrast|tokens` checks it. Change both in the same pull request. */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --brand-navy: #202944; --brand-teal: #5095AA; --brand-yellow: #F7B73A;
+  --brand-leaf: #2F8A5E; --brand-coral: #D2553F;
+
+  --background: #E8F0FB;  --foreground: #202944;
+  --card: #F8FBFF;        --card-foreground: #202944;
+  --popover: #F8FBFF;     --popover-foreground: #202944;
+  --primary: #202944;     --primary-foreground: #F5F9FD;  --primary-hover: #2E3B63;
+  --secondary: #DDE8F6;   --secondary-foreground: #202944;
+  --muted: #DDE8F6;       --muted-foreground: #44506E;
+  --accent: #D3E6F2;      --accent-foreground: #202944;
+  --link: #386876;
+  --destructive: #B03A2A; --destructive-foreground: #F9FBFD;
+  --border: rgba(32, 41, 68, 0.14);
+  --input: #74829D;
+  --ring: var(--link);
+
+
+  /* Colour has a job (docs/THEME.md, "Status colour system"): yellow = a decision is waiting, and only that gets a fill.
+     Statuses are progress glyphs plus a word: a navy half ring on a yellow disc, a teal disc with a check, a coral
+     disc with a cross. */
+  --status-pending-bg: #F7B73A;  --status-pending-fg: #202944;
+  --status-approved-fg: #386876;
+  --status-rejected-fg: #B03A2A;
+  --status-neutral-bg: #E1E6EF;  --status-neutral-fg: #3D4763;
+  --status-info-bg: #D6E8EE;     --status-info-fg: #2C5A67;
+
+  --chart-1: #202944; --chart-2: #5095AA; --chart-3: #B47A0C; --chart-4: #2F8A5E; --chart-5: #D2553F;
+
+  --shadow-raised: 0 1px 2px rgba(32, 41, 68, 0.08), 0 2px 8px -2px rgba(32, 41, 68, 0.10);
+  --shadow-overlay: 0 16px 40px -12px rgba(32, 41, 68, 0.35);
+  /* the logo's yellow extrusion under a navy tile, plus a soft drop (the navigation bar and the page band) */
+  --shadow-brand: 5px 5px 0 var(--brand-yellow), 0 22px 36px -22px rgba(11, 15, 31, 0.55);
+
+  --plate: #F5F9FD; /* the pale plate the logo sits on */
+  --scrim: rgba(11, 15, 31, 0.55); /* behind sheets and dialogs: navy, never pure black */
+
+  --radius: 10px;
+  --radius-box: 16px; /* also readable at runtime (the @theme inline block below is compiled away) */
+  --duration-fast: 120ms; --duration-base: 160ms; --duration-panel: 200ms; --duration-enter: 320ms;
+  --duration-flash: 800ms; /* fade of the "just changed" highlight only; nothing waits on it */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --z-sticky: 10; --z-header: 20; --z-overlay: 50; --z-toast: 60;
+
+  --showcase-background: #E3EDF9; --showcase-band: #CFDFF1;
+  --tile: #202944; --on-tile: #E3EDF9; --on-tile-soft: #B4BFD6; --tile-accent: #8CC6D6;
+  /* Tile family for the workspace shell and page band (navy in both modes; docs/THEME.md, "Tile surfaces"). */
+  --tile-raised: #2B3659;   /* tracks and segmented controls on a tile */
+  --tile-hover: #2E4963;    /* hovered item on a tile */
+  --tile-input: #8794B3;    /* control edges on a tile (3:1) */
+  --tile-line: rgba(227, 237, 249, 0.16); /* decorative dividers and the tile's own edge */
+  --on-tile-pending: #F7B73A; --on-tile-approved: #8CC6D6; --on-tile-rejected: #F9A894;
+
+  /* Glass: see-through versions of a tile and of the card, for floating layers only (docs/THEME.md, "Glass layers").
+     The alpha is set so the text stays at 4.5:1 over the worst colour that can sit behind it (measured in
+     docs/tools/theme-check.mjs). Never use these on a list, a table or a form. */
+  --glass-tile: rgba(32, 41, 68, 0.88);      /* the navigation bar */
+  --glass-surface: rgba(248, 251, 255, 0.90); /* menus and toasts */
+  --glass-panel: rgba(248, 251, 255, 0.92);   /* the detail sheet and dialogs, which carry long text */
+  --glass-edge: rgba(227, 237, 249, 0.32);    /* the lit edge of a glass tile */
+  --glass-blur: 18px;
+  /* The list: one tinted glass panel behind the whole table (a tint with a lit top edge; nothing lies behind a list
+     to blur), with see-through rows on it. Rows do not blur: one panel per list keeps the cells seamless. */
+  --glass-table: rgba(245, 249, 253, 0.55);
+  --glass-row: rgba(248, 251, 255, 0.78);
+  --glass-row-hover: rgba(211, 230, 242, 0.88);
+}
+
+.dark {
+  --background: #1B2647;  --foreground: #E8F0FB;
+  --card: #25315A;        --card-foreground: #E8F0FB;
+  --popover: #25315A;     --popover-foreground: #E8F0FB;
+  --primary: #E8F0FB;     --primary-foreground: #202944;  --primary-hover: #C6D6EA;
+  --secondary: #2F3C69;   --secondary-foreground: #E8F0FB;
+  --muted: #2F3C69;       --muted-foreground: #BAC5DE;
+  --accent: #2B4A66;      --accent-foreground: #E8F0FB;
+  --link: #8CC6D6;
+  --destructive: #F9A894; --destructive-foreground: #1B2647;
+  --border: rgba(227, 237, 249, 0.14);
+  --input: #8391B6;
+
+
+  --status-pending-bg: #F7B73A;  --status-pending-fg: #202944;
+  --status-approved-fg: #8CC6D6;
+  --status-rejected-fg: #F9A894;
+  --status-neutral-bg: #35426F;  --status-neutral-fg: #D5DCEC;
+  --status-info-bg: #24485C;     --status-info-fg: #A8D6E3;
+
+  --chart-1: #E8F0FB; --chart-2: #6DB2C7; --chart-3: #F7B73A; --chart-4: #4DB383; --chart-5: #EA7A63;
+
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-overlay: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  --shadow-brand: 5px 5px 0 var(--brand-yellow), 0 22px 36px -22px rgba(0, 0, 0, 0.7);
+
+  --showcase-background: #101528; --showcase-band: #1D2644;
+  --scrim: rgba(8, 12, 28, 0.62);
+
+  --glass-tile: rgba(32, 41, 68, 0.84);
+  --glass-surface: rgba(37, 49, 90, 0.82);
+  --glass-panel: rgba(37, 49, 90, 0.92);
+  --glass-table: rgba(227, 237, 249, 0.06);
+  --glass-row: rgba(37, 49, 90, 0.70);
+  --glass-row-hover: rgba(43, 74, 102, 0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; --duration-base: 0ms; --duration-panel: 0ms; --duration-enter: 0ms; --duration-flash: 0ms; }
+}
+
+@theme inline {
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (docs/THEME.md, "Typography"). */
+  --text-xs: 12px;   --text-xs--line-height: 16px;
+  --text-sm: 13px;   --text-sm--line-height: 20px;
+  --text-base: 14px; --text-base--line-height: 20px;
+  --text-md: 16px;   --text-md--line-height: 24px;
+  --text-lg: 18px;   --text-lg--line-height: 26px;
+  --text-xl: 22px;   --text-xl--line-height: 28px;
+  --text-2xl: 28px;  --text-2xl--line-height: 34px;
+  --text-display: 64px; --text-display--line-height: 1; /* one big figure per page, never a heading */
+
+  --color-background: var(--background);   --color-foreground: var(--foreground);
+  --color-card: var(--card);               --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);         --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);         --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);     --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);             --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);           --color-accent-foreground: var(--accent-foreground);
+  --color-link: var(--link);
+  --color-destructive: var(--destructive); --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);           --color-input: var(--input);  --color-ring: var(--ring);
+  --color-plate: var(--plate);             --color-scrim: var(--scrim);
+  --color-brand-yellow: var(--brand-yellow); --color-brand-navy: var(--brand-navy);
+  --color-status-pending-bg: var(--status-pending-bg);   --color-status-pending-fg: var(--status-pending-fg);
+  --color-status-approved-fg: var(--status-approved-fg);
+  --color-status-rejected-fg: var(--status-rejected-fg);
+  --color-status-neutral-bg: var(--status-neutral-bg);   --color-status-neutral-fg: var(--status-neutral-fg);
+  --color-status-info-bg: var(--status-info-bg);         --color-status-info-fg: var(--status-info-fg);
+  --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5);
+  --color-showcase-background: var(--showcase-background); --color-showcase-band: var(--showcase-band);
+  --color-tile: var(--tile); --color-on-tile: var(--on-tile);
+  --color-on-tile-soft: var(--on-tile-soft); --color-tile-accent: var(--tile-accent);
+  --color-tile-raised: var(--tile-raised); --color-tile-hover: var(--tile-hover);
+  --color-tile-input: var(--tile-input);   --color-tile-line: var(--tile-line);
+  --color-on-tile-pending: var(--on-tile-pending); --color-on-tile-approved: var(--on-tile-approved);
+  --color-on-tile-rejected: var(--on-tile-rejected);
+
+  /* The radius rule: 10px controls, 16px containers, pills. Overrides shadcn's multiplied scale. */
+  --radius-sm: var(--radius); --radius-md: var(--radius); --radius-lg: var(--radius);
+  --radius-xl: 16px; --radius-2xl: 16px; --radius-3xl: 16px; --radius-4xl: 16px;
+  --radius-control: var(--radius); --radius-box: 16px;
+
+  --shadow-raised: var(--shadow-raised); --shadow-overlay: var(--shadow-overlay); --shadow-brand: var(--shadow-brand);
+  --ease-standard: var(--ease-standard);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem; /* the fixed navigation bar never covers a focused or scrolled-to element */
+    touch-action: manipulation; /* no double-tap zoom delay */
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--link) 18%, transparent);
+  }
+  h1, h2 {
+    text-wrap: balance;
+  }
+  body {
+    @apply bg-background text-foreground font-sans text-base antialiased;
+  }
+  h1, h2, h3, h4 {
+    line-height: 1.25; /* never below 1.1: Vietnamese stacked accents clip */
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Motion for the recruitment desk (SPEC-recruitment-desk.md, "Design decisions"; docs/THEME.md, "Motion"). CSS only.
+   rise:   one load-in, top to bottom, so the eye reads the header before the rows (hierarchy).
+   settle: a decision just changed this chip (feedback that the click registered).
+   Both are transform and opacity only, and both are switched off under reduced motion. */
+@keyframes niw-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes niw-settle {
+  0% { transform: scale(0.88); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@utility animate-rise {
+  animation: niw-rise var(--duration-enter) var(--ease-standard) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 30ms);
+}
+@utility animate-settle {
+  animation: niw-settle var(--duration-enter) var(--ease-standard) both;
+}
+
+/* A navy tile (the navigation bar and the page band). Inside it the semantic tokens point at the tile family, so
+   shadcn components and text utilities re-theme without a second set of classes (the pattern of index-v5's floating bar).
+   Every pair is measured in docs/tools/theme-check.mjs. */
+@utility tile-scope {
+  color: var(--on-tile);
+  --background: var(--tile);
+  --foreground: var(--on-tile);
+  --muted-foreground: var(--on-tile-soft);
+  --muted: var(--tile-raised);
+  --accent: var(--tile-hover);
+  --accent-foreground: var(--on-tile);
+  --border: var(--tile-line);
+  --input: var(--tile-input);
+  --ring: var(--tile-accent);
+  --link: var(--tile-accent);
+}
+@utility surface-tile {
+  @apply tile-scope;
+  background-color: var(--tile);
+}
+
+/* Glass (docs/THEME.md, "Glass layers"). Floating layers only: the navigation bar, menus, toasts, the detail sheet and
+   dialogs, with a blurred scrim behind the last two. Two fallbacks keep the text readable without blur: a browser
+   without backdrop-filter, and a person who asked for less transparency, both get the solid colour. */
+@utility glass-tile {
+  @apply tile-scope;
+  background-color: var(--glass-tile);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  --border: var(--glass-edge);
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background-color: var(--tile);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--tile);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@utility glass-surface {
+  background-color: var(--glass-surface);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background-color: var(--popover);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@utility glass-panel {
+  background-color: var(--glass-panel);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background-color: var(--card);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The list panel and its rows. The panel is a tint with a lit top edge and a soft shadow; the rows only tint. */
+@utility glass-table {
+  background-color: var(--glass-table);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--plate) 45%, transparent), var(--shadow-raised);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--card);
+  }
+}
+@utility glass-row {
+  background-color: var(--glass-row);
+}
+@utility glass-row-hover {
+  background-color: var(--glass-row-hover);
+}
+
+/* The animated backdrop (SPEC-recruitment-desk.md, "Design decisions"): three soft colour fields drifting slowly behind
+   the workspace, so the glass layers always have something to show. Colours come from existing tokens (teal, sky and
+   deep teal mixed with transparent). Transform only; static under reduced motion. */
+@keyframes niw-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(14vw, 10vh, 0) scale(1.18); }
+}
+@keyframes niw-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-16vw, -12vh, 0) scale(0.92); }
+}
+@keyframes niw-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(0.95); }
+  to { transform: translate3d(-9vw, 13vh, 0) scale(1.22); }
+}
+@utility drift-field {
+  position: absolute;
+  width: 72vmax;
+  height: 72vmax;
+  border-radius: 9999px;
+  opacity: 0.8;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.dark .drift-field { opacity: 0.3; }
+@utility drift-a {
+  top: -26vmax; left: -22vmax;
+  background-image: radial-gradient(closest-side, color-mix(in srgb, var(--brand-teal) 70%, transparent), transparent);
+  animation-name: niw-drift-a; animation-duration: 34s;
+}
+@utility drift-b {
+  bottom: -30vmax; right: -24vmax;
+  background-image: radial-gradient(closest-side, color-mix(in srgb, var(--tile-accent) 75%, transparent), transparent);
+  animation-name: niw-drift-b; animation-duration: 42s;
+}
+@utility drift-c {
+  top: 18vh; left: 34vw;
+  background-image: radial-gradient(closest-side, color-mix(in srgb, var(--link) 42%, transparent), transparent);
+  animation-name: niw-drift-c; animation-duration: 50s;
+}
+
+/* Blur only, for a layer that keeps its own colour (the scrim behind a sheet or dialog, a toast). */
+@utility glass-blur {
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) / 3));
+  backdrop-filter: blur(calc(var(--glass-blur) / 3));
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* flash: a row whose decision just changed glows with the hover surface and fades back (feedback).
+   grow: a split bar's segments grow from the left on first paint (the round's progress reads left to right). */
+@keyframes niw-flash {
+  0% { background-color: var(--glass-row-hover); }
+  100% { background-color: var(--glass-row); }
+}
+@keyframes niw-grow {
+  from { transform: scaleX(0); }
+}
+@utility animate-flash {
+  animation: niw-flash var(--duration-flash) var(--ease-standard) both;
+}
+@utility animate-grow {
+  animation: niw-grow var(--duration-enter) var(--ease-standard) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 60ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-settle, .animate-flash, .animate-grow, .drift-field { animation: none; }
+}

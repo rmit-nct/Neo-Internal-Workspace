@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "NCT Workspace",
+    "applicantsTitle": "Applicants | NCT Workspace"
+  },
+  "ui": {
+    "close": "Close",
+    "skipToContent": "Skip to content"
+  },
+  "shell": {
+    "clubName": "NEO Culture Tech",
+    "applicants": "Applicants",
+    "viewingAs": "Admin",
+    "viewingAsNote": "Sample view, no sign-in yet",
+    "language": "Language",
+    "themeToggle": "Switch between light and dark",
+    "mainNav": "Main navigation",
+    "hideNav": "Hide the navigation bar",
+    "showNav": "Show the navigation bar",
+    "workspaceName": "Internal Workspace"
+  },
+  "status": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "department": {
+    "tech": "Tech",
+    "hr": "HR",
+    "marcom": "Marcom"
+  },
+  "position": {
+    "technology": "Technology",
+    "hr": "HR",
+    "contentWriter": "Content Writer",
+    "contentCreator": "Content Creator",
+    "graphicDesigner": "Graphic Designer",
+    "videoEditor": "Video Editor"
+  },
+  "applicants": {
+    "title": "Applicants",
+    "description": "Review this round's applications. Each department decides on its own.",
+    "round": "CV round",
+    "count": "{count, plural, one {# applicant} other {# applicants}}",
+    "sampleBanner": "Sample data: these are not real applicants. There is no sign-in yet, so you see the Admin view.",
+    "table": {
+      "caption": "Applicants in the CV round, one per row, with each chosen department's decision",
+      "applicant": "Applicant",
+      "choices": "Choices",
+      "study": "Study",
+      "semesterValue": "Semester {n}",
+      "submitted": "Submitted",
+      "cv": "CV",
+      "notChosen": "Not chosen",
+      "openApplicant": "Open the application of {name}",
+      "cvOf": "CV of {name}",
+      "decisionFor": "{department} decision",
+      "firstChoice": "First choice",
+      "secondChoice": "Second choice",
+      "pdf": "PDF",
+      "waitingCount": "{count} waiting"
+    },
+    "detail": {
+      "decisions": "CV round decisions",
+      "cv": "CV",
+      "choices": "Choices",
+      "firstChoice": "First choice",
+      "secondChoice": "Second choice",
+      "personal": "Personal details",
+      "studentEmail": "Student email",
+      "dateOfBirth": "Date of birth",
+      "phone": "Phone",
+      "facebook": "Facebook",
+      "study": "Study",
+      "school": "School",
+      "major": "Major",
+      "semester": "Current semester",
+      "answers": "Answers",
+      "motivation": "Why do you want to join?",
+      "expectations": "What do you expect from the club?",
+      "questions": "Questions for the club",
+      "portfolio": "Portfolio",
+      "openPortfolio": "Open portfolio",
+      "consent": "Consent",
+      "consentGiven": "Agreed to the processing of personal data on {date}",
+      "submittedOn": "Submitted on {date}"
+    },
+    "decision": {
+      "approveFor": "Approve for {department}",
+      "rejectFor": "Reject for {department}",
+      "notDecided": "Not decided yet",
+      "decidedBy": "{who} on {date}",
+      "byManager": "{department} manager",
+      "byAdmin": "Admin",
+      "adminNote": "You are deciding as Admin for {department}.",
+      "oneDecision": "Both choices are in {department}, so {department} makes one decision.",
+      "menuLabel": "{status}. Decide for {department}: {name}"
+    },
+    "reject": {
+      "title": "Reject {name} for {department}?",
+      "ends": "Their application ends for {department}.",
+      "continues": "They stay in the round for {departments}.",
+      "deleted": "No other department is left, so their personal data will be deleted after the rejection email is sent.",
+      "audit": "This is recorded in the audit log.",
+      "cancel": "Cancel",
+      "confirm": "Reject for {department}"
+    },
+    "toast": {
+      "approved": "Approved for {department}",
+      "rejected": "Rejected for {department}",
+      "undo": "Undo",
+      "undone": "Decision undone for {department}"
+    },
+    "cv": {
+      "download": "Download",
+      "open": "Open in a new tab",
+      "loading": "Loading the CV…",
+      "error": "The CV preview could not load. You can still download it.",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "previewLabel": "First page of the CV of {name}"
+    },
+    "tabs": {
+      "label": "Show applicants",
+      "all": "All",
+      "waiting": "Needs a decision",
+      "decided": "Decided"
+    },
+    "empty": {
+      "all": "No applicants in this round yet.",
+      "waiting": "Nothing needs a decision right now.",
+      "decided": "No decisions have been made yet."
+    },
+    "split": {
+      "label": "Where the CV round stands in each department",
+      "total": "{count, plural, one {# applicant} other {# applicants}}",
+      "pending": "{count} pending",
+      "approved": "{count} approved",
+      "rejected": "{count} rejected",
+      "none": "No applicants yet"
+    }
+  }
+}

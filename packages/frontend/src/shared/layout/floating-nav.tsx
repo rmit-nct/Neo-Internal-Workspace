@@ -1,0 +1,110 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { UsersThree } from "@phosphor-icons/react";
+import { cn } from "@/shared/lib/utils";
+import { BrandMark } from "@/shared/components/brand-mark";
+import { LanguageSwitch } from "@/shared/components/language-switch";
+import { ThemeSwitch } from "@/shared/components/theme-switch";
+import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { NAV_COOKIE } from "./nav-cookie";
+
+// Week 1 has one page. More items join as their pages are built; a role only ever sees the items it can use
+// (docs/DESIGN.md, "Navigation and address"). With many items the row scrolls, and small screens show icons only.
+const items = [{ href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree }] as const;
+
+// The floating bar (design source: the floating header of design/landing-page/index-v5.html, without its scroll
+// morph): a navy tile with the logo's yellow extrusion, anchored to the left edge of the content column.
+// Pressing the logo collapses it to the logo alone; the choice is kept in a cookie that the server reads,
+// so a reload does not flash it open.
+export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean }) {
+  const t = useTranslations("shell");
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+
+  function toggle() {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.cookie = `${NAV_COOKIE}=${next ? "collapsed" : "open"}; path=/; max-age=31536000; samesite=lax`;
+  }
+
+  return (
+    <header className="pointer-events-none fixed inset-x-0 top-3 z-(--z-header)">
+      <div className="mx-auto w-full max-w-[1600px] px-4 md:px-8">
+        <nav
+          aria-label={t("mainNav")}
+          className="glass-tile pointer-events-auto inline-flex h-14 max-w-full items-center rounded-box border p-1.5 shadow-brand"
+        >
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={!collapsed}
+            aria-controls="nav-content"
+            title={collapsed ? t("showNav") : t("hideNav")}
+            aria-label={collapsed ? t("showNav") : t("hideNav")}
+            className="group flex h-full shrink-0 items-center gap-3 rounded-control pr-1"
+          >
+            <BrandMark className="size-11 transition-[translate,box-shadow] duration-(--duration-fast) ease-standard group-hover:-translate-0.5 group-hover:shadow-brand" />
+            {!collapsed && (
+              <span translate="no" className="hidden flex-col pr-2 text-left leading-tight lg:flex">
+                <span className="text-base font-bold">{t("clubName")}</span>
+                <span className="text-xs text-muted-foreground">{t("workspaceName")}</span>
+              </span>
+            )}
+          </button>
+
+          {/* grid 0fr to 1fr lets the content slide shut without measuring it; opacity hides it as it goes */}
+          <div
+            id="nav-content"
+            inert={collapsed}
+            className={cn(
+              "grid h-full min-w-0 transition-[grid-template-columns,opacity] duration-(--duration-panel) ease-standard",
+              collapsed ? "grid-cols-[0fr] opacity-0" : "grid-cols-[1fr] opacity-100",
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden pl-1 sm:gap-2">
+              <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
+              <ul className="flex items-center gap-1">
+                {items.map(({ href, labelKey, Icon }) => {
+                  const active = pathname.startsWith(href);
+                  return (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        aria-current={active ? "page" : undefined}
+                        aria-label={t(labelKey)}
+                        className={cn(
+                          "inline-flex h-10 items-center gap-2 rounded-control px-2.5 text-base font-medium whitespace-nowrap transition-colors duration-(--duration-fast) ease-standard sm:px-3",
+                          active
+                            ? "bg-foreground text-background"
+                            : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                        )}
+                      >
+                        <Icon className="size-5" weight={active ? "fill" : "regular"} aria-hidden />
+                        <span className="hidden sm:inline">{t(labelKey)}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
+              <LanguageSwitch />
+              <ThemeSwitch className="size-10" />
+              <Avatar
+                role="img"
+                aria-label={`${t("viewingAs")}. ${t("viewingAsNote")}`}
+                title={t("viewingAsNote")}
+                className="ml-0.5 size-9 shrink-0"
+              >
+                <AvatarFallback className="bg-accent text-sm font-semibold text-foreground">AD</AvatarFallback>
+              </Avatar>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+
+# builds and caches
+.next/
+.turbo/
+.vercel/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+__pycache__/
+*.pyc
+
+# secrets and keys (commit .env.example, never the real file)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# tools: output and files the tools write for themselves
+.playwright-cli/
+design/landing-page/verify/shots/
+packages/frontend/verify/shots/
+# written by `next dev` for AI tools, comes back if deleted
+packages/frontend/AGENTS.md
+
+# logs
+*.log
+
+# editors and Office lock files
+.idea/
+~$*
+.~lock.*#
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+CLAUDE.md

@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "NCT Workspace",
+    "applicantsTitle": "Ứng viên | NCT Workspace"
+  },
+  "ui": {
+    "close": "Đóng",
+    "skipToContent": "Chuyển đến nội dung chính"
+  },
+  "shell": {
+    "clubName": "NEO Culture Tech",
+    "applicants": "Ứng viên",
+    "viewingAs": "Admin",
+    "viewingAsNote": "Giao diện mẫu, chưa có đăng nhập",
+    "language": "Ngôn ngữ",
+    "themeToggle": "Chuyển giữa giao diện sáng và tối",
+    "mainNav": "Điều hướng chính",
+    "hideNav": "Ẩn thanh điều hướng",
+    "showNav": "Hiện thanh điều hướng",
+    "workspaceName": "Internal Workspace"
+  },
+  "status": {
+    "pending": "Chờ duyệt",
+    "approved": "Đã duyệt",
+    "rejected": "Đã từ chối"
+  },
+  "department": {
+    "tech": "Tech",
+    "hr": "HR",
+    "marcom": "Marcom"
+  },
+  "position": {
+    "technology": "Technology",
+    "hr": "HR",
+    "contentWriter": "Content Writer",
+    "contentCreator": "Content Creator",
+    "graphicDesigner": "Graphic Designer",
+    "videoEditor": "Video Editor"
+  },
+  "applicants": {
+    "title": "Ứng viên",
+    "description": "Xem xét hồ sơ của vòng này. Mỗi ban quyết định độc lập.",
+    "round": "Vòng CV",
+    "count": "{count} ứng viên",
+    "sampleBanner": "Dữ liệu mẫu: đây không phải ứng viên thật. Chưa có trang đăng nhập nên bạn đang xem giao diện Admin.",
+    "table": {
+      "caption": "Ứng viên trong vòng CV, mỗi dòng một người, kèm quyết định của từng ban đã chọn",
+      "applicant": "Ứng viên",
+      "choices": "Nguyện vọng",
+      "study": "Học tập",
+      "semesterValue": "Học kỳ {n}",
+      "submitted": "Ngày nộp",
+      "cv": "CV",
+      "notChosen": "Không chọn",
+      "openApplicant": "Mở hồ sơ của {name}",
+      "cvOf": "CV của {name}",
+      "decisionFor": "Quyết định của {department}",
+      "firstChoice": "Nguyện vọng 1",
+      "secondChoice": "Nguyện vọng 2",
+      "pdf": "PDF",
+      "waitingCount": "{count} chờ duyệt"
+    },
+    "detail": {
+      "decisions": "Quyết định vòng CV",
+      "cv": "CV",
+      "choices": "Nguyện vọng",
+      "firstChoice": "Nguyện vọng 1",
+      "secondChoice": "Nguyện vọng 2",
+      "personal": "Thông tin cá nhân",
+      "studentEmail": "Email sinh viên",
+      "dateOfBirth": "Ngày sinh",
+      "phone": "Số điện thoại",
+      "facebook": "Facebook",
+      "study": "Học tập",
+      "school": "Trường",
+      "major": "Chuyên ngành",
+      "semester": "Học kỳ hiện tại",
+      "answers": "Câu trả lời",
+      "motivation": "Vì sao bạn muốn tham gia?",
+      "expectations": "Bạn mong đợi gì từ câu lạc bộ?",
+      "questions": "Câu hỏi cho câu lạc bộ",
+      "portfolio": "Portfolio",
+      "openPortfolio": "Mở portfolio",
+      "consent": "Đồng ý xử lý dữ liệu",
+      "consentGiven": "Đã đồng ý cho xử lý dữ liệu cá nhân ngày {date}",
+      "submittedOn": "Nộp ngày {date}"
+    },
+    "decision": {
+      "approveFor": "Duyệt cho {department}",
+      "rejectFor": "Từ chối cho {department}",
+      "notDecided": "Chưa có quyết định",
+      "decidedBy": "{who}, ngày {date}",
+      "byManager": "Quản lý {department}",
+      "byAdmin": "Admin",
+      "adminNote": "Bạn đang quyết định với vai trò Admin thay cho {department}.",
+      "oneDecision": "Cả hai nguyện vọng đều thuộc {department}, nên {department} chỉ đưa ra một quyết định.",
+      "menuLabel": "{status}. Quyết định cho {department}: {name}"
+    },
+    "reject": {
+      "title": "Từ chối {name} cho {department}?",
+      "ends": "Hồ sơ của ứng viên tại {department} sẽ kết thúc.",
+      "continues": "Ứng viên vẫn tiếp tục ở vòng này với {departments}.",
+      "deleted": "Không còn ban nào khác, nên dữ liệu cá nhân của ứng viên sẽ bị xóa sau khi gửi email từ chối.",
+      "audit": "Thao tác này được ghi vào nhật ký hệ thống.",
+      "cancel": "Hủy",
+      "confirm": "Từ chối cho {department}"
+    },
+    "toast": {
+      "approved": "Đã duyệt cho {department}",
+      "rejected": "Đã từ chối cho {department}",
+      "undo": "Hoàn tác",
+      "undone": "Đã hoàn tác quyết định cho {department}"
+    },
+    "cv": {
+      "download": "Tải xuống",
+      "open": "Mở trong thẻ mới",
+      "loading": "Đang tải CV…",
+      "error": "Không xem trước được CV. Bạn vẫn có thể tải xuống.",
+      "pages": "{count} trang",
+      "previewLabel": "Trang đầu CV của {name}"
+    },
+    "tabs": {
+      "label": "Lọc danh sách ứng viên",
+      "all": "Tất cả",
+      "waiting": "Cần quyết định",
+      "decided": "Đã quyết định"
+    },
+    "empty": {
+      "all": "Vòng này chưa có ứng viên.",
+      "waiting": "Hiện không còn hồ sơ nào cần quyết định.",
+      "decided": "Chưa có quyết định nào."
+    },
+    "split": {
+      "label": "Tiến độ vòng CV của từng ban",
+      "total": "{count} ứng viên",
+      "pending": "{count} chờ duyệt",
+      "approved": "{count} đã duyệt",
+      "rejected": "{count} đã từ chối",
+      "none": "Chưa có ứng viên"
+    }
+  }
+}
