@@ -1,5 +1,7 @@
 # Phase 1 staging
 
+> Historical runbook for the deleted registration-staging branch at `d605405`. Its branch, root startup command and fixture description are obsolete. Use the [README](../README.md) for current setup and [Architecture](ARCHITECTURE.md) for the live applicant desk. Do not follow this runbook to deploy or provision accounts.
+
 The registration form is at `/apply`. Staff sign in at `/staff` to view the semester or open a saved application by ID. Admin can change registration dates and open or close registration. The original `/admin/applicants` page still uses the frontend team's fixtures.
 
 ## Run locally
