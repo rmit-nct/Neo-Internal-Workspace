@@ -5,7 +5,7 @@ import type { z } from "zod";
 const BASE = "/api/phase1";
 
 /** Why a call failed, without the server's own wording (screens write their own, translated text). */
-export type ApiFailure = "signin" | "forbidden" | "notFound" | "failed";
+export type ApiFailure = "signin" | "forbidden" | "notFound" | "rateLimited" | "failed";
 
 export class ApiError extends Error {
   readonly failure: ApiFailure;
@@ -16,7 +16,7 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
     this.failure =
-      status === 401 ? "signin" : status === 403 ? "forbidden" : status === 404 ? "notFound" : "failed";
+      status === 401 ? "signin" : status === 403 ? "forbidden" : status === 404 ? "notFound" : status === 429 ? "rateLimited" : "failed";
   }
 }
 

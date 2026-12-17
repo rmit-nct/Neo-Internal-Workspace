@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle } from "@phosphor-icons/react";
+import { CheckCircle, Tray } from "@phosphor-icons/react";
 import { ApplicantDetailSheet } from "../components/applicant-detail-sheet";
 import { ApplicantList } from "../components/applicant-list";
 import { ApplicantTable } from "../components/applicant-table";
@@ -12,7 +12,7 @@ import { ListMessage, ListSkeleton } from "../components/list-state";
 import { Tabs, TabsList, TabsTrigger, TabCount } from "@/shared/ui/tabs";
 import { departmentCounts, forView, viewCounts, type ListView } from "../applicant-status";
 import { useApplicants } from "../hooks/use-applicants";
-import { useStaffMe } from "../hooks/use-staff-me";
+import { useStaff } from "@/shared/hooks/use-staff";
 import { scopeOf } from "../models/staff";
 import { scopeToDepartment, type ApplicantSummary } from "../models/applicant";
 
@@ -28,7 +28,7 @@ export function ApplicantsView() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { state: listState, retry } = useApplicants();
-  const me = useStaffMe();
+  const me = useStaff();
   // Wait for both answers, so a manager never sees every department for a moment.
   const state =
     listState.status === "ready" && me.status === "loading"
@@ -115,12 +115,15 @@ export function ApplicantsView() {
               style={{ "--i": 3 } as React.CSSProperties}
             >
               <TabsList aria-label={t("tabs.label")} indicatorClassName="bg-foreground"
-                // phones: the row may wrap (Vietnamese labels are long), so the track takes container corners
-                className="flex-wrap gap-0.5 overflow-visible rounded-box p-1.5 sm:flex-nowrap sm:gap-1 sm:overflow-x-auto sm:rounded-full sm:p-1"
+                // Never a scroll container: the bar is at most about 440px wide and its column is never narrower than
+                // that from 640px up, so a scrollbar could only come from a 1px overflow (a wider count badge).
+                // Narrow screens wrap the row instead (Vietnamese labels are long), so the track takes container corners.
+                className="flex-wrap gap-0.5 overflow-visible rounded-box p-1.5 sm:gap-1 sm:rounded-full sm:p-1"
               >
                 {(["all", "waiting", "decided"] as const).map((key) => (
                   <TabsTrigger key={key} value={key} className="gap-1 px-2 data-[state=active]:bg-foreground data-[state=active]:text-background sm:gap-2 sm:px-3.5">
                     {t(`tabs.${key}`)}
+                    {state.status === "ready" && (
                     <TabCount
                       key={counts[key]}
                       className={
@@ -131,6 +134,7 @@ export function ApplicantsView() {
                     >
                       {counts[key]}
                     </TabCount>
+                    )}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -138,7 +142,8 @@ export function ApplicantsView() {
           </div>
 
           <div className="animate-rise min-w-0 lg:border-l lg:pl-12" style={{ "--i": 2 } as React.CSSProperties}>
-            <DepartmentSplit counts={perDepartment} only={only} />
+            {/* No bars until the list has loaded: "0 applicants" would be wrong while loading or after an error. */}
+            {state.status === "ready" && <DepartmentSplit counts={perDepartment} only={only} />}
           </div>
         </div>
       </header>
@@ -152,7 +157,7 @@ export function ApplicantsView() {
           (shown.length === 0 ? (
             <div role="status" className="flex flex-col items-center gap-3 rounded-box border border-dashed py-16 text-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-accent text-link">
-                <CheckCircle className="size-7" weight="fill" aria-hidden />
+                {view === "waiting" ? <CheckCircle className="size-7" weight="fill" aria-hidden /> : <Tray className="size-7" weight="fill" aria-hidden />}
               </span>
               <p className="text-lg font-semibold">{t(`empty.${view}`)}</p>
             </div>

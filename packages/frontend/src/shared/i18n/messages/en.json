@@ -10,14 +10,16 @@
   "shell": {
     "clubName": "NEO Culture Tech",
     "applicants": "Applicants",
-    "viewingAs": "Admin",
-    "viewingAsNote": "Sample view, no sign-in yet",
     "language": "Language",
     "themeToggle": "Switch between light and dark",
     "mainNav": "Main navigation",
     "hideNav": "Hide the navigation bar",
     "showNav": "Show the navigation bar",
-    "workspaceName": "Internal Workspace"
+    "workspaceName": "Internal Workspace",
+    "signedInAs": "Signed in as",
+    "roleAdmin": "Admin",
+    "roleManager": "{department} manager",
+    "roleMember": "Member"
   },
   "status": {
     "pending": "Pending",
@@ -62,6 +64,10 @@
       "failed": {
         "title": "Applicants could not be loaded",
         "hint": "Check your connection and try again."
+      },
+      "rateLimited": {
+        "title": "Too many requests",
+        "hint": "Wait a few minutes, then try again."
       }
     },
     "table": {
@@ -112,7 +118,8 @@
       "notFound": {
         "title": "Application not found",
         "hint": "Check the address, or go back to the list."
-      }
+      },
+      "oneDecision": "Both choices are in {department}, so {department} makes one decision."
     },
     "decision": {
       "approveFor": "Approve for {department}",

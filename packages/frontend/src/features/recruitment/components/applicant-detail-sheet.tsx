@@ -12,7 +12,6 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTi
 import { chosenDepartments, positionDepartment, scopeToDepartment, type Applicant, type Department, type Position } from "../models/applicant";
 import { useApplicant } from "../hooks/use-applicant";
 import { CvSection } from "./cv-section";
-import { DecisionBlock } from "./decision-block";
 
 // The detail panel (R2): decisions first (the reason Admin opened it), then the CV, then the application.
 // It loads the full record itself when `id` is set. Focus: on open it goes to the applicant's name, never to a
@@ -155,29 +154,16 @@ function SheetBody({
             );
           })}
         </ul>
+        {/* Both choices in one department make one decision; say so once, next to the status. */}
+        {bothChoicesOneDepartment && (
+          <p className="text-sm text-muted-foreground">
+            {t("oneDecision", { department: tDept(positionDepartment[applicant.choice1]) })}
+          </p>
+        )}
       </SheetHeader>
 
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="flex flex-col gap-8 p-5">
-          <Section i={0} title={t("decisions")}>
-            <div className="flex flex-col gap-3">
-              {chosen.map((department) => {
-                const decision = applicant.decisions[department];
-                return (
-                  decision && (
-                    <DecisionBlock
-                      key={department}
-                      department={department}
-                      decision={decision}
-                      animateChip={false}
-                      sharedByBothChoices={bothChoicesOneDepartment}
-                    />
-                  )
-                );
-              })}
-            </div>
-          </Section>
-
           <Section i={1} title={t("cv")}>
             <CvSection applicant={applicant} />
           </Section>

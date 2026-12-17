@@ -10,14 +10,16 @@
   "shell": {
     "clubName": "NEO Culture Tech",
     "applicants": "Ứng viên",
-    "viewingAs": "Admin",
-    "viewingAsNote": "Giao diện mẫu, chưa có đăng nhập",
     "language": "Ngôn ngữ",
     "themeToggle": "Chuyển giữa giao diện sáng và tối",
     "mainNav": "Điều hướng chính",
     "hideNav": "Ẩn thanh điều hướng",
     "showNav": "Hiện thanh điều hướng",
-    "workspaceName": "Internal Workspace"
+    "workspaceName": "Internal Workspace",
+    "signedInAs": "Đang đăng nhập với vai trò",
+    "roleAdmin": "Admin",
+    "roleManager": "Quản lý {department}",
+    "roleMember": "Thành viên"
   },
   "status": {
     "pending": "Chờ duyệt",
@@ -62,6 +64,10 @@
       "failed": {
         "title": "Không tải được danh sách ứng viên",
         "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      },
+      "rateLimited": {
+        "title": "Quá nhiều yêu cầu",
+        "hint": "Hãy đợi vài phút rồi thử lại."
       }
     },
     "table": {
@@ -112,7 +118,8 @@
       "notFound": {
         "title": "Không tìm thấy hồ sơ",
         "hint": "Hãy kiểm tra địa chỉ hoặc quay lại danh sách."
-      }
+      },
+      "oneDecision": "Cả hai nguyện vọng đều thuộc {department}, nên {department} chỉ đưa ra một quyết định."
     },
     "decision": {
       "approveFor": "Duyệt cho {department}",

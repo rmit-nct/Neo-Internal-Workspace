@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { apiGet, apiPost } from "@/shared/lib/api";
 import { applicantListSchema, toApplicantSummary } from "../models/applicant-list";
-import { staffSchema, type Staff } from "../models/staff";
 import { applicantDetailSchema, toApplicant } from "../models/applicant-detail";
 import type { Applicant, ApplicantSummary } from "../models/applicant";
 
@@ -35,8 +34,4 @@ const cvLinkSchema = z.object({
 export async function fetchCvLink(id: string, disposition: "inline" | "attachment", signal?: AbortSignal): Promise<string> {
   const link = await apiPost(`/staff/applications/${encodeURIComponent(id)}/cv-link`, { disposition }, cvLinkSchema, signal);
   return link.url;
-}
-
-export function fetchStaffMe(signal?: AbortSignal): Promise<Staff> {
-  return apiGet("/staff/me", staffSchema, signal);
 }

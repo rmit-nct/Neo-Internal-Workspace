@@ -10,6 +10,7 @@ import { BrandMark } from "@/shared/components/brand-mark";
 import { LanguageSwitch } from "@/shared/components/language-switch";
 import { ThemeSwitch } from "@/shared/components/theme-switch";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { useStaff } from "@/shared/hooks/use-staff";
 import { NAV_COOKIE } from "./nav-cookie";
 
 // Week 1 has one page. More items join as their pages are built; a role only ever sees the items it can use
@@ -22,6 +23,19 @@ const items = [{ href: "/admin/applicants", labelKey: "applicants", Icon: UsersT
 // so a reload does not flash it open.
 export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean }) {
   const t = useTranslations("shell");
+  const tDept = useTranslations("department");
+  const staff = useStaff();
+  // The account's role, from the server: "Admin", "Tech manager", "Member". Blank until it is known.
+  const who = staff.status === "ready" ? staff.staff : null;
+  const roleLabel = !who
+    ? ""
+    : who.role === "admin"
+      ? t("roleAdmin")
+      : who.role === "manager" && who.dept
+        ? t("roleManager", { department: tDept(who.dept) })
+        : t("roleMember");
+  // Initials come from the role code, so they read the same in both languages: AD, TM / HM / MM, ME.
+  const initials = !who ? "" : who.role === "admin" ? "AD" : who.role === "manager" && who.dept ? `${who.dept[0].toUpperCase()}M` : "ME";
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
 
@@ -95,11 +109,11 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
               <ThemeSwitch className="size-10" />
               <Avatar
                 role="img"
-                aria-label={`${t("viewingAs")}. ${t("viewingAsNote")}`}
-                title={t("viewingAsNote")}
+                aria-label={roleLabel ? `${t("signedInAs")}: ${roleLabel}` : t("signedInAs")}
+                title={roleLabel || undefined}
                 className="ml-0.5 size-9 shrink-0"
               >
-                <AvatarFallback className="bg-accent text-sm font-semibold text-foreground">AD</AvatarFallback>
+                <AvatarFallback className="bg-accent text-sm font-semibold text-foreground">{initials || "…"}</AvatarFallback>
               </Avatar>
             </div>
           </div>
