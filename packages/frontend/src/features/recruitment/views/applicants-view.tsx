@@ -12,7 +12,9 @@ import { ListMessage, ListSkeleton } from "../components/list-state";
 import { Tabs, TabsList, TabsTrigger, TabCount } from "@/shared/ui/tabs";
 import { departmentCounts, forView, viewCounts, type ListView } from "../applicant-status";
 import { useApplicants } from "../hooks/use-applicants";
-import type { ApplicantSummary } from "../models/applicant";
+import { useStaffMe } from "../hooks/use-staff-me";
+import { scopeOf } from "../models/staff";
+import { scopeToDepartment, type ApplicantSummary } from "../models/applicant";
 
 // The recruitment desk on real data (tracker task 1, tasks/plan.md). The server decides which applicants
 // this account may see; the page shows them. Decisions are not part of this step (they come with the
@@ -25,9 +27,19 @@ export function ApplicantsView() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { state, retry } = useApplicants();
+  const { state: listState, retry } = useApplicants();
+  const me = useStaffMe();
+  // Wait for both answers, so a manager never sees every department for a moment.
+  const state =
+    listState.status === "ready" && me.status === "loading"
+      ? ({ status: "loading" } as const)
+      : listState.status === "ready" && me.status === "error"
+        ? ({ status: "error", failure: me.failure } as const)
+        : listState;
+  const scope = me.status === "ready" ? scopeOf(me.staff) : null;
+  const only = scope ? [scope] : undefined;
 
-  const applicants = state.status === "ready" ? state.applicants : NONE;
+  const applicants = state.status === "ready" ? state.applicants.map((a) => scopeToDepartment(a, scope)) : NONE;
 
   // The open record lives in the address (?applicant=<id>), so it can be shared and Back closes it.
   const selectedId = searchParams.get("applicant");
@@ -126,7 +138,7 @@ export function ApplicantsView() {
           </div>
 
           <div className="animate-rise min-w-0 lg:border-l lg:pl-12" style={{ "--i": 2 } as React.CSSProperties}>
-            <DepartmentSplit counts={perDepartment} />
+            <DepartmentSplit counts={perDepartment} only={only} />
           </div>
         </div>
       </header>
@@ -152,6 +164,7 @@ export function ApplicantsView() {
                 <ApplicantTable
                   applicants={shown}
                   perDepartment={perDepartment}
+                  only={only}
                   selectedId={selectedId}
                   justChanged={null}
                   onOpen={open}
@@ -170,7 +183,7 @@ export function ApplicantsView() {
         )}
       </div>
 
-      <ApplicantDetailSheet id={selectedId} cvBytes={selectedCvBytes} onClose={close} onCloseAutoFocus={returnFocusToRow} />
+      <ApplicantDetailSheet id={selectedId} cvBytes={selectedCvBytes} scope={scope} onClose={close} onCloseAutoFocus={returnFocusToRow} />
     </div>
   );
 }

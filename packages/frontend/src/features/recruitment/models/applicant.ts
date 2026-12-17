@@ -71,3 +71,16 @@ export function chosenDepartments(applicant: Pick<Applicant, "choice1" | "choice
   }
   return list;
 }
+
+/**
+ * A manager sees the status of their own department only (the user's decision, 17/12/2026). Everyone else
+ * (Admin) keeps every department. The server already limits which applicants a manager receives.
+ */
+export function scopeToDepartment<T extends { decisions: Partial<Record<Department, Decision>> }>(
+  applicant: T,
+  department: Department | null,
+): T {
+  if (!department) return applicant;
+  const own = applicant.decisions[department];
+  return { ...applicant, decisions: own ? { [department]: own } : {} };
+}

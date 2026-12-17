@@ -9,7 +9,7 @@ import { Button } from "@/shared/ui/button";
 import { StatusMark } from "@/shared/components/status-mark";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/shared/ui/sheet";
-import { chosenDepartments, positionDepartment, type Applicant, type Position } from "../models/applicant";
+import { chosenDepartments, positionDepartment, scopeToDepartment, type Applicant, type Department, type Position } from "../models/applicant";
 import { useApplicant } from "../hooks/use-applicant";
 import { CvSection } from "./cv-section";
 import { DecisionBlock } from "./decision-block";
@@ -20,11 +20,14 @@ import { DecisionBlock } from "./decision-block";
 export function ApplicantDetailSheet({
   id,
   cvBytes,
+  scope,
   onClose,
   onCloseAutoFocus,
 }: {
   id: string | null;
   cvBytes: number | null;
+  /** A manager's department: only its status shows. Null for Admin. */
+  scope: Department | null;
   onClose: () => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
@@ -52,7 +55,7 @@ export function ApplicantDetailSheet({
       >
         {state.status === "ready" ? (
           <SheetBody
-            applicant={{ ...state.applicant, cv: { ...state.applicant.cv, sizeBytes: cvBytes } }}
+            applicant={scopeToDepartment({ ...state.applicant, cv: { ...state.applicant.cv, sizeBytes: cvBytes } }, scope)}
             titleRef={titleRef}
           />
         ) : (

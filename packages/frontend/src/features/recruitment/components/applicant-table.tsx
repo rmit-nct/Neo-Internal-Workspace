@@ -27,6 +27,7 @@ const stickyName =
 export function ApplicantTable({
   applicants,
   perDepartment,
+  only,
   selectedId,
   justChanged,
   onOpen,
@@ -35,6 +36,8 @@ export function ApplicantTable({
 }: {
   applicants: ApplicantSummary[];
   perDepartment: Record<Department, DecisionCounts>;
+  /** The departments whose columns show (a manager sees their own only). */
+  only?: Department[];
   selectedId: string | null;
   justChanged: string | null;
   onOpen: (id: string) => void;
@@ -53,7 +56,7 @@ export function ApplicantTable({
       <TableHeader>
         <TableRow className="border-0 hover:bg-transparent">
           <TableHead className={cn("min-w-64 pl-4", stickyName)}>{t("applicant")}</TableHead>
-          {departments.map((department) => {
+          {(only ?? departments).map((department) => {
             const waiting = perDepartment[department].pending;
             return (
               <TableHead key={department}>
@@ -127,7 +130,7 @@ export function ApplicantTable({
                 </button>
               </TableCell>
 
-              {departments.map((department) => (
+              {(only ?? departments).map((department) => (
                 <TableCell key={department} className={cn(cell, flash)}>
                   <DecisionCell
                     applicant={applicant}

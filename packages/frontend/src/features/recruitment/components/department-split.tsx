@@ -12,13 +12,14 @@ const order: StatusKey[] = ["pending", "approved", "rejected"];
 // "Partition Bar" (8starlabs), rebuilt on our tokens: one bar split in proportion, with the counts written
 // underneath in the same colours, so the colour is never the only signal. The bar itself is decorative.
 // Segments move with transform only: each spans the bar, is shifted to its start and scaled to its share.
-export function DepartmentSplit({ counts }: { counts: Record<Department, DecisionCounts> }) {
+// `only` limits the bars to the departments the signed-in account may see (a manager sees their own).
+export function DepartmentSplit({ counts, only }: { counts: Record<Department, DecisionCounts>; only?: Department[] }) {
   const t = useTranslations("applicants.split");
   const tDept = useTranslations("department");
 
   return (
     <ul aria-label={t("label")} className="flex flex-col gap-4">
-      {departments.map((department, index) => {
+      {(only ?? departments).map((department, index) => {
         const c = counts[department];
         let start = 0;
         return (

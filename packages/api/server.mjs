@@ -246,7 +246,7 @@ api.use("/staff", limiter(100), async (req, res, next) => {
   next();
 });
 api.get("/staff/me", (req, res) => res.json(req.staff));
-recruitmentRoutes(api, { sql, reject, depts });
+recruitmentRoutes(api, { sql, reject, depts, sign, limiter });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;
