@@ -23,8 +23,9 @@ export function DecisionBlock({
   decision: Decision;
   animateChip: boolean;
   sharedByBothChoices: boolean;
-  onApprove: () => void;
-  onReject: () => void;
+  // Without both handlers the block only reports the status: decisions are hidden, not disabled.
+  onApprove?: () => void;
+  onReject?: () => void;
 }) {
   const t = useTranslations("applicants.decision");
   const tDept = useTranslations("department");
@@ -49,7 +50,9 @@ export function DecisionBlock({
 
       {sharedByBothChoices && <p className="text-sm text-muted-foreground">{t("oneDecision", { department: name })}</p>}
 
-      {decision.status === "pending" ? (
+      {decision.status === "pending" && !(onApprove && onReject) ? (
+        <p className="text-sm text-muted-foreground">{t("notDecided")}</p>
+      ) : decision.status === "pending" ? (
         <>
           <p className="text-sm text-muted-foreground">{t("notDecided")}</p>
           <div className="flex flex-wrap gap-2">

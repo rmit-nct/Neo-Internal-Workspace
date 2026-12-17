@@ -104,7 +104,15 @@
       "openPortfolio": "Mở portfolio",
       "consent": "Đồng ý xử lý dữ liệu",
       "consentGiven": "Đã đồng ý cho xử lý dữ liệu cá nhân ngày {date}",
-      "submittedOn": "Nộp ngày {date}"
+      "submittedOn": "Nộp ngày {date}",
+      "heading": "Hồ sơ ứng tuyển",
+      "description": "Toàn bộ hồ sơ của ứng viên đã chọn.",
+      "loading": "Đang tải hồ sơ",
+      "notProvided": "Không có",
+      "notFound": {
+        "title": "Không tìm thấy hồ sơ",
+        "hint": "Hãy kiểm tra địa chỉ hoặc quay lại danh sách."
+      }
     },
     "decision": {
       "approveFor": "Duyệt cho {department}",

@@ -41,16 +41,17 @@ export type Applicant = {
   email: string;
   dateOfBirth: string;
   phone: string;
-  facebook: string;
+  facebook: string | null;
   school: "TBS" | "SCD" | "SSET";
   major: string;
   semester: number;
   choice1: Position;
   choice2: Position | null;
   submittedOn: string;
-  cv: { fileName: string; url: string; sizeBytes: number };
+  // The CV file itself is fetched through a short-lived link (never stored on the record).
+  cv: { fileName: string; sizeBytes: number | null };
   portfolioUrl: string | null;
-  answers: { motivation: string; expectations: string; questions: string };
+  answers: { motivation: string; expectations: string; questions: string | null };
   consentOn: string;
   decisions: Partial<Record<Department, Decision>>;
 };

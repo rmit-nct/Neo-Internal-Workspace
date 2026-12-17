@@ -1,8 +1,10 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle } from "@phosphor-icons/react";
+import { ApplicantDetailSheet } from "../components/applicant-detail-sheet";
 import { ApplicantList } from "../components/applicant-list";
 import { ApplicantTable } from "../components/applicant-table";
 import { DepartmentSplit } from "../components/department-split";
@@ -14,7 +16,8 @@ import type { ApplicantSummary } from "../models/applicant";
 
 // The recruitment desk on real data (tracker task 1, tasks/plan.md). The server decides which applicants
 // this account may see; the page shows them. Decisions are not part of this step (they come with the
-// CV-decision task), so statuses are read-only and the decision controls are not rendered.
+// CV-decision task), so statuses are read-only and the decision controls are not rendered. The detail panel
+// loads the full record for ?applicant=<id> on its own.
 const NONE: ApplicantSummary[] = [];
 
 export function ApplicantsView() {
@@ -42,6 +45,35 @@ export function ApplicantsView() {
     else params.set("view", next);
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  const lastOpenedId = useRef<string | null>(null);
+  useEffect(() => {
+    if (selectedId) lastOpenedId.current = selectedId;
+  }, [selectedId]);
+
+  // The list row already knows the CV's size; the record itself does not carry it.
+  const selectedCvBytes = applicants.find((a) => a.id === selectedId)?.cv.sizeBytes ?? null;
+
+  function close() {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("applicant");
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  // Back to the row that opened the panel. Table and phone list both render the button (one is hidden by CSS),
+  // so focus the one that is visible.
+  function returnFocusToRow(event: Event) {
+    const id = lastOpenedId.current;
+    if (!id) return;
+    const target = Array.from(document.querySelectorAll<HTMLElement>(`[data-applicant-id="${id}"]`)).find(
+      (el) => el.offsetParent !== null,
+    );
+    if (target) {
+      event.preventDefault();
+      target.focus();
+    }
   }
 
   function open(id: string) {
@@ -137,6 +169,8 @@ export function ApplicantsView() {
           </p>
         )}
       </div>
+
+      <ApplicantDetailSheet id={selectedId} cvBytes={selectedCvBytes} onClose={close} onCloseAutoFocus={returnFocusToRow} />
     </div>
   );
 }

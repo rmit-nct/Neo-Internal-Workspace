@@ -26,3 +26,14 @@ export function initials(fullName: string): string {
   const last = words.length > 1 ? words[words.length - 1][0] : "";
   return (first + last).toLocaleUpperCase();
 }
+
+// The club works in Vietnam time, so a late-evening timestamp keeps its local calendar day (YYYY-MM-DD).
+const vietnamDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+export function toVietnamDay(timestamp: string): string {
+  return vietnamDay.format(new Date(timestamp));
+}

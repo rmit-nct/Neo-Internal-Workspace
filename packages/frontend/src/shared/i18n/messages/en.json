@@ -104,7 +104,15 @@
       "openPortfolio": "Open portfolio",
       "consent": "Consent",
       "consentGiven": "Agreed to the processing of personal data on {date}",
-      "submittedOn": "Submitted on {date}"
+      "submittedOn": "Submitted on {date}",
+      "heading": "Application",
+      "description": "The full application of the selected applicant.",
+      "loading": "Loading the application",
+      "notProvided": "Not provided",
+      "notFound": {
+        "title": "Application not found",
+        "hint": "Check the address, or go back to the list."
+      }
     },
     "decision": {
       "approveFor": "Approve for {department}",

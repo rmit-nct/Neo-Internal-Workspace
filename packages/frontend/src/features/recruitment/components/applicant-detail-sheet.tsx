@@ -1,43 +1,44 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowSquareOut, X } from "@phosphor-icons/react";
-import { formatDate, initials } from "@/shared/lib/format";
+import { ArrowSquareOut, FilePdf, X } from "@phosphor-icons/react";
+import { formatDate, formatFileSize, initials } from "@/shared/lib/format";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { Button } from "@/shared/ui/button";
 import { StatusMark } from "@/shared/components/status-mark";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/shared/ui/sheet";
-import {
-  chosenDepartments,
-  positionDepartment,
-  type Applicant,
-  type Department,
-  type Position,
-} from "../models/applicant";
-import { CvPreview } from "./cv-preview";
+import { chosenDepartments, positionDepartment, type Applicant, type Position } from "../models/applicant";
+import { useApplicant } from "../hooks/use-applicant";
 import { DecisionBlock } from "./decision-block";
 
 // The detail panel (R2): decisions first (the reason Admin opened it), then the CV, then the application.
-// Focus: on open it goes to the applicant's name, never to a decision button, so a stray Enter
-// cannot approve anyone. On close it returns to the row that opened the panel (onCloseAutoFocus).
+// It loads the full record itself when `id` is set. Focus: on open it goes to the applicant's name, never to a
+// decision button, so a stray Enter cannot approve anyone. On close it returns to the row that opened the panel.
 export function ApplicantDetailSheet({
-  applicant,
-  justChanged,
+  id,
+  cvBytes,
   onClose,
   onCloseAutoFocus,
-  onApprove,
-  onReject,
 }: {
-  applicant: Applicant | null;
-  justChanged: string | null;
+  id: string | null;
+  cvBytes: number | null;
   onClose: () => void;
   onCloseAutoFocus: (event: Event) => void;
-  onApprove: (department: Department) => void;
-  onReject: (department: Department) => void;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const { state, retry } = useApplicant(id);
+
+  // The title element changes when the record arrives (loading title, then the applicant's name). Focus follows,
+  // so it never falls back to the panel itself; it still goes to the name and not to a button.
+  useEffect(() => {
+    if (state.status === "ready") titleRef.current?.focus();
+  }, [state.status]);
+  const t = useTranslations("applicants");
+  const tUi = useTranslations("ui");
   return (
-    <Sheet open={applicant !== null} onOpenChange={(open) => !open && onClose()}>
+    <Sheet open={id !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
         showCloseButton={false}
@@ -48,14 +49,46 @@ export function ApplicantDetailSheet({
         }}
         onCloseAutoFocus={onCloseAutoFocus}
       >
-        {applicant && (
+        {state.status === "ready" ? (
           <SheetBody
-            applicant={applicant}
+            applicant={{ ...state.applicant, cv: { ...state.applicant.cv, sizeBytes: cvBytes } }}
             titleRef={titleRef}
-            justChanged={justChanged}
-            onApprove={onApprove}
-            onReject={onReject}
           />
+        ) : (
+          // Loading and failure still need a title and a close button, for screen readers and the keyboard.
+          <div className="flex flex-col gap-4 p-5">
+            <SheetHeader className="p-0">
+              <SheetTitle ref={titleRef} tabIndex={-1} className="text-xl outline-none">
+                {t("detail.heading")}
+              </SheetTitle>
+              <SheetDescription className="sr-only">{t("detail.description")}</SheetDescription>
+            </SheetHeader>
+            {state.status === "error" ? (
+              <div role="alert" className="flex flex-col items-start gap-2">
+                <p className="font-semibold">
+                  {state.failure === "notFound" ? t("detail.notFound.title") : t(`error.${state.failure}.title`)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {state.failure === "notFound" ? t("detail.notFound.hint") : t(`error.${state.failure}.hint`)}
+                </p>
+                <div className="flex gap-2">
+                  {state.failure !== "notFound" && state.failure !== "forbidden" && (
+                    <Button variant="outline" onClick={retry}>{t("retry")}</Button>
+                  )}
+                  <SheetClose asChild>
+                    <Button variant="outline">{tUi("close")}</Button>
+                  </SheetClose>
+                </div>
+              </div>
+            ) : (
+              <div role="status" aria-busy="true" className="flex flex-col gap-3">
+                <span className="sr-only">{t("detail.loading")}</span>
+                <Skeleton aria-hidden className="h-14 rounded-box" />
+                <Skeleton aria-hidden className="h-40 rounded-box" />
+                <Skeleton aria-hidden className="h-24 rounded-box" />
+              </div>
+            )}
+          </div>
         )}
       </SheetContent>
     </Sheet>
@@ -65,20 +98,15 @@ export function ApplicantDetailSheet({
 function SheetBody({
   applicant,
   titleRef,
-  justChanged,
-  onApprove,
-  onReject,
 }: {
   applicant: Applicant;
   titleRef: React.RefObject<HTMLHeadingElement | null>;
-  justChanged: string | null;
-  onApprove: (department: Department) => void;
-  onReject: (department: Department) => void;
 }) {
   const t = useTranslations("applicants.detail");
   const tDept = useTranslations("department");
   const tUi = useTranslations("ui");
   const locale = useLocale();
+  const notProvided = t("notProvided");
   const chosen = chosenDepartments(applicant);
   const bothChoicesOneDepartment =
     applicant.choice2 !== null && positionDepartment[applicant.choice1] === positionDepartment[applicant.choice2];
@@ -117,7 +145,6 @@ function SheetBody({
                   <StatusMark
                     status={decision.status}
                     surface="tile"
-                    className={justChanged === `${applicant.id}:${department}` ? "animate-settle" : undefined}
                   />
                 </li>
               )
@@ -138,10 +165,8 @@ function SheetBody({
                       key={department}
                       department={department}
                       decision={decision}
-                      animateChip={justChanged === `${applicant.id}:${department}`}
+                      animateChip={false}
                       sharedByBothChoices={bothChoicesOneDepartment}
-                      onApprove={() => onApprove(department)}
-                      onReject={() => onReject(department)}
                     />
                   )
                 );
@@ -150,7 +175,13 @@ function SheetBody({
           </Section>
 
           <Section i={1} title={t("cv")}>
-            <CvPreview applicant={applicant} />
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <FilePdf className="size-5 shrink-0 text-destructive" aria-hidden />
+              <span translate="no" className="truncate font-medium">{applicant.cv.fileName}</span>
+              {applicant.cv.sizeBytes !== null && (
+                <span className="shrink-0 text-muted-foreground">{formatFileSize(applicant.cv.sizeBytes, locale)}</span>
+              )}
+            </div>
           </Section>
 
           <Section i={2} title={t("choices")}>
@@ -170,14 +201,18 @@ function SheetBody({
                 <span className="tabular">{applicant.phone}</span>
               </Field>
               <Field label={t("facebook")}>
-                <a
-                  href={applicant.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-link underline-offset-4 hover:underline"
-                >
-                  {applicant.facebook.replace("https://", "")}
-                </a>
+                {applicant.facebook ? (
+                  <a
+                    href={applicant.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-link underline-offset-4 hover:underline"
+                  >
+                    {applicant.facebook.replace(/^https?:\/\//, "")}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">{notProvided}</span>
+                )}
               </Field>
             </dl>
           </Section>
@@ -196,7 +231,7 @@ function SheetBody({
             <dl className="flex flex-col gap-4">
               <Answer label={t("motivation")}>{applicant.answers.motivation}</Answer>
               <Answer label={t("expectations")}>{applicant.answers.expectations}</Answer>
-              <Answer label={t("questions")}>{applicant.answers.questions}</Answer>
+              <Answer label={t("questions")}>{applicant.answers.questions ?? <span className="text-muted-foreground">{notProvided}</span>}</Answer>
             </dl>
           </Section>
 

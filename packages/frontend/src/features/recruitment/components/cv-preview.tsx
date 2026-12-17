@@ -16,7 +16,7 @@ const PdfFirstPage = dynamic(() => import("./pdf-first-page"), {
   loading: () => <Skeleton className="aspect-[1/1.414] w-full rounded-none" />,
 });
 
-export function CvPreview({ applicant }: { applicant: Applicant }) {
+export function CvPreview({ applicant, url }: { applicant: Applicant; url: string }) {
   const t = useTranslations("applicants.cv");
   const locale = useLocale();
   const [pageCount, setPageCount] = useState<number>();
@@ -28,19 +28,19 @@ export function CvPreview({ applicant }: { applicant: Applicant }) {
           <FilePdf className="size-5 shrink-0 text-destructive" aria-hidden />
           <span className="truncate font-medium">{applicant.cv.fileName}</span>
           <span className="shrink-0 text-muted-foreground">
-            {formatFileSize(applicant.cv.sizeBytes, locale)}
+            {applicant.cv.sizeBytes !== null ? formatFileSize(applicant.cv.sizeBytes, locale) : ""}
             {pageCount ? `, ${t("pages", { count: pageCount })}` : ""}
           </span>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
-            <a href={applicant.cv.url} target="_blank" rel="noopener noreferrer">
+            <a href={url} target="_blank" rel="noopener noreferrer">
               <ArrowSquareOut className="size-4" aria-hidden />
               {t("open")}
             </a>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <a href={applicant.cv.url} download={applicant.cv.fileName}>
+            <a href={url} download={applicant.cv.fileName}>
               <DownloadSimple className="size-4" aria-hidden />
               {t("download")}
             </a>
@@ -52,7 +52,7 @@ export function CvPreview({ applicant }: { applicant: Applicant }) {
       <div tabIndex={0} className="max-h-112 overflow-y-auto overscroll-contain rounded-box border">
 
         <PdfFirstPage
-          url={applicant.cv.url}
+          url={url}
           label={t("previewLabel", { name: applicant.fullName })}
           onPageCount={setPageCount}
         />

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toVietnamDay } from "@/shared/lib/format";
 import { chosenDepartments, positions, type ApplicantSummary, type Decision, type Department } from "./applicant";
 
 // The list endpoint's JSON (GET /api/phase1/staff/applications), checked before any screen uses it.
@@ -25,14 +26,6 @@ export const applicantListSchema = z.object({
 
 type ApplicantRow = z.output<typeof row>;
 
-// The club works in Vietnam time, so a late-evening submission keeps its local calendar day.
-const vietnamDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
 export function toApplicantSummary(item: ApplicantRow): ApplicantSummary {
   // The server has no per-department decisions yet (they arrive with the CV-decision task), so every
   // department the applicant chose is still waiting.
@@ -47,7 +40,7 @@ export function toApplicantSummary(item: ApplicantRow): ApplicantSummary {
     semester: Number(item.semester),
     choice1: item.choice1,
     choice2: item.choice2,
-    submittedOn: vietnamDay.format(new Date(item.submittedAt)),
+    submittedOn: toVietnamDay(item.submittedAt),
     cv: { fileName: item.cvName ?? "cv.pdf", sizeBytes: item.cvBytes },
     decisions,
   };
