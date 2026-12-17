@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: nct-workspace-staging
+    branch: phase1/registration-staging
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/phase1/health
+    envVars:
+      - key: APP_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

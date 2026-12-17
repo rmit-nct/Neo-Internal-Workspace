@@ -1,0 +1,142 @@
+// Exercises the actual Express handlers with a complete multipart request and a local test inbox.
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { randomInt } from "node:crypto";
+import { inject } from "light-my-request";
+import { PDFDocument } from "pdf-lib";
+
+if (
+  process.env.NODE_ENV === "production" ||
+  process.env.DATABASE_URL ||
+  process.env.RESEND_API_KEY
+)
+  throw Error("Use an isolated local test store.");
+process.env.API_ONLY = "1";
+process.env.NIW_IN_PROCESS_TEST = "1";
+process.env.NIW_LOCAL_DIR = path.resolve(
+  process.env.NIW_LOCAL_DIR || ".niw-local/demo",
+);
+await mkdir(process.env.NIW_LOCAL_DIR, { recursive: true });
+const { app } = await import("./server.mjs");
+const accounts = Object.fromEntries(
+  (
+    await readFile(
+      path.join(process.env.NIW_LOCAL_DIR, "test-accounts.txt"),
+      "utf8",
+    )
+  )
+    .trim()
+    .split("\n")
+    .map((line) => line.split(" ")),
+);
+const req = (method, route, body, extra = {}) =>
+  inject(app, {
+    method,
+    url: "/api/phase1" + route,
+    headers: extra,
+    payload: body,
+  });
+const auth = (name) => ({
+  authorization:
+    "Basic " + Buffer.from(name + ":" + accounts[name]).toString("base64"),
+});
+const json = { "content-type": "application/json" };
+const doc = await PDFDocument.create();
+doc.addPage().drawText("NCT staging | Synthetic applicant CV");
+const cv = Buffer.from(await doc.save());
+const email = "s" + randomInt(1000000, 10000000) + "@rmit.edu.vn";
+const fields = {
+  email,
+  fullName: "Demo Minh An",
+  dateOfBirth: "2006-03-14",
+  phone: "0900000000",
+  school: "SSET",
+  major: "Computer Science",
+  semester: "2",
+  choice1: "technology",
+  choice2: "graphicDesigner",
+  portfolioUrl: "https://example.org/demo-portfolio",
+  motivation: "Build a club registration form.",
+  expectations: "Learn team development.",
+  consent: "yes",
+};
+async function submit(overrides = {}, pdf = cv, name = "demo.pdf") {
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ ...fields, ...overrides }))
+    form.set(k, v);
+  form.set("cv", new Blob([pdf], { type: "application/pdf" }), name);
+  const request = new Request("http://localhost/", {
+    method: "POST",
+    body: form,
+  });
+  return req(
+    "POST",
+    "/applications",
+    Buffer.from(await request.arrayBuffer()),
+    { "content-type": request.headers.get("Content-Type") },
+  );
+}
+function check(r, expected) {
+  assert.equal(r.statusCode, expected, r.body.slice(0, 350));
+  return r;
+}
+check(await req("GET", "/health"), 200);
+for (const name of Object.keys(accounts))
+  check(await req("GET", "/staff/me", null, auth(name)), 200);
+const term = check(await req("GET", "/semester"), 200).json();
+const update = (opened, user) =>
+  req(
+    "PUT",
+    "/staff/semester",
+    JSON.stringify({ starts: term.starts, ends: term.ends, opened }),
+    { ...auth(user), ...json },
+  );
+check(await update(false, "tech-manager"), 403);
+check(await update(false, "admin"), 200);
+try {
+  check(await req("POST", "/codes", JSON.stringify({ email }), json), 409);
+} finally {
+  check(await update(true, "admin"), 200);
+}
+check(
+  await req(
+    "POST",
+    "/codes",
+    JSON.stringify({ email: "tester@example.org" }),
+    json,
+  ),
+  400,
+);
+check(await req("POST", "/codes", JSON.stringify({ email }), json), 202);
+fields.code = await readFile(
+  path.join(process.env.NIW_LOCAL_DIR, email + ".mail"),
+  "utf8",
+);
+check(await submit({ portfolioUrl: "" }), 400);
+check(await submit({ consent: "no" }), 400);
+check(await submit({}, Buffer.from("fake file"), "wrong.docx"), 400);
+check(await submit({}, Buffer.alloc(10 * 1024 * 1024 + 1)), 413);
+check(
+  await submit({ code: fields.code === "000000" ? "111111" : "000000" }),
+  401,
+);
+const result = check(await submit(), 201).json();
+check(await submit(), 401);
+const detail = "/staff/applications/" + result.id;
+assert.equal(
+  check(await req("GET", detail, null, auth("admin")), 200).json().email,
+  email,
+);
+for (const who of ["admin", "tech-manager", "marcom-manager"])
+  assert.deepEqual(
+    check(await req("GET", detail + "/cv", null, auth(who)), 200).rawPayload,
+    cv,
+  );
+check(await req("GET", detail + "/cv"), 401);
+check(await req("GET", detail + "/cv", null, auth("hr-manager")), 404);
+check(await req("GET", detail + "/cv", null, auth("tech-member")), 403);
+console.log(
+  "PASS: seven seeded accounts, semester controls, student email challenge, form and upload validation, OTP replay rejection, application persistence and role-scoped private CV. Local test inbox only.",
+);
+console.log("Application ID: " + result.id);

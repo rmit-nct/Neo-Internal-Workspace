@@ -1,0 +1,20 @@
+{
+  "name": "@niw/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "multer": "^2.1.1",
+    "pg": "^8.16.0",
+    "@electric-sql/pglite": "^0.3.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "light-my-request": "^6.6.0"
+  }
+}

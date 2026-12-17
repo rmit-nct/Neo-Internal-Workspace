@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "turbo run dev --filter=@niw/frontend",
     "build": "turbo run build",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "dev:staging": "node packages/api/server.mjs",
+    "start": "node packages/api/server.mjs"
   },
   "devDependencies": {
     "turbo": "^2.11.13"
