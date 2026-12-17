@@ -1,0 +1,30 @@
+import type { z } from "zod";
+
+// The one place the app talks to the API. In staging and in local runs Express serves the pages and
+// the API on one origin, so a relative URL works and the browser's staff sign-in covers every call.
+const BASE = "/api/phase1";
+
+/** Why a call failed, without the server's own wording (screens write their own, translated text). */
+export type ApiFailure = "signin" | "forbidden" | "notFound" | "failed";
+
+export class ApiError extends Error {
+  readonly failure: ApiFailure;
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`API request failed (${status})`);
+    this.name = "ApiError";
+    this.status = status;
+    this.failure =
+      status === 401 ? "signin" : status === 403 ? "forbidden" : status === 404 ? "notFound" : "failed";
+  }
+}
+
+/** GET a JSON resource and check its shape. A response that does not match the schema counts as a failed call. */
+export async function apiGet<S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal): Promise<z.output<S>> {
+  const response = await fetch(BASE + path, { cache: "no-store", signal });
+  if (!response.ok) throw new ApiError(response.status);
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) throw new ApiError(502);
+  return parsed.data;
+}

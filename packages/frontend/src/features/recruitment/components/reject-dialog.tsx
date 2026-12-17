@@ -12,7 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
-import { chosenDepartments, type Applicant, type Department } from "../sample-applicants";
+import { chosenDepartments, type Applicant, type Department } from "../models/applicant";
 
 export type RejectTarget = { applicant: Applicant; department: Department };
 

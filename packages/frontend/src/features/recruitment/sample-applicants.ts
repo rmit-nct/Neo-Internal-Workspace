@@ -1,67 +1,9 @@
-// SAMPLE DATA ONLY. Week 1 has no backend: the view reads these records directly.
-// When the backend exists, a service and model replace this file (SPEC-recruitment-desk.md).
+// SAMPLE DATA ONLY. Not used by the page since the list reads the real API (tasks/plan.md); kept for the
+// verify scripts and for demos. The types and rules live in models/applicant.ts.
 // Records come from tasks/recruitment-admin-plan.md. Record 9 (Đỗ Văn I) is spam-marked and is left
 // out, because the Spam tab is not part of week 1.
 
-export type Department = "tech" | "hr" | "marcom";
-
-export type Position =
-  | "technology"
-  | "hr"
-  | "contentWriter"
-  | "contentCreator"
-  | "graphicDesigner"
-  | "videoEditor";
-
-// Positions and their department (BR-10, proposal §2).
-export const positionDepartment: Record<Position, Department> = {
-  technology: "tech",
-  hr: "hr",
-  contentWriter: "marcom",
-  contentCreator: "marcom",
-  graphicDesigner: "marcom",
-  videoEditor: "marcom",
-};
-
-export const departments: Department[] = ["tech", "hr", "marcom"];
-
-export type DecisionStatus = "pending" | "approved" | "rejected";
-
-export type Decision = {
-  status: DecisionStatus;
-  decidedBy?: "manager" | "admin";
-  decidedOn?: string; // ISO date
-};
-
-export type Applicant = {
-  id: string;
-  fullName: string;
-  email: string;
-  dateOfBirth: string;
-  phone: string;
-  facebook: string;
-  school: "TBS" | "SCD" | "SSET";
-  major: string;
-  semester: number;
-  choice1: Position;
-  choice2: Position | null;
-  submittedOn: string;
-  cv: { fileName: string; url: string; sizeBytes: number };
-  portfolioUrl: string | null;
-  answers: { motivation: string; expectations: string; questions: string };
-  consentOn: string;
-  decisions: Partial<Record<Department, Decision>>;
-};
-
-/** The departments an applicant chose, in choice order, each once (both Marcom choices make one decision). */
-export function chosenDepartments(applicant: Pick<Applicant, "choice1" | "choice2">): Department[] {
-  const list = [positionDepartment[applicant.choice1]];
-  if (applicant.choice2) {
-    const second = positionDepartment[applicant.choice2];
-    if (!list.includes(second)) list.push(second);
-  }
-  return list;
-}
+import type { Applicant, Decision, DecisionStatus } from "./models/applicant";
 
 const sampleCv = { fileName: "sample-cv.pdf", url: "/samples/sample-cv.pdf", sizeBytes: 1680 };
 

@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/utils";
 import { statusTone, toneEdge } from "@/shared/lib/status";
 import { StatusMark } from "@/shared/components/status-mark";
 import { Button } from "@/shared/ui/button";
-import type { Decision, Department } from "../sample-applicants";
+import type { Decision, Department } from "../models/applicant";
 
 // One block per chosen department (FR-35, BR-12). Working assumption, recorded in the spec:
 // Admin may decide for any department; a manager would see only their own department's block.

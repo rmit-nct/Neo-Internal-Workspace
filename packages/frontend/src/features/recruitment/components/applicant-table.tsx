@@ -9,7 +9,7 @@ import { StatusMark } from "@/shared/components/status-mark";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
-import { departments, type Applicant, type Department } from "../sample-applicants";
+import { departments, type ApplicantSummary, type Department } from "../models/applicant";
 import { needsDecision, type DecisionCounts } from "../applicant-status";
 import { ChoiceList } from "./choice-list";
 import { StatusMenu } from "./status-menu";
@@ -33,13 +33,14 @@ export function ApplicantTable({
   onApprove,
   onReject,
 }: {
-  applicants: Applicant[];
+  applicants: ApplicantSummary[];
   perDepartment: Record<Department, DecisionCounts>;
   selectedId: string | null;
   justChanged: string | null;
   onOpen: (id: string) => void;
-  onApprove: (id: string, department: Department) => void;
-  onReject: (id: string, department: Department) => void;
+  // Without both handlers a pending status is a plain mark: decisions are hidden, not disabled.
+  onApprove?: (id: string, department: Department) => void;
+  onReject?: (id: string, department: Department) => void;
 }) {
   const t = useTranslations("applicants.table");
   const tDept = useTranslations("department");
@@ -133,8 +134,8 @@ export function ApplicantTable({
                     department={department}
                     animate={justChanged === `${applicant.id}:${department}`}
                     notChosenLabel={t("notChosen")}
-                    onApprove={() => onApprove(applicant.id, department)}
-                    onReject={() => onReject(applicant.id, department)}
+                    onApprove={onApprove && (() => onApprove(applicant.id, department))}
+                    onReject={onReject && (() => onReject(applicant.id, department))}
                   />
                 </TableCell>
               ))}
@@ -194,17 +195,17 @@ function DecisionCell({
   onApprove,
   onReject,
 }: {
-  applicant: Applicant;
+  applicant: ApplicantSummary;
   department: Department;
   animate: boolean;
   notChosenLabel: string;
-  onApprove: () => void;
-  onReject: () => void;
+  onApprove?: () => void;
+  onReject?: () => void;
 }) {
   const decision = applicant.decisions[department];
   if (!decision) return <span className="sr-only">{notChosenLabel}</span>;
   const settle = animate ? "animate-settle" : undefined;
-  if (decision.status === "pending") {
+  if (decision.status === "pending" && onApprove && onReject) {
     return (
       <StatusMenu
         applicantId={applicant.id}

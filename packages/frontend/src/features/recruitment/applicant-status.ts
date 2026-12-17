@@ -1,14 +1,14 @@
-import { chosenDepartments, departments, type Applicant, type Department } from "./sample-applicants";
+import { chosenDepartments, departments, type ApplicantSummary, type Department } from "./models/applicant";
 
 export type ListView = "all" | "waiting" | "decided";
 
 // An applicant needs a decision while any department they chose is still pending (BR-12: each decides alone).
-export function needsDecision(applicant: Applicant): boolean {
+export function needsDecision(applicant: ApplicantSummary): boolean {
   return chosenDepartments(applicant).some((department) => applicant.decisions[department]?.status === "pending");
 }
 
 // "All" lists the work first: applicants who still need a decision, then the decided ones (order kept inside each).
-export function forView(applicants: Applicant[], view: ListView): Applicant[] {
+export function forView(applicants: ApplicantSummary[], view: ListView): ApplicantSummary[] {
   const waiting = applicants.filter(needsDecision);
   const decided = applicants.filter((applicant) => !needsDecision(applicant));
   if (view === "waiting") return waiting;
@@ -20,7 +20,7 @@ export type DecisionCounts = { pending: number; approved: number; rejected: numb
 
 // Per department, the decisions of everyone who chose it (first or second choice). Feeds the split bars
 // in the page band and the waiting count in each department's column header.
-export function departmentCounts(applicants: Applicant[]): Record<Department, DecisionCounts> {
+export function departmentCounts(applicants: ApplicantSummary[]): Record<Department, DecisionCounts> {
   const out = Object.fromEntries(
     departments.map((d) => [d, { pending: 0, approved: 0, rejected: 0, total: 0 }]),
   ) as Record<Department, DecisionCounts>;
@@ -35,7 +35,7 @@ export function departmentCounts(applicants: Applicant[]): Record<Department, De
   return out;
 }
 
-export function viewCounts(applicants: Applicant[]): Record<ListView, number> {
+export function viewCounts(applicants: ApplicantSummary[]): Record<ListView, number> {
   const waiting = applicants.filter(needsDecision).length;
   return { all: applicants.length, waiting, decided: applicants.length - waiting };
 }

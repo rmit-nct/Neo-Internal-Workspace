@@ -43,6 +43,27 @@
     "round": "CV round",
     "count": "{count, plural, one {# applicant} other {# applicants}}",
     "sampleBanner": "Sample data: these are not real applicants. There is no sign-in yet, so you see the Admin view.",
+    "loading": "Loading applicants",
+    "retry": "Try again",
+    "truncated": "Showing {shown} of {total} applicants.",
+    "error": {
+      "signin": {
+        "title": "Sign in to see applicants",
+        "hint": "Sign in with an account that has access, then try again."
+      },
+      "forbidden": {
+        "title": "You do not have access to applicants",
+        "hint": "Only Admin and department managers can open this page."
+      },
+      "notFound": {
+        "title": "Applicants could not be found",
+        "hint": "Check the address and try again."
+      },
+      "failed": {
+        "title": "Applicants could not be loaded",
+        "hint": "Check your connection and try again."
+      }
+    },
     "table": {
       "caption": "Applicants in the CV round, one per row, with each chosen department's decision",
       "applicant": "Applicant",

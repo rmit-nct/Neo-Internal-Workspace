@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { positionDepartment, type Applicant, type Position } from "../sample-applicants";
+import { positionDepartment, type Applicant, type Position } from "../models/applicant";
 
 // First choice on line one, second choice (quieter) on line two. Order and tone carry the meaning, and
 // screen readers hear "First choice:" and "Second choice:". The department is shown only when it

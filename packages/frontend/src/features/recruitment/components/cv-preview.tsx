@@ -7,7 +7,7 @@ import { ArrowSquareOut, DownloadSimple, FilePdf } from "@phosphor-icons/react";
 import { formatFileSize } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
-import type { Applicant } from "../sample-applicants";
+import type { Applicant } from "../models/applicant";
 
 // In-page preview of the CV's first page, plus Download and Open (FR-32).
 // The sample file is public; the real one will come from private storage through a short-lived link.

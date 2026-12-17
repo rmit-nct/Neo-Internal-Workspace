@@ -13,7 +13,7 @@ import {
   type Applicant,
   type Department,
   type Position,
-} from "../sample-applicants";
+} from "../models/applicant";
 import { CvPreview } from "./cv-preview";
 import { DecisionBlock } from "./decision-block";
 

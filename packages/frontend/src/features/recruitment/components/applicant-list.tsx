@@ -7,7 +7,7 @@ import { formatDate, initials } from "@/shared/lib/format";
 import { waitingEdge } from "@/shared/lib/status";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { StatusMark } from "@/shared/components/status-mark";
-import { chosenDepartments, type Applicant } from "../sample-applicants";
+import { chosenDepartments, type ApplicantSummary } from "../models/applicant";
 import { needsDecision } from "../applicant-status";
 import { ChoiceList } from "./choice-list";
 
@@ -20,7 +20,7 @@ export function ApplicantList({
   justChanged,
   onOpen,
 }: {
-  applicants: Applicant[];
+  applicants: ApplicantSummary[];
   selectedId: string | null;
   justChanged: string | null;
   onOpen: (id: string) => void;

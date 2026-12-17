@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/shared/lib/utils";
 import { toneOnTile, toneTextOnTile, type StatusKey } from "@/shared/lib/status";
-import { departments, type Department } from "../sample-applicants";
+import { departments, type Department } from "../models/applicant";
 import type { DecisionCounts } from "../applicant-status";
 
 const order: StatusKey[] = ["pending", "approved", "rejected"];

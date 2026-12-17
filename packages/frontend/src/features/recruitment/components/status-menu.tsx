@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import type { Department } from "../sample-applicants";
+import type { Department } from "../models/applicant";
 
 // A pending status in the table is also the decision control (pattern: the status pickers of Linear and Notion,
 // built on shadcn DropdownMenu). Approve acts at once with Undo in a toast; Reject opens the confirm dialog.

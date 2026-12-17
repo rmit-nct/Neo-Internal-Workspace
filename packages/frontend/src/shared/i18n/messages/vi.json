@@ -43,6 +43,27 @@
     "round": "Vòng CV",
     "count": "{count} ứng viên",
     "sampleBanner": "Dữ liệu mẫu: đây không phải ứng viên thật. Chưa có trang đăng nhập nên bạn đang xem giao diện Admin.",
+    "loading": "Đang tải danh sách ứng viên",
+    "retry": "Thử lại",
+    "truncated": "Đang hiển thị {shown} trên tổng số {total} ứng viên.",
+    "error": {
+      "signin": {
+        "title": "Đăng nhập để xem ứng viên",
+        "hint": "Hãy đăng nhập bằng tài khoản có quyền truy cập, rồi thử lại."
+      },
+      "forbidden": {
+        "title": "Bạn không có quyền xem ứng viên",
+        "hint": "Chỉ Admin và trưởng ban mới mở được trang này."
+      },
+      "notFound": {
+        "title": "Không tìm thấy danh sách ứng viên",
+        "hint": "Hãy kiểm tra lại địa chỉ rồi thử lại."
+      },
+      "failed": {
+        "title": "Không tải được danh sách ứng viên",
+        "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
     "table": {
       "caption": "Ứng viên trong vòng CV, mỗi dòng một người, kèm quyết định của từng ban đã chọn",
       "applicant": "Ứng viên",
