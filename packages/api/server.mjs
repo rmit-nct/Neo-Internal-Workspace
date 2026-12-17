@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { connect, live, localDir } from "./database.mjs";
+import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
 
 const { sql, sign } = await connect();
 export const app = express();
@@ -245,6 +246,7 @@ api.use("/staff", limiter(100), async (req, res, next) => {
   next();
 });
 api.get("/staff/me", (req, res) => res.json(req.staff));
+recruitmentRoutes(api, { sql, reject, depts });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;
@@ -273,14 +275,12 @@ api.get(
     if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(req.params.id))
       reject("Unknown application.", 404);
     const cv = req.path.endsWith("/cv");
-    const choices = Object.keys(depts).filter(
-      (k) => depts[k] === req.staff.dept,
-    );
+    const { all, choices } = visibleScope(req.staff, depts);
     const [row] = await sql(
       "SELECT " +
         (cv ? "cv" : "id,term,email,fields,verified") +
         " FROM niw_private.applications WHERE id=$1 AND ($2 OR fields->>'choice1'=ANY($3::text[]) OR fields->>'choice2'=ANY($3::text[]))",
-      [req.params.id, req.staff.role === "admin", choices],
+      [req.params.id, all, choices],
     );
     if (!row) reject("Unknown application.", 404);
     if (cv)
