@@ -146,7 +146,8 @@
       "loading": "Loading the CV…",
       "error": "The CV preview could not load. You can still download it.",
       "pages": "{count, plural, one {# page} other {# pages}}",
-      "previewLabel": "First page of the CV of {name}"
+      "previewLabel": "First page of the CV of {name}",
+      "linkFailed": "The CV link could not be created. Try again."
     },
     "tabs": {
       "label": "Show applicants",

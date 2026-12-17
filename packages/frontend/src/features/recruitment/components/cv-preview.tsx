@@ -16,7 +16,19 @@ const PdfFirstPage = dynamic(() => import("./pdf-first-page"), {
   loading: () => <Skeleton className="aspect-[1/1.414] w-full rounded-none" />,
 });
 
-export function CvPreview({ applicant, url }: { applicant: Applicant; url: string }) {
+// `url` is the inline link for the preview. Open and Download ask for a fresh link when pressed (a link lives about
+// a minute), so the page does not hold old ones.
+export function CvPreview({
+  applicant,
+  url,
+  onOpen,
+  onDownload,
+}: {
+  applicant: Applicant;
+  url: string;
+  onOpen: () => void;
+  onDownload: () => void;
+}) {
   const t = useTranslations("applicants.cv");
   const locale = useLocale();
   const [pageCount, setPageCount] = useState<number>();
@@ -33,23 +45,19 @@ export function CvPreview({ applicant, url }: { applicant: Applicant; url: strin
           </span>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              <ArrowSquareOut className="size-4" aria-hidden />
-              {t("open")}
-            </a>
+          <Button variant="outline" size="sm" onClick={onOpen}>
+            <ArrowSquareOut className="size-4" aria-hidden />
+            {t("open")}
           </Button>
-          <Button variant="outline" size="sm" asChild>
-            <a href={url} download={applicant.cv.fileName}>
-              <DownloadSimple className="size-4" aria-hidden />
-              {t("download")}
-            </a>
+          <Button variant="outline" size="sm" onClick={onDownload}>
+            <DownloadSimple className="size-4" aria-hidden />
+            {t("download")}
           </Button>
         </div>
       </div>
       {/* A fixed-height frame: the CV scrolls inside it, so the application below stays close. */}
       {/* tabIndex: a scrollable frame must be reachable by keyboard to scroll it. */}
-      <div tabIndex={0} className="max-h-112 overflow-y-auto overscroll-contain rounded-box border">
+      <div tabIndex={0} role="region" aria-label={t("previewLabel", { name: applicant.fullName })} className="max-h-112 overflow-y-auto overscroll-contain rounded-box border">
 
         <PdfFirstPage
           url={url}

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowSquareOut, FilePdf, X } from "@phosphor-icons/react";
-import { formatDate, formatFileSize, initials } from "@/shared/lib/format";
+import { ArrowSquareOut, X } from "@phosphor-icons/react";
+import { formatDate, initials } from "@/shared/lib/format";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Button } from "@/shared/ui/button";
 import { StatusMark } from "@/shared/components/status-mark";
@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/shared/ui/sheet";
 import { chosenDepartments, positionDepartment, type Applicant, type Position } from "../models/applicant";
 import { useApplicant } from "../hooks/use-applicant";
+import { CvSection } from "./cv-section";
 import { DecisionBlock } from "./decision-block";
 
 // The detail panel (R2): decisions first (the reason Admin opened it), then the CV, then the application.
@@ -175,13 +176,7 @@ function SheetBody({
           </Section>
 
           <Section i={1} title={t("cv")}>
-            <div className="flex min-w-0 items-center gap-2 text-sm">
-              <FilePdf className="size-5 shrink-0 text-destructive" aria-hidden />
-              <span translate="no" className="truncate font-medium">{applicant.cv.fileName}</span>
-              {applicant.cv.sizeBytes !== null && (
-                <span className="shrink-0 text-muted-foreground">{formatFileSize(applicant.cv.sizeBytes, locale)}</span>
-              )}
-            </div>
+            <CvSection applicant={applicant} />
           </Section>
 
           <Section i={2} title={t("choices")}>

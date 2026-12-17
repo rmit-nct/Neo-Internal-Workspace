@@ -146,7 +146,8 @@
       "loading": "Đang tải CV…",
       "error": "Không xem trước được CV. Bạn vẫn có thể tải xuống.",
       "pages": "{count} trang",
-      "previewLabel": "Trang đầu CV của {name}"
+      "previewLabel": "Trang đầu CV của {name}",
+      "linkFailed": "Không tạo được liên kết tới CV. Hãy thử lại."
     },
     "tabs": {
       "label": "Lọc danh sách ứng viên",
