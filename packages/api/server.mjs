@@ -60,9 +60,9 @@ const depts = {
 const semester = async () =>
   (
     await sql(
-      "SELECT id, starts::text, ends::text, opened, (opened AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN starts AND ends) AS accepting FROM niw_private.semester WHERE id='2026-C'",
+      "SELECT id, starts::text, ends::text, opened, (opened AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN starts AND ends) AS accepting FROM niw_private.semester WHERE is_current",
     )
-  )[0];
+  )[0] ?? { id: null, starts: null, ends: null, opened: false, accepting: false };
 api.get("/health", async (req, res) => {
   await sql("SELECT 1");
   res.json({ ok: true });
@@ -219,7 +219,7 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
   const id = randomUUID();
   const saved = await sql(
     `WITH verified AS (DELETE FROM niw_private.codes WHERE email=$1 AND digest=$2 AND expires>now() RETURNING email)
-    INSERT INTO niw_private.applications(id,term,email,fields,cv) SELECT $3,s.id,v.email,$4::jsonb,$5 FROM verified v JOIN niw_private.semester s ON s.id=$6 WHERE opened AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN starts AND ends
+    INSERT INTO niw_private.applications(id,term,email,fields,cv) SELECT $3,s.id,v.email,$4::jsonb,$5 FROM verified v JOIN niw_private.semester s ON s.id=$6 WHERE is_current AND opened AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN starts AND ends
     ON CONFLICT(term,email) DO NOTHING RETURNING id`,
     [email, digest, id, JSON.stringify(fields), file.buffer, term.id],
   );
@@ -263,7 +263,7 @@ api.put("/staff/semester", async (req, res) => {
   )
     reject("Check semester dates and open status.");
   await sql(
-    "UPDATE niw_private.semester SET starts=$1,ends=$2,opened=$3 WHERE id='2026-C'",
+    "UPDATE niw_private.semester SET starts=$1,ends=$2,opened=$3 WHERE is_current",
     [starts, ends, opened],
   );
   res.json(await semester());
@@ -312,9 +312,11 @@ if (process.env.API_ONLY !== "1") {
   const next = createRequire(
     new URL("../frontend/package.json", import.meta.url),
   )("next");
+  const frontendDir = fileURLToPath(new URL("../frontend/", import.meta.url));
+  process.chdir(frontendDir); // next-intl resolves its request config from the working directory.
   const web = next({
     dev: !live && process.env.NIW_USE_BUILD !== "1",
-    dir: fileURLToPath(new URL("../frontend/", import.meta.url)),
+    dir: frontendDir,
   });
   await web.prepare();
   app.use((req, res) => web.getRequestHandler()(req, res));

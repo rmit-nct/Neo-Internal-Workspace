@@ -6,11 +6,13 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo run dev --filter=@niw/frontend",
+    "dev": "node --env-file-if-exists=.env packages/api/server.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "dev:staging": "node packages/api/server.mjs",
-    "start": "node packages/api/server.mjs"
+    "dev:staging": "node --env-file-if-exists=.env packages/api/server.mjs",
+    "start": "node --env-file-if-exists=.env packages/api/server.mjs",
+    "db:migrate": "node --env-file-if-exists=.env packages/api/migrate.mjs",
+    "db:seed:dev": "node --env-file-if-exists=.env packages/api/seed-dev.mjs"
   },
   "devDependencies": {
     "turbo": "^2.11.13"

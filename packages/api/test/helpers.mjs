@@ -20,6 +20,10 @@ const dir = process.env.NIW_SEED_DIR ?? (await mkdtemp(path.join(tmpdir(), "niw-
 process.env.API_ONLY = "1";
 process.env.NIW_IN_PROCESS_TEST = "1";
 process.env.NIW_LOCAL_DIR = dir;
+const { migrate } = await import("../migrate.mjs");
+const { seedDevelopment } = await import("../seed-dev.mjs");
+await migrate();
+await seedDevelopment();
 const { app } = await import("../server.mjs");
 
 const accounts = Object.fromEntries(

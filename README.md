@@ -9,49 +9,55 @@ Read [Phase 1 requirements](docs/REQUIREMENTS.md), [architecture and shared cont
 | Path | Purpose |
 | --- | --- |
 | `packages/frontend` | Next.js App Router, TypeScript, React, Tailwind, Radix/shadcn, Phosphor, next-intl, next-themes, Zod and PDF preview. Routes in `src/app`, recruitment in `src/features`, common UI in `src/shared`. |
-| `packages/api` | Express, pg/PGlite, Multer, rate limiting and PDF validation. Server, database bootstrap, recruitment routes and Node tests. |
+| `packages/api` | Express, pg/PGlite, Multer, rate limiting and PDF validation. Server, versioned migrations, local fixtures, recruitment routes and Node tests. |
 | `docs` | Requirements, architecture, design, theme checks and historical staging notes. |
 | Root | Bun workspace and lockfile, Turbo tasks, existing Dockerfile and Render blueprint. |
 
 ## Local setup (PowerShell)
 
-Use Node.js 24 and Bun 1.4.5 on PATH. From the repository root, with network access for packages and the build-time Google font, run:
+Use Node.js 24 and Bun 1.4.5 on PATH. Run these commands from the repository root with network access for packages and the build-time Google font.
 
 ```powershell
 bun install --frozen-lockfile
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+bun run db:migrate
+bun run db:seed:dev
+bun run dev
+```
+
+With DATABASE_URL blank, the app uses embedded PGlite. For an existing local database, set NIW_LOCAL_DIR to the **existing directory containing pg/** before migrating. Stop the local server while migrating or seeding PGlite. The optional development seed supplies a sample semester on an empty database and local reviewer fixtures. Re-running it preserves existing settings. The ignored local directory contains the database, signing key, fixture logins and simulated mail.
+
+Open [registration](http://localhost:3000/apply) or [the applicant desk](http://localhost:3000/admin/applicants). Express serves both Next and the API. Stop with Ctrl+C. To verify a built version locally:
+
+```powershell
 bun run build
 bun run typecheck
 npm --prefix packages/api test
-```
-
-The frozen workspace install covers both packages. For local development use a clean shell without staging credentials. Start the built frontend and API together:
-
-```powershell
-$env:NIW_LOCAL_DIR = Join-Path (Get-Location).Path '.niw-local/dev'
 $env:NIW_USE_BUILD = '1'
-Set-Location packages/frontend
-node ../api/server.mjs
+bun run start
 ```
 
-Open [the application](http://localhost:3000/apply) or [the applicant desk](http://localhost:3000/admin/applicants). Stop with Ctrl+C. Express serves both on the same origin. The current next-intl config resolves relative to the working directory, so start the combined server from `packages/frontend`. The root start scripts fail this check on the reviewed baseline. Root `bun run dev` targets the frontend only.
+Unset NIW_USE_BUILD to resume frontend hot reload. API edits require a server restart. Tests use disposable local databases by default.
 
-**Database.** With DATABASE_URL unset, first startup initializes local PGlite and the legacy schema automatically. Local state includes its private test identities, signing key and simulated registration mail. Keep it under the ignored `.niw-local/`. No separate database service is required locally. Startup also runs DDL and inserts seeds when DATABASE_URL is set. Point it only at an isolated staging database approved for this purpose.
+## Database changes and staging
+
+Append numbered SQL files to `packages/api/migrations/`. Keep applied files immutable. The migration command takes a PostgreSQL transaction lock and records filenames and checksums in `niw_private.schema_migration`. It adopts legacy registration tables in place. Pending migrations and ledger entries commit together. Startup checks the ledger. An unconfigured semester closes registration.
+
+For a future approved staging rollout, verify the target and backup, then run the migration as a separate release step using a schema-owning connection. Use a separate runtime role with schema usage, ledger read and required application-table privileges. Keep the private schema outside the Supabase Data API. Choose staging semester settings explicitly. Development fixtures refuse external databases and production mode. The Render blueprint still names the deleted branch.
 
 ## Runtime configuration
 
-Supply variables through the process environment. Keep private values out of source control. A plain root .env is not automatically loaded by the Express entry point.
+Root commands read the optional root `.env`. Keep existing shell variables consistent with the file. Use the blank credentials in [.env.example](.env.example) locally.
 
 | Variable | Use |
 | --- | --- |
-| DATABASE_URL | Optional local override. Staging requires a connection string for its dedicated Supabase PostgreSQL database with permission to initialize the private schema. |
-| APP_SECRET | Local signing key is generated if unset. Staging requires a private, persistent value of at least 32 characters. |
-| RESEND_API_KEY, MAIL_FROM | Omit both locally for simulated mail. Staging requires a Resend key and authorized club sender. |
+| DATABASE_URL | Blank selects PGlite. Otherwise supplies the PostgreSQL connection for the migration command or server. Required in production. |
+| APP_SECRET | Generated locally if blank. Production requires a persistent private value of at least 32 characters. |
+| RESEND_API_KEY, MAIL_FROM | Blank locally for simulated mail. Production requires a Resend key and authorized club sender. |
 | NODE_ENV, PORT | Production mode requires all four staging values above. Local default binds loopback on port 3000. |
-| NIW_LOCAL_DIR, NIW_USE_BUILD | Local private data directory (default .niw-local/demo relative to process directory). Set NIW_USE_BUILD=1 for the built Next app. |
-| API_ONLY, NIW_IN_PROCESS_TEST, NIW_SEED_DIR | API_ONLY=1 skips Next. The other two are test harness settings. Leave unset for normal runs and use default disposable stores for tests. |
-| NIW_CV_LINK_SECONDS, RENDER | Signed CV lifetime defaults to 60 seconds. RENDER=true enables the existing one-hop proxy setting on Render. |
-
-Staging deployment is pending. The blueprint still selects the deleted branch. The approved private storage, external jobs and payment configuration are future work. See [implementation gaps](docs/ARCHITECTURE.md).
+| NIW_LOCAL_DIR, NIW_USE_BUILD | Default local directory is .niw-local/demo relative to launch directory. NIW_USE_BUILD=1 selects the built frontend. |
+| API_ONLY, NIW_IN_PROCESS_TEST, NIW_SEED_DIR | API_ONLY=1 skips Next. Leave the test overrides unset during normal development. |
+| NIW_CV_LINK_SECONDS, RENDER | Signed CV lifetime defaults to 60 seconds. RENDER=true enables the existing one-hop proxy setting. |
 
 ## Branches and responsibilities
 
@@ -70,4 +76,4 @@ Staging deployment is pending. The blueprint still selects the deleted branch. T
 3. Fetch origin before work and before review. Use `git pull --ff-only` on your own tracking branch. If histories diverge, inspect and coordinate with the lead. Put one coherent change in each PR, state its base, affected contracts, migrations, verification and limitations, and request review from affected owners.
 4. For the first integration, review the baseline and shared docs together against main. The lead approves integration after checks. Subsequent feature PRs target main once it contains that baseline. Bring approved main changes back into each owner branch by a reviewed sync. Obtain approval before merging. Never reset another owner’s branch or force-push.
 
-**Verification on the reviewed code.** Node 24.18.0 and Bun 1.4.5 on Windows completed the commands above, including 14 API tests. The frozen install reported two blocked postinstalls. Both theme checks (`node docs/tools/theme-check.mjs tokens` and `contrast`) passed. HTTP smoke checks on the combined built server returned 307 from / to /apply, 200 for /apply, /admin/applicants and /api/phase1/health, and 401 for an unsigned /api/phase1/staff/me request. No lint script is defined. Browser interaction, external mail, hosted Supabase, Docker and staging deployment were not verified.
+**Task 1 distribution.** After review and approval, publish Harry’s foundation commit. Owners whose branches are ancestors of that commit can fast-forward to it. For diverged work, review and integrate that exact commit on each owner’s branch. Khang receives the Task 0 docs and Task 1 foundation together. Run migrations and tests after syncing. Using the exact commit excludes later feature work.

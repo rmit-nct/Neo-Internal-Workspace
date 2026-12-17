@@ -1,6 +1,6 @@
 # Shared architecture
 
-## Reviewed implementation
+## Task 0 baseline (historical)
 
 The code baseline is `frontend/admin-pages@328379d96a0e5ee5658e012fb90cc3aaa95a84f9`. Main at `3fa32d7` contains a one-line README. Khang introduced the shared frontend in `e11336e`. The local reflog places `d605405` on the former `phase1/registration-staging` branch. That commit is an ancestor of the baseline. Subsequent commits connected Khang’s recruitment desk to that API.
 
@@ -14,7 +14,19 @@ The code baseline is `frontend/admin-pages@328379d96a0e5ee5658e012fb90cc3aaa95a8
 | Other inherited staging code | `/staff`, the verification/password scripts, Dockerfile, Render blueprint and [historical runbook](staging-registration.md) belong to the earlier staging flow. Render names the deleted branch. Docker runs its frozen install before copying the API manifest. Validate packaging and choose an approved deployment ref before staging. |
 | Gaps | Registration has server validation, rate limits and consent but lacks a bot check and manager spam flag. Missing product flows include configurable multi-semester/results settings, persisted interviews/decisions, account provisioning, roster/CSV, fees, Tech projects/workshops, external jobs, retention, audit log and installable PWA. Existing Resend integration sends registration codes only. Production database setup, migration history, object storage and deployment are unverified. |
 
-## Proposed contracts for review before implementation
+## Implemented in Task 1
+
+- `packages/api/migrations/` is the schema source for local PGlite and staging PostgreSQL. Migration 001 adopts the four baseline tables. Migration 002 adds department reference rows, the user_role enum and app_user with a stable UUID, unique normalized RMIT student email, role, department foreign key and active flag. Members and managers require a department. An Admin may be club-wide. Legacy staff names lack verified RMIT identities and remain separate until provisioning is designed.
+- Semester IDs remain opaque text. A partial unique index allows at most one current semester. The old term is selected on upgrade if present, or the only existing row. With no unambiguous current semester registration stays closed. Switch the current flag in one transaction. Existing clients retain starts, ends, opened and accepting semantics. Semester start is a separate date. CV and interview result times are nullable timestamps with time zone. Khang owns settings and future meeting/milestone configuration.
+- Migrations and ledger updates commit atomically. Development fixtures run separately. Runtime performs no DDL or staff seeding. Existing application UUIDs, term references, JSON payloads and CV bytes stay in place.
+
+### Authentication recommendation for review
+
+Use Supabase Auth email OTP for provisioned member and staff sign-in. The current Express OTP verifies an applicant’s mailbox during submission. Extending it into account authentication would require building session issuance, refresh, expiry and revocation. Keep the applicant challenge independent. For the later auth task, disable public signup in project settings, pre-provision identities, select the code email template and request OTP with `shouldCreateUser: false`. Link each verified provider subject to one NIW user. Express must verify the session and check active status, role and department on protected requests. [Supabase email OTP](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+
+Enforce the 72-hour limit in Express against the original authenticated session start. Refresh must not reset the deadline. Supabase time-boxed sessions depend on plan and take effect on refresh. Confirm the project plan and email sender configuration before implementing sign-in. [Supabase session lifetimes](https://supabase.com/docs/guides/auth/sessions)
+
+## Shared contracts and remaining implementation
 
 Use the current Next/Express/Bun workspace. Harry coordinates one versioned PostgreSQL migration sequence for the private schema on a dedicated staging Supabase project. Keep the frontend’s same-origin API boundary. Domain owners implement their routes and storage within that backend. Review schema and DTO changes with all consumers in the same PR.
 
@@ -33,4 +45,4 @@ Use the current Next/Express/Bun workspace. Harry coordinates one versioned Post
 
 **Private files and retention.** Migrate CV bytes to private Supabase Storage objects with opaque keys, then switch reads after verification. Keep keys and metadata in PostgreSQL. Issue short-lived URLs after authorization for CVs, payment proof and project evidence. On recruitment closure remove rejected applicants’ personal data and files. Audit sensitive actions by actor, object and time without copying personal payloads.
 
-**Migration and environments.** Preserve existing application IDs, term keys and choices during migration. Backfill and validate references before switching consumers. Replace seeded staff with provisioned identities, configure semester selection and move schema creation to reviewed migrations. Restrict local PGlite to development. Use separate staging credentials, private storage, sample data, test-mode SePay and external cron. Agree on migrations, auth, settings and accepted-member handoff before parallel implementation. Deployment and production migration are separate decisions.
+**Migration and environments.** Preserve existing application IDs, term keys and choices during migration. Backfill and validate references before switching consumers. Future auth work will replace legacy staff credentials with provisioned identities. Use the current-semester flag and versioned migrations for new modules. Restrict local PGlite to development. Use separate staging credentials, private storage, sample data, test-mode SePay and external cron. Agree on migrations, auth, settings and accepted-member handoff before parallel implementation. Deployment and production migration are separate decisions.

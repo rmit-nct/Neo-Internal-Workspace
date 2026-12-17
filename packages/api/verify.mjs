@@ -18,6 +18,10 @@ process.env.NIW_LOCAL_DIR = path.resolve(
   process.env.NIW_LOCAL_DIR || ".niw-local/demo",
 );
 await mkdir(process.env.NIW_LOCAL_DIR, { recursive: true });
+const { migrate } = await import("./migrate.mjs");
+const { seedDevelopment } = await import("./seed-dev.mjs");
+await migrate();
+await seedDevelopment();
 const { app } = await import("./server.mjs");
 const accounts = Object.fromEntries(
   (

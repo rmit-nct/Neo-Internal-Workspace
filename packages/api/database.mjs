@@ -1,13 +1,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { randomBytes, createHmac } from "node:crypto";
 import path from "node:path";
-import pg from "pg";
-import { PGlite } from "@electric-sql/pglite";
+import { openDatabase, live, localDir } from "./store.mjs";
+import { latestMigration } from "./migrate.mjs";
 
-export const live = process.env.NODE_ENV === "production";
-export const localDir = path.resolve(
-  process.env.NIW_LOCAL_DIR || ".niw-local/demo",
-);
+export { live, localDir };
+
 export async function connect() {
   if (
     live &&
@@ -20,6 +18,21 @@ export async function connect() {
       "Set staging DATABASE_URL, APP_SECRET (32+ characters), MAIL_FROM and RESEND_API_KEY.",
     );
   if (!live) await mkdir(localDir, { recursive: true });
+  const { db, close } = await openDatabase();
+  const sql = async (query, params = []) => (await db.query(query, params)).rows;
+  try {
+    const [state] = await sql("SELECT to_regclass('niw_private.schema_migration') AS ledger");
+    if (!state.ledger || !(await sql("SELECT 1 FROM niw_private.schema_migration WHERE name=$1", [latestMigration])).length)
+      throw Error("Database migrations pending. Run bun run db:migrate before startup.");
+    const sign = await loadSigner();
+    return { sql, sign, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}
+
+async function loadSigner() {
   let secret = process.env.APP_SECRET;
   if (!secret) {
     const file = path.join(localDir, "secret");
@@ -33,43 +46,6 @@ export async function connect() {
     }
     secret = await readFile(file, "utf8");
   }
-  const db = process.env.DATABASE_URL
-    ? new pg.Pool({ connectionString: process.env.DATABASE_URL })
-    : new PGlite(path.join(localDir, "pg"));
-  const sql = async (q, p = []) => (await db.query(q, p)).rows;
-  for (const q of [
-    "CREATE SCHEMA IF NOT EXISTS niw_private",
-    "REVOKE ALL ON SCHEMA niw_private FROM PUBLIC",
-    "CREATE TABLE IF NOT EXISTS niw_private.semester (id text PRIMARY KEY, starts date NOT NULL, ends date NOT NULL, opened boolean NOT NULL, CHECK(starts<=ends))",
-    "INSERT INTO niw_private.semester VALUES ('2026-C','2026-10-01','2027-01-31',true) ON CONFLICT DO NOTHING",
-    "CREATE TABLE IF NOT EXISTS niw_private.staff (name text PRIMARY KEY,role text NOT NULL,dept text)",
-    "CREATE TABLE IF NOT EXISTS niw_private.codes (email text PRIMARY KEY, digest text NOT NULL, expires timestamptz NOT NULL, tries int NOT NULL, sent timestamptz NOT NULL)",
-    "CREATE TABLE IF NOT EXISTS niw_private.applications (id uuid PRIMARY KEY,term text REFERENCES niw_private.semester, email text NOT NULL,fields jsonb NOT NULL,cv bytea NOT NULL,verified timestamptz NOT NULL DEFAULT now(), UNIQUE(term,email))",
-  ])
-    await sql(q);
-  const accounts = [
-    ["admin", "admin", null],
-    ...["tech", "hr", "marcom"].flatMap((d) => [
-      [d + "-manager", "manager", d],
-      [d + "-member", "member", d],
-    ]),
-  ];
-  const sign = (purpose, value) =>
-    createHmac("sha256", secret)
-      .update(purpose + "\0" + value)
-      .digest("hex");
-  for (const account of accounts)
-    await sql(
-      "INSERT INTO niw_private.staff VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
-      account,
-    );
-  if (!live)
-    await writeFile(
-      path.join(localDir, "test-accounts.txt"),
-      accounts
-        .map(([name]) => name + " " + sign("staff", name).slice(0, 32))
-        .join("\n"),
-      { mode: 0o600 },
-    );
-  return { sql, sign };
+  return (purpose, value) =>
+    createHmac("sha256", secret).update(purpose + "\0" + value).digest("hex");
 }
