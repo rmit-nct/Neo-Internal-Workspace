@@ -9,7 +9,7 @@ const issue = (who, id, disposition = "inline") =>
     "content-type": "application/json",
   });
 // The link comes back as a full path; the test helper adds the /api/phase1 prefix itself.
-const follow = (url) => request("GET", url.replace("/api/phase1", ""));
+const follow = (url, who = "admin") => request("GET", url.replace("/api/phase1", ""), null, who ? as(who) : {});
 
 describe("CV links", () => {
   let tech, hr, cv;
@@ -22,11 +22,13 @@ describe("CV links", () => {
   });
   after(cleanup);
 
-  it("gives Admin an inline link that serves the PDF without any sign-in", async () => {
+  it("gives Admin an inline link that serves the PDF for the signed-in reviewer", async () => {
     const r = await issue("admin", tech.id);
     assert.equal(r.statusCode, 200);
     const { url, expiresAt } = r.json();
     assert.ok(Date.parse(expiresAt) > Date.now() && Date.parse(expiresAt) <= Date.now() + 61000);
+    assert.equal((await follow(url, null)).statusCode, 401);
+    assert.equal((await follow(url, "hr-manager")).statusCode, 404);
     const file = await follow(url);
     assert.equal(file.statusCode, 200);
     assert.equal(file.headers["content-type"], "application/pdf");

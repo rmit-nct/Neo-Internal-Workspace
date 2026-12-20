@@ -1,4 +1,15 @@
 {
+  "auth": {
+    "title": "Workspace sign-in",
+    "email": "RMIT student email",
+    "code": "Email code",
+    "send": "Send code",
+    "verify": "Sign in",
+    "again": "Request another code",
+    "logout": "Sign out",
+    "error": "Check your details and try again.",
+    "limited": "Too many requests. Try again later."
+  },
   "meta": {
     "title": "NCT Workspace",
     "applicantsTitle": "Applicants | NCT Workspace"

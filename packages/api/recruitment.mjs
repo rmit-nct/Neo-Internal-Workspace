@@ -54,7 +54,7 @@ export function recruitmentRoutes(api, { sql, reject, depts, sign, limiter }) {
   });
 
   // Short-lived CV links (tracker task 1, step 4). Issuing needs the staff sign-in and the same role rule as the
-  // record; following the link needs nothing but the signature, so a PDF viewer or a new tab can open it.
+  // record; the same-origin PDF viewer presents the signed-in reviewer cookie when it follows the link.
   api.post("/staff/applications/:id/cv-link", async (req, res) => {
     if (!["admin", "manager"].includes(req.staff.role)) reject("Reviewer access required.", 403);
     if (!UUID.test(req.params.id)) reject("Unknown application.", 404);
@@ -84,7 +84,11 @@ export function recruitmentRoutes(api, { sql, reject, depts, sign, limiter }) {
       timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
     if (!genuine || !DISPOSITIONS.includes(d) || !UUID.test(req.params.id)) reject("Invalid link.", 403);
     if (!(Number(exp) > Date.now())) reject("This link has expired.", 410);
-    const [row] = await sql("SELECT cv FROM niw_private.applications WHERE id=$1", [req.params.id]);
+    if (!["admin", "manager"].includes(req.staff.role)) reject("Reviewer access required.", 403);
+    const { all, choices } = visibleScope(req.staff, depts);
+    const [row] = await sql(`SELECT cv FROM niw_private.applications WHERE id=$1 AND
+      ($2 OR fields->>'choice1'=ANY($3::text[]) OR fields->>'choice2'=ANY($3::text[]))`,
+      [req.params.id, all, choices]);
     if (!row) reject("Unknown application.", 404);
     res
       .set({

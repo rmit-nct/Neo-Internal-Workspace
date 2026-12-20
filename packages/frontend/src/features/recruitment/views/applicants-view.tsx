@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberSignIn } from "@/shared/components/member-sign-in";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
@@ -93,6 +94,8 @@ export function ApplicantsView() {
     params.set("applicant", id);
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   }
+
+  if (state.status === "error" && state.failure === "signin") return <MemberSignIn />;
 
   return (
     <div className="pb-12">

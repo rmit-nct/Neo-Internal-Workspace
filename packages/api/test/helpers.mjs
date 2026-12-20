@@ -15,8 +15,7 @@ if (
 )
   throw Error("Use an isolated local test store.");
 
-// NIW_SEED_DIR lets a seed script reuse this flow on a chosen local store; tests always use a throwaway one.
-const dir = process.env.NIW_SEED_DIR ?? (await mkdtemp(path.join(tmpdir(), "niw-api-test-")));
+const dir = await mkdtemp(path.join(tmpdir(), "niw-api-test-"));
 process.env.API_ONLY = "1";
 process.env.NIW_IN_PROCESS_TEST = "1";
 process.env.NIW_LOCAL_DIR = dir;
@@ -24,14 +23,9 @@ const { migrate } = await import("../migrate.mjs");
 const { seedDevelopment } = await import("../seed-dev.mjs");
 await migrate();
 await seedDevelopment();
+const { prepareAuthFixture } = await import("./auth-fixture.mjs");
+export const fixture = await prepareAuthFixture();
 const { app } = await import("../server.mjs");
-
-const accounts = Object.fromEntries(
-  (await readFile(path.join(dir, "test-accounts.txt"), "utf8"))
-    .trim()
-    .split("\n")
-    .map((line) => line.split(" ")),
-);
 
 export const request = (method, route, body, headers = {}) =>
   inject(app, {
@@ -41,12 +35,7 @@ export const request = (method, route, body, headers = {}) =>
     payload: body,
   });
 
-/** Basic-auth header for a seeded staff account such as "admin" or "tech-manager". */
-export const as = (name) => ({
-  authorization:
-    "Basic " + Buffer.from(name + ":" + accounts[name]).toString("base64"),
-});
-
+export const as = fixture.as;
 const jsonHeaders = { "content-type": "application/json" };
 
 /** Keep the semester open and covering today, so tests do not depend on the calendar. */
@@ -119,4 +108,4 @@ export async function createApplication(overrides = {}, cv) {
   return { id: r.json().id, email, fields };
 }
 
-export const cleanup = () => process.env.NIW_SEED_DIR ? undefined : rm(dir, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+export const cleanup = () => rm(dir, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});

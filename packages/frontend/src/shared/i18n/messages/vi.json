@@ -1,4 +1,15 @@
 {
+  "auth": {
+    "title": "Đăng nhập không gian nội bộ",
+    "email": "Email sinh viên RMIT",
+    "code": "Mã xác thực",
+    "send": "Gửi mã",
+    "verify": "Đăng nhập",
+    "again": "Yêu cầu mã mới",
+    "logout": "Đăng xuất",
+    "error": "Vui lòng kiểm tra lại thông tin và thử lại.",
+    "limited": "Quá nhiều yêu cầu. Vui lòng thử lại sau."
+  },
   "meta": {
     "title": "NCT Workspace",
     "applicantsTitle": "Ứng viên | NCT Workspace"

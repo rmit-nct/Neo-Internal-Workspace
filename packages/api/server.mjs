@@ -1,3 +1,4 @@
+import { authRoutes } from "./auth.mjs";
 import express from "express";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
@@ -227,24 +228,7 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
     reject("Already submitted, code used, or registration closed.", 409);
   res.status(201).json({ id, status: "Pending review" });
 });
-api.use("/staff", limiter(100), async (req, res, next) => {
-  const [name, password] = Buffer.from(
-    (req.get("authorization") || "").replace(/^Basic /i, ""),
-    "base64",
-  )
-    .toString()
-    .split(":");
-  if (!name || !equal(password, sign("staff", name).slice(0, 32))) {
-    res.set("WWW-Authenticate", 'Basic realm="NCT staging"');
-    return res.sendStatus(401);
-  }
-  const [staff] = await sql("SELECT * FROM niw_private.staff WHERE name=$1", [
-    name,
-  ]);
-  if (!staff) return res.sendStatus(403);
-  req.staff = staff;
-  next();
-});
+authRoutes(api, { sql, limiter });
 api.get("/staff/me", (req, res) => res.json(req.staff));
 recruitmentRoutes(api, { sql, reject, depts, sign, limiter });
 api.put("/staff/semester", async (req, res) => {

@@ -1,7 +1,8 @@
 // Exercises the actual Express handlers with a complete multipart request and a local test inbox.
 import assert from "node:assert/strict";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import { tmpdir } from "node:os";
 import { randomInt } from "node:crypto";
 import { inject } from "light-my-request";
 import { PDFDocument } from "pdf-lib";
@@ -14,26 +15,14 @@ if (
   throw Error("Use an isolated local test store.");
 process.env.API_ONLY = "1";
 process.env.NIW_IN_PROCESS_TEST = "1";
-process.env.NIW_LOCAL_DIR = path.resolve(
-  process.env.NIW_LOCAL_DIR || ".niw-local/demo",
-);
-await mkdir(process.env.NIW_LOCAL_DIR, { recursive: true });
+process.env.NIW_LOCAL_DIR = await mkdtemp(path.join(tmpdir(), "niw-verify-"));
 const { migrate } = await import("./migrate.mjs");
 const { seedDevelopment } = await import("./seed-dev.mjs");
 await migrate();
 await seedDevelopment();
+const { prepareAuthFixture } = await import("./test/auth-fixture.mjs");
+const fixture = await prepareAuthFixture();
 const { app } = await import("./server.mjs");
-const accounts = Object.fromEntries(
-  (
-    await readFile(
-      path.join(process.env.NIW_LOCAL_DIR, "test-accounts.txt"),
-      "utf8",
-    )
-  )
-    .trim()
-    .split("\n")
-    .map((line) => line.split(" ")),
-);
 const req = (method, route, body, extra = {}) =>
   inject(app, {
     method,
@@ -41,10 +30,7 @@ const req = (method, route, body, extra = {}) =>
     headers: extra,
     payload: body,
   });
-const auth = (name) => ({
-  authorization:
-    "Basic " + Buffer.from(name + ":" + accounts[name]).toString("base64"),
-});
+const auth = fixture.as;
 const json = { "content-type": "application/json" };
 const doc = await PDFDocument.create();
 doc.addPage().drawText("NCT staging | Synthetic applicant CV");
@@ -86,7 +72,7 @@ function check(r, expected) {
   return r;
 }
 check(await req("GET", "/health"), 200);
-for (const name of Object.keys(accounts))
+for (const name of Object.keys(fixture.users).slice(0,7))
   check(await req("GET", "/staff/me", null, auth(name)), 200);
 const term = check(await req("GET", "/semester"), 200).json();
 const update = (opened, user) =>
@@ -143,4 +129,4 @@ check(await req("GET", detail + "/cv", null, auth("tech-member")), 403);
 console.log(
   "PASS: seven seeded accounts, semester controls, student email challenge, form and upload validation, OTP replay rejection, application persistence and role-scoped private CV. Local test inbox only.",
 );
-console.log("Application ID: " + result.id);
+await rm(process.env.NIW_LOCAL_DIR, { recursive: true, force: true, maxRetries: 3 });

@@ -25,7 +25,7 @@ bun run db:seed:dev
 bun run dev
 ```
 
-With DATABASE_URL blank, the app uses embedded PGlite. For an existing local database, set NIW_LOCAL_DIR to the **existing directory containing pg/** before migrating. Stop the local server while migrating or seeding PGlite. The optional development seed supplies a sample semester on an empty database and local reviewer fixtures. Re-running it preserves existing settings. The ignored local directory contains the database, signing key, fixture logins and simulated mail.
+With DATABASE_URL blank, the app uses embedded PGlite. For an existing local database, set NIW_LOCAL_DIR to the **existing directory containing pg/** before migrating. Stop the local server while migrating or seeding PGlite. The optional development seed supplies a sample semester on an empty database. Re-running it preserves existing settings. The ignored local directory contains the database, signing key, and simulated applicant mail.
 
 Open [registration](http://localhost:3000/apply) or [the applicant desk](http://localhost:3000/admin/applicants). Express serves both Next and the API. Stop with Ctrl+C. To verify a built version locally:
 
@@ -56,8 +56,14 @@ Root commands read the optional root `.env`. Keep existing shell variables consi
 | RESEND_API_KEY, MAIL_FROM | Blank locally for simulated mail. Production requires a Resend key and authorized club sender. |
 | NODE_ENV, PORT | Production mode requires all four staging values above. Local default binds loopback on port 3000. |
 | NIW_LOCAL_DIR, NIW_USE_BUILD | Default local directory is .niw-local/demo relative to launch directory. NIW_USE_BUILD=1 selects the built frontend. |
-| API_ONLY, NIW_IN_PROCESS_TEST, NIW_SEED_DIR | API_ONLY=1 skips Next. Leave the test overrides unset during normal development. |
+| API_ONLY, NIW_IN_PROCESS_TEST | API_ONLY=1 skips Next. Leave the test overrides unset during normal development. |
 | NIW_CV_LINK_SECONDS, RENDER | Signed CV lifetime defaults to 60 seconds. RENDER=true enables the existing one-hop proxy setting. |
+
+### Member authentication
+
+Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY for the isolated project. Set DATABASE_URL to its PostgreSQL connection string with TLS. Supabase Auth and the private NIW schema must use the same database. Apply NIW migrations with the schema owner before starting. Grant the server schema usage and SELECT on the required columns of auth.sessions (id, user_id, created_at, not_after), alongside its existing NIW privileges. The sign-in service uses the Auth API and direct PostgreSQL and requires no Data API or service-role key.
+
+Disable public signup and anonymous users, enable email Auth, configure the email code template and sandbox SMTP. SMTP secrets belong in Supabase. Provision synthetic users according to the [identity contract](docs/ARCHITECTURE.md). Open /admin/applicants to sign in. For fresh local PGlite, registration is available and member auth requires the isolated provider configuration. The automated suite uses a test-only provider fixture.
 
 ## Branches and responsibilities
 

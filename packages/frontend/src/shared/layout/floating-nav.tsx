@@ -24,6 +24,7 @@ const items = [{ href: "/admin/applicants", labelKey: "applicants", Icon: UsersT
 export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean }) {
   const t = useTranslations("shell");
   const tDept = useTranslations("department");
+  const auth = useTranslations("auth");
   const staff = useStaff();
   // The account's role, from the server: "Admin", "Tech manager", "Member". Blank until it is known.
   const who = staff.status === "ready" ? staff.staff : null;
@@ -107,6 +108,13 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
               <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
               <LanguageSwitch />
               <ThemeSwitch className="size-10" />
+              {who && <button type="button" className="rounded-control px-2" onClick={async () => {
+                try {
+                  const r = await fetch("/api/phase1/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+                  if (!r.ok) throw Error();
+                  window.location.reload();
+                } catch { window.alert(auth("error")); }
+              }}>{auth("logout")}</button>}
               <Avatar
                 role="img"
                 aria-label={roleLabel ? `${t("signedInAs")}: ${roleLabel}` : t("signedInAs")}
