@@ -124,8 +124,8 @@ export default function Apply() {
             <input type="number" min="1" max="29" name="semester" required />
           </label>
           <label>
-            Facebook profile (optional)
-            <input type="url" name="facebook" />
+            Facebook profile
+            <input type="url" name="facebook" required maxLength={2000} />
           </label>
         </fieldset>
         <fieldset>
@@ -173,8 +173,8 @@ export default function Apply() {
             <textarea required name="expectations" maxLength={2000} />
           </label>
           <label>
-            Questions for the team (optional)
-            <textarea name="questions" maxLength={2000} />
+            Questions for the club
+            <textarea name="questions" maxLength={2000} required />
           </label>
           <label>
             Portfolio URL{" "}

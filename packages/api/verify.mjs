@@ -47,6 +47,8 @@ const fields = {
   choice1: "technology",
   choice2: "graphicDesigner",
   portfolioUrl: "https://example.org/demo-portfolio",
+  facebook: "https://www.facebook.com/niw.synthetic",
+  questions: "When does onboarding begin?",
   motivation: "Build a club registration form.",
   expectations: "Learn team development.",
   consent: "yes",
@@ -103,25 +105,31 @@ fields.code = await readFile(
   path.join(process.env.NIW_LOCAL_DIR, email + ".mail"),
   "utf8",
 );
+check(await submit({ facebook: "" }), 400);
+check(await submit({ facebook: "https://example.org/profile" }), 400);
+check(await submit({ questions: "   " }), 400);
 check(await submit({ portfolioUrl: "" }), 400);
 check(await submit({ consent: "no" }), 400);
 check(await submit({}, Buffer.from("fake file"), "wrong.docx"), 400);
+check(await submit({}, Buffer.from("not a PDF"), "resume.pdf"), 400);
 check(await submit({}, Buffer.alloc(10 * 1024 * 1024 + 1)), 413);
 check(
   await submit({ code: fields.code === "000000" ? "111111" : "000000" }),
   401,
 );
-const result = check(await submit(), 201).json();
+const maxSizeCv = Buffer.alloc(10 * 1024 * 1024, 0x20);
+cv.copy(maxSizeCv);
+const result = check(await submit({}, maxSizeCv), 201).json();
 check(await submit(), 401);
 const detail = "/staff/applications/" + result.id;
-assert.equal(
-  check(await req("GET", detail, null, auth("admin")), 200).json().email,
-  email,
-);
+const saved = check(await req("GET", detail, null, auth("admin")), 200).json();
+assert.equal(saved.email, email);
+assert.equal(saved.fields.facebook, fields.facebook);
+assert.equal(saved.fields.questions, fields.questions);
 for (const who of ["admin", "tech-manager", "marcom-manager"])
   assert.deepEqual(
     check(await req("GET", detail + "/cv", null, auth(who)), 200).rawPayload,
-    cv,
+    maxSizeCv,
   );
 check(await req("GET", detail + "/cv"), 401);
 check(await req("GET", detail + "/cv", null, auth("hr-manager")), 404);

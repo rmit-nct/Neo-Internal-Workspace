@@ -59,6 +59,8 @@ Root commands read the optional root `.env`. Keep existing shell variables consi
 | API_ONLY, NIW_IN_PROCESS_TEST | API_ONLY=1 skips Next. Leave the test overrides unset during normal development. |
 | NIW_CV_LINK_SECONDS, RENDER | Signed CV lifetime defaults to 60 seconds. RENDER=true enables the existing one-hop proxy setting. |
 
+**Task 3 acceptance pending — live applicant email delivery.** Once `RESEND_API_KEY` and an authorized `MAIL_FROM` are configured, request a code from `/apply`, confirm receipt in the applicant inbox and submit a test application with that code. The registration acceptance script verified this flow with the local test inbox.
+
 ### Member authentication
 
 Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY for the isolated project. Set DATABASE_URL to its PostgreSQL connection string with TLS. Supabase Auth and the private NIW schema must use the same database. Apply NIW migrations with the schema owner before starting. Grant the server schema usage and SELECT on the required columns of auth.sessions (id, user_id, created_at, not_after), alongside its existing NIW privileges. The sign-in service uses the Auth API and direct PostgreSQL and requires no Data API or service-role key.

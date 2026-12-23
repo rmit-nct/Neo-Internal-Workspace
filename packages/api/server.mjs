@@ -113,13 +113,14 @@ api.post("/codes", limiter(25), async (req, res) => {
   }
   res.sendStatus(202);
 });
+const maxCvBytes = 10 * 1024 * 1024;
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
     files: 1,
     fields: 18,
     parts: 20,
-    fileSize: 10 * 1024 * 1024,
+    fileSize: maxCvBytes + 1,
     fieldSize: 8192,
   },
 }).single("cv");
@@ -137,17 +138,19 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
     "choice1",
     "motivation",
     "expectations",
+    "facebook",
+    "questions",
   ]) {
     const s = b[k];
     if (
       typeof s !== "string" ||
       !s.trim() ||
-      s.length > (["motivation", "expectations"].includes(k) ? 2000 : 160)
+      s.length > (["motivation", "expectations", "facebook", "questions"].includes(k) ? 2000 : 160)
     )
       reject("Check " + k + ".");
     fields[k] = s.trim();
   }
-  for (const k of ["choice2", "portfolioUrl", "facebook", "questions"]) {
+  for (const k of ["choice2", "portfolioUrl"]) {
     if (b[k] !== undefined && (typeof b[k] !== "string" || b[k].length > 2000))
       reject("Check " + k + ".");
     fields[k] = b[k]?.trim() || null;
@@ -191,9 +194,12 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
       )
     )
       reject("Enter a valid " + k + " URL.");
+  if (!/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(new URL(fields.facebook).hostname))
+    reject("Enter a Facebook profile link.");
   if (b.consent !== "yes") reject("Consent is required.");
   fields.consentOn = new Date().toISOString();
   const file = req.file;
+  if (file && file.size > maxCvBytes) reject("Upload a PDF CV up to 10 MB.", 413);
   if (
     !file ||
     !file.originalname.toLowerCase().endsWith(".pdf") ||
