@@ -22,6 +22,7 @@ test("fee API requires staff authentication and returns only the current actor's
     await seedDevelopment();
     await seedMemberFeeDemo();
     const { app } = await import("../server.mjs");
+    assert.equal((await inject(app, { method: "POST", url: "/api/phase1/webhooks/sepay/member-fee" })).statusCode, 503);
     const accounts = Object.fromEntries((await readFile(path.join(dir,"test-accounts.txt"), "utf8")).split("\n").map(line => line.split(" ")));
     const request = (name, query = "") => inject(app, {
       method: "GET", url: "/api/phase1/staff/member-fee" + query,

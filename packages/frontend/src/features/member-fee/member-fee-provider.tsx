@@ -16,7 +16,7 @@ const feeSchema = z.object({
   status: z.enum(["paid", "unpaid"]), paidAt: z.string().nullable(),
 });
 const paymentSchema = z.object({
-  testMode: z.literal(true), bankName: z.string(), accountName: z.string().nullable(),
+  testMode: z.literal(true), reconciliationEnabled: z.boolean().optional(), bankName: z.string(), accountName: z.string().nullable(),
   accountNumber: z.string(), qrDataUrl: z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/),
 });
 const responseSchema = z.object({ fee: feeSchema.nullable(), demo: z.boolean(), payment: paymentSchema.nullable().optional() });
@@ -89,6 +89,12 @@ export function MemberFeeProvider({ children }: { children: ReactNode }) {
   const payment = state.status === "ready" ? state.payment : null;
 
   useEffect(() => {
+    if (!unpaid || !payment?.reconciliationEnabled) return;
+    const timer = window.setInterval(() => setReload(value => value + 1), 30_000);
+    return () => window.clearInterval(timer);
+  }, [unpaid, payment?.reconciliationEnabled]);
+
+  useEffect(() => {
     if (!fee || fee.status !== "unpaid") { setOpen(false); return; }
     if (shownId === fee.feeId) return;
     setShownId(fee.feeId);
@@ -136,7 +142,7 @@ export function MemberFeeProvider({ children }: { children: ReactNode }) {
               <p className="text-sm font-medium">{t("reference")}</p>
               <CopyReference reference={fee.transferRef} />
             </div>
-            <p className="text-sm text-muted-foreground">{t(payment ? "testPaymentNotice" : "pendingConfiguration")}</p>
+            <p className="text-sm text-muted-foreground">{t(payment?.reconciliationEnabled ? "testReconciliationNotice" : payment ? "testPaymentNotice" : "pendingConfiguration")}</p>
             {state.status === "ready" && state.refreshFailed && <p role="status" className="text-sm text-muted-foreground">{t("failed")}</p>}
           </div>
           {payment ? <div className="mx-auto w-full max-w-[240px] space-y-2 rounded-box border border-input bg-white p-3 text-center text-black">

@@ -15,6 +15,7 @@ import { createRequire } from "node:module";
 import { connect, live, localDir } from "./database.mjs";
 import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
 import { memberFeeRoutes } from "./member-fee-routes.mjs";
+import { memberFeeWebhookRoutes } from "./member-fee-webhook.mjs";
 
 const { sql, sign } = await connect();
 export const app = express();
@@ -27,6 +28,7 @@ api.use((req, res, next) => {
   next();
 });
 api.use(express.json({ limit: "16kb" }));
+memberFeeWebhookRoutes(api, { sql });
 const limiter = (limit) =>
   rateLimit({
     windowMs: 15 * 60 * 1000,
