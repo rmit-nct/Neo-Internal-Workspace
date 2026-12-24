@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { UsersThree } from "@phosphor-icons/react";
+import { UsersThree, Receipt } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { LanguageSwitch } from "@/shared/components/language-switch";
@@ -15,7 +15,10 @@ import { NAV_COOKIE } from "./nav-cookie";
 
 // Week 1 has one page. More items join as their pages are built; a role only ever sees the items it can use
 // (docs/DESIGN.md, "Navigation and address"). With many items the row scrolls, and small screens show icons only.
-const items = [{ href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree }] as const;
+const items = [
+  { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, roles: ["admin", "manager"] },
+  { href: "/member/fees", labelKey: "memberFees", Icon: Receipt, roles: ["member", "manager"] },
+] as const;
 
 // The floating bar (design source: the floating header of design/landing-page/index-v5.html, without its scroll
 // morph): a navy tile with the logo's yellow extrusion, anchored to the left edge of the content column.
@@ -82,7 +85,7 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
             <div className="flex min-w-0 items-center gap-1.5 overflow-hidden pl-1 sm:gap-2">
               <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
               <ul className="flex items-center gap-1">
-                {items.map(({ href, labelKey, Icon }) => {
+                {items.filter(({ roles }) => who && (roles as readonly string[]).includes(who.role)).map(({ href, labelKey, Icon }) => {
                   const active = pathname.startsWith(href);
                   return (
                     <li key={href}>

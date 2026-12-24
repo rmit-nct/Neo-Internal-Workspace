@@ -1,4 +1,35 @@
 {
+  "memberFee": {
+    "section": "Thành viên",
+    "title": "Phí thành viên",
+    "pageDescription": "Mức phí và trạng thái thanh toán trong học kỳ hiện tại của bạn.",
+    "semester": "Học kỳ",
+    "amount": "Số tiền phí",
+    "paid": "Đã đóng",
+    "unpaid": "Chưa đóng",
+    "paidOn": "Thanh toán lúc",
+    "reminder": "Bạn chưa đóng phí học kỳ.",
+    "viewPayment": "Xem thanh toán",
+    "paymentTitle": "Thanh toán phí thành viên",
+    "paymentDescription": "Đóng phí một lần mỗi học kỳ. Bạn có thể đóng thông báo và tiếp tục sử dụng workspace.",
+    "reference": "Nội dung chuyển khoản",
+    "bankName": "Ngân hàng",
+    "accountName": "Tên tài khoản",
+    "accountNumber": "Số tài khoản",
+    "notConfigured": "Chưa cấu hình",
+    "qrPlaceholder": "Mã minh họa bố cục",
+    "closeContinue": "Đóng và tiếp tục",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copyFailed": "Hãy chọn và sao chép nội dung chuyển khoản thủ công.",
+    "pendingConfiguration": "Chưa cấu hình VietQR và tài khoản nhận. Không chuyển tiền lúc này.",
+    "later": "Thanh toán sau",
+    "refresh": "Kiểm tra trạng thái",
+    "loading": "Đang tải phí thành viên…",
+    "failed": "Không tải được khoản phí. Hãy thử lại hoặc đăng nhập tài khoản thành viên.",
+    "noFee": "Tài khoản của bạn chưa có khoản phí trong học kỳ hiện tại.",
+    "sample": "Dữ liệu mẫu — chỉ dùng để kiểm thử local"
+  },
   "meta": {
     "title": "NCT Workspace",
     "applicantsTitle": "Ứng viên | NCT Workspace"
@@ -8,6 +39,7 @@
     "skipToContent": "Chuyển đến nội dung chính"
   },
   "shell": {
+    "memberFees": "Phí của tôi",
     "clubName": "NEO Culture Tech",
     "applicants": "Ứng viên",
     "language": "Ngôn ngữ",
