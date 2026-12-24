@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { connect, live, localDir } from "./database.mjs";
 import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
+import { memberFeeRoutes } from "./member-fee-routes.mjs";
 
 const { sql, sign } = await connect();
 export const app = express();
@@ -246,6 +247,7 @@ api.use("/staff", limiter(100), async (req, res, next) => {
   next();
 });
 api.get("/staff/me", (req, res) => res.json(req.staff));
+memberFeeRoutes(api, { sql });
 recruitmentRoutes(api, { sql, reject, depts, sign, limiter });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
