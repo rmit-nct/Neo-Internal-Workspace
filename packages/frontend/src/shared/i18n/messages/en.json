@@ -1,4 +1,35 @@
 {
+  "memberFee": {
+    "section": "Membership",
+    "title": "Member fee",
+    "pageDescription": "Your current semester fee and payment status.",
+    "semester": "Semester",
+    "amount": "Fee amount",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "paidOn": "Paid on",
+    "reminder": "Your semester fee is unpaid.",
+    "viewPayment": "View payment",
+    "paymentTitle": "Pay your member fee",
+    "paymentDescription": "One fee per semester. You can close this reminder and continue using the workspace.",
+    "reference": "Transfer reference",
+    "bankName": "Bank",
+    "accountName": "Account holder",
+    "accountNumber": "Account number",
+    "notConfigured": "Not configured",
+    "qrPlaceholder": "Layout preview — not a payment QR",
+    "closeContinue": "Close and continue",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Select and copy the reference manually.",
+    "pendingConfiguration": "VietQR and the receiving account are not configured. Do not transfer money yet.",
+    "later": "Pay later",
+    "refresh": "Refresh status",
+    "loading": "Loading your member fee…",
+    "failed": "Could not load your fee. Try again or sign in with a member account.",
+    "noFee": "No fee record exists for your account in the current semester.",
+    "sample": "Sample data — local demonstration only"
+  },
   "meta": {
     "title": "NCT Workspace",
     "applicantsTitle": "Applicants | NCT Workspace"
@@ -8,6 +39,7 @@
     "skipToContent": "Skip to content"
   },
   "shell": {
+    "memberFees": "My fee",
     "clubName": "NEO Culture Tech",
     "applicants": "Applicants",
     "language": "Language",
