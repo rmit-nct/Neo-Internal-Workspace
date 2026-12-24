@@ -15,7 +15,11 @@ const feeSchema = z.object({
   amountVnd: z.number().int().positive(), transferRef: z.string(),
   status: z.enum(["paid", "unpaid"]), paidAt: z.string().nullable(),
 });
-const responseSchema = z.object({ fee: feeSchema.nullable(), demo: z.boolean() });
+const paymentSchema = z.object({
+  testMode: z.literal(true), bankName: z.string(), accountName: z.string().nullable(),
+  accountNumber: z.string(), qrDataUrl: z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/),
+});
+const responseSchema = z.object({ fee: feeSchema.nullable(), demo: z.boolean(), payment: paymentSchema.nullable().optional() });
 export type MemberFee = z.infer<typeof feeSchema>;
 type FeeState = { status: "loading" | "error" } | ({ status: "ready"; subject: string; refreshFailed?: boolean } & z.infer<typeof responseSchema>);
 type FeeContextValue = { state: FeeState; refresh: () => void; openPayment: () => void };
@@ -82,6 +86,7 @@ export function MemberFeeProvider({ children }: { children: ReactNode }) {
   const fee = state.status === "ready" ? state.fee : null;
   const unpaid = fee?.status === "unpaid";
   const demo = state.status === "ready" && state.demo;
+  const payment = state.status === "ready" ? state.payment : null;
 
   useEffect(() => {
     if (!fee || fee.status !== "unpaid") { setOpen(false); return; }
@@ -123,22 +128,27 @@ export function MemberFeeProvider({ children }: { children: ReactNode }) {
               <p className="text-xs text-muted-foreground">{t("semester")}: {fee.semesterId}</p>
             </header>
             <dl className="space-y-2 text-sm">
-              <div className="flex flex-wrap gap-x-1"><dt className="text-muted-foreground">{t("bankName")}:</dt><dd>{t("notConfigured")}</dd></div>
-              <div className="flex flex-wrap gap-x-1"><dt className="text-muted-foreground">{t("accountName")}:</dt><dd>{t("notConfigured")}</dd></div>
-              <div className="flex flex-wrap items-center gap-2"><dt className="text-muted-foreground">{t("accountNumber")}:</dt><dd className="min-w-[120px] flex-1 rounded-control border border-input bg-background px-3 py-2 text-muted-foreground">—</dd></div>
+              <div className="flex flex-wrap gap-x-1"><dt className="text-muted-foreground">{t("bankName")}:</dt><dd>{payment?.bankName ?? t("notConfigured")}</dd></div>
+              <div className="flex flex-wrap gap-x-1"><dt className="text-muted-foreground">{t("accountName")}:</dt><dd>{payment?.accountName ?? t("notConfigured")}</dd></div>
+              <div className="flex flex-wrap items-center gap-2"><dt className="text-muted-foreground">{t("accountNumber")}:</dt><dd className="min-w-[120px] flex-1 break-all rounded-control border border-input bg-background px-3 py-2 font-mono">{payment?.accountNumber ?? "-"}</dd></div>
             </dl>
             <div className="space-y-1.5">
               <p className="text-sm font-medium">{t("reference")}</p>
               <CopyReference reference={fee.transferRef} />
             </div>
-            <p className="text-sm text-muted-foreground">{t("pendingConfiguration")}</p>
+            <p className="text-sm text-muted-foreground">{t(payment ? "testPaymentNotice" : "pendingConfiguration")}</p>
             {state.status === "ready" && state.refreshFailed && <p role="status" className="text-sm text-muted-foreground">{t("failed")}</p>}
           </div>
-          <div className="mx-auto flex aspect-square w-full max-w-[240px] flex-col items-center justify-center gap-2 rounded-box border border-input bg-plate p-5 text-center text-tile">
+          {payment ? <div className="mx-auto w-full max-w-[240px] space-y-2 rounded-box border border-input bg-white p-3 text-center text-black">
+            {/* The PNG is generated locally by our authenticated API. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={payment.qrDataUrl} width={320} height={320} alt={t("testQrAlt")} className="aspect-square h-auto w-full" />
+            <p className="text-xs font-semibold">VietQR · Test Mode</p>
+          </div> : <div className="mx-auto flex aspect-square w-full max-w-[240px] flex-col items-center justify-center gap-2 rounded-box border border-input bg-plate p-5 text-center text-tile">
             <p className="text-lg font-bold">VietQR · Demo</p>
             <p className="text-sm">{t("qrPlaceholder")}</p>
             {demo && <p className="text-xs">{t("sample")}</p>}
-          </div>
+          </div>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <AlertDialogCancel variant="default">{t("closeContinue")}</AlertDialogCancel>

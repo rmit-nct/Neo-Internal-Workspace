@@ -17,6 +17,8 @@
     "accountName": "Account holder",
     "accountNumber": "Account number",
     "notConfigured": "Not configured",
+    "testPaymentNotice": "SePay Test Mode — do not send real money. Webhook reconciliation is not enabled yet.",
+    "testQrAlt": "VietQR for the simulated semester fee payment",
     "qrPlaceholder": "Layout preview — not a payment QR",
     "closeContinue": "Close and continue",
     "copy": "Copy",

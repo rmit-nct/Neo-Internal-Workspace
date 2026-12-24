@@ -17,6 +17,8 @@
     "accountName": "Tên tài khoản",
     "accountNumber": "Số tài khoản",
     "notConfigured": "Chưa cấu hình",
+    "testPaymentNotice": "SePay Test Mode — không chuyển tiền thật. Chưa bật đối soát webhook.",
+    "testQrAlt": "Mã VietQR cho khoản phí học kỳ trong môi trường thử nghiệm",
     "qrPlaceholder": "Mã minh họa bố cục",
     "closeContinue": "Đóng và tiếp tục",
     "copy": "Sao chép",
