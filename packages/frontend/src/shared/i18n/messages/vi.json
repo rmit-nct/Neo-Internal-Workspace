@@ -15,7 +15,9 @@
     "applicantsTitle": "Ứng viên | NCT Workspace",
     "overviewTitle": "Tổng quan | NCT Workspace",
     "settingsTitle": "Cài đặt | NCT Workspace",
-    "emailsTitle": "Email | NCT Workspace"
+    "emailsTitle": "Email | NCT Workspace",
+    "interviewsTitle": "Phỏng vấn | NCT Workspace",
+    "myInterviewTitle": "Lịch phỏng vấn của bạn | NEO Culture Tech"
   },
   "ui": {
     "close": "Đóng",
@@ -36,7 +38,8 @@
     "roleMember": "Thành viên",
     "overview": "Tổng quan",
     "settings": "Cài đặt",
-    "emails": "Email"
+    "emails": "Email",
+    "interviews": "Phỏng vấn"
   },
   "status": {
     "pending": "Chờ duyệt",
@@ -220,7 +223,8 @@
       "heldNoAddressMine": "Email kết quả được giữ lại cho đến khi Admin hoàn tất thiết lập ứng dụng.",
       "withoutSlots": "{count} người qua vòng CV chưa có lịch phỏng vấn nào phù hợp với mọi ban của họ. Hãy thêm lịch để họ có thể chọn.",
       "withoutSlotsMine": "{count} người được ban của bạn duyệt chưa có lịch phỏng vấn phù hợp.",
-      "slotShortage": "Số lịch phỏng vấn trống ít hơn số người cần. Cần thêm {count} lịch."
+      "slotShortage": "Số lịch phỏng vấn trống ít hơn số người cần. Cần thêm {count} lịch.",
+      "openInterviews": "Mở trang Phỏng vấn"
     }
   },
   "admin": {
@@ -370,7 +374,8 @@
         "setDeadline": "Đặt hạn chọn lịch",
         "withoutSlots": "{count} người qua vòng CV chưa có lịch phỏng vấn nào phù hợp với mọi ban của họ. Hãy thêm lịch để họ có thể chọn.",
         "slotShortage": "Số lịch phỏng vấn trống ít hơn số người cần. Cần thêm {count} lịch.",
-        "noAddress": "Ứng dụng chưa biết địa chỉ web của mình nên không tạo được đường dẫn cá nhân cho email. Hãy nhờ ban Tech đặt APP_URL."
+        "noAddress": "Ứng dụng chưa biết địa chỉ web của mình nên không tạo được đường dẫn cá nhân cho email. Hãy nhờ ban Tech đặt APP_URL.",
+        "openInterviews": "Mở trang Phỏng vấn"
       },
       "rounds": {
         "cv": "Vòng CV",
@@ -589,5 +594,387 @@
     "failed": "Chưa kiểm tra được đợt đăng ký có đang mở hay không. Hãy kiểm tra kết nối rồi thử lại.",
     "busy": "Có quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
     "retry": "Thử lại"
+  },
+  "interviews": {
+    "title": "Phỏng vấn",
+    "deniedHint": "Chỉ Admin và quản lý ban mới mở được trang này.",
+    "loading": "Đang tải lịch phỏng vấn",
+    "addSlots": "Thêm lịch",
+    "sendConfirmations": "Gửi email xác nhận",
+    "cancel": "Hủy",
+    "edit": "Sửa",
+    "editSlot": "Sửa lịch {slot}",
+    "openApplication": "Mở hồ sơ",
+    "setRooms": "Đặt phòng",
+    "setRoomsFor": "Đặt một phòng cho nhiều lịch trong {day}",
+    "dayCount": "{slots} lịch, {booked} đã có người",
+    "stage": {
+      "noSlots": "Chưa có lịch phỏng vấn nào. Hãy thêm lịch trước, để người qua vòng CV có lịch để chọn.",
+      "noDeadline": "Chưa có hạn chọn lịch nên chưa ai chọn được.",
+      "beforeLinks": "Chưa ai chọn được lịch. Đường dẫn cá nhân nằm trong email kết quả vòng CV. Hạn chọn lịch là {deadline} (giờ Việt Nam).",
+      "choosing": "Ứng viên đang chọn lịch, hạn đến {deadline} (giờ Việt Nam). Sau đó mới gửi được email xác nhận.",
+      "toConfirm": "Đã hết hạn chọn lịch lúc {deadline} (giờ Việt Nam). Hãy đặt phòng cho mọi lịch đã có người, rồi gửi email xác nhận.",
+      "confirmed": "Đã hết hạn chọn lịch lúc {deadline} (giờ Việt Nam). Mọi người sắp phỏng vấn đều đã nhận email xác nhận.",
+      "setDeadline": "Đặt hạn chọn lịch",
+      "askDeadline": "Hãy nhờ Admin đặt hạn trong phần Cài đặt."
+    },
+    "figures": {
+      "slots": "Tổng số lịch",
+      "booked": "Đã có người",
+      "free": "Còn trống",
+      "waiting": "Người chưa có lịch",
+      "backup": "({count} dự phòng)"
+    },
+    "filters": {
+      "view": "Chọn các lịch cần xem",
+      "day": "Ngày",
+      "allDays": "Tất cả các ngày",
+      "all": "Tất cả",
+      "booked": "Đã có người",
+      "free": "Còn trống",
+      "attention": "Cần chú ý",
+      "clear": "Xem tất cả lịch",
+      "empty": {
+        "all": "Không có lịch nào",
+        "booked": "Chưa có ai được xếp lịch",
+        "free": "Không còn lịch trống",
+        "attention": "Không có gì cần chú ý",
+        "hint": "Hãy thử xem ngày khác hoặc mục khác.",
+        "attentionHint": "Mọi lịch đã có người hiện đều ổn."
+      }
+    },
+    "empty": {
+      "title": "Chưa có lịch phỏng vấn",
+      "hint": "Hãy thêm những giờ các ban có thể phỏng vấn. Bạn có thể tạo lịch cho cả ngày trong một lần."
+    },
+    "columns": {
+      "caption": "Lịch phỏng vấn theo ngày",
+      "time": "Giờ",
+      "candidate": "Ứng viên",
+      "sid": "SID",
+      "departments": "Ban",
+      "room": "Phòng",
+      "note": "Ghi chú",
+      "mail": "Đã gửi email",
+      "attendance": "Có mặt",
+      "actions": "Sửa"
+    },
+    "slot": {
+      "free": "Còn trống",
+      "unavailable": "Không dùng được",
+      "over": "Đã qua, không có người",
+      "booked": "Đã có người",
+      "backup": "Dự phòng",
+      "notFor": "{departments} không tham gia được",
+      "noRoom": "Chưa có phòng"
+    },
+    "mail": {
+      "sent": "Đã gửi",
+      "notSent": "Chưa gửi",
+      "needsUpdate": "Cần gửi cập nhật",
+      "unconfirmed": "Chưa xác nhận"
+    },
+    "attendance": {
+      "label": "{name} có mặt hay không",
+      "unknown": "Chưa ghi",
+      "present": "Có đến",
+      "absent": "Không đến"
+    },
+    "waiting": {
+      "title": "{count} người chưa có lịch",
+      "suit": "Có {count} lịch trống phù hợp.",
+      "backup": "Có thêm {count} lịch dự phòng.",
+      "canChoose": "Họ vẫn tự chọn lịch được.",
+      "over": "Họ không tự chọn lịch được nữa. Hãy xếp họ vào lịch còn trống.",
+      "stuck": "{count} người trong số đó không có lịch trống để chọn. Hãy thêm lịch phù hợp với họ.",
+      "linkNotSent": "Xếp được lịch sau khi email kết quả vòng CV được gửi.",
+      "book": "Xếp lịch",
+      "bookName": "Xếp lịch cho {name}",
+      "all": "Xem tất cả {count} người",
+      "fewer": "Thu gọn"
+    },
+    "form": {
+      "optional": "(không bắt buộc)",
+      "zone": "Mọi giờ đều là giờ Việt Nam.",
+      "checkFields": "Hãy kiểm tra các ô được đánh dấu ở trên.",
+      "fields": {
+        "day": "Ngày",
+        "from": "Từ",
+        "to": "Đến",
+        "minutes": "Số phút mỗi lịch",
+        "skipFrom": "Nghỉ từ",
+        "skipTo": "Nghỉ đến",
+        "room": "Phòng",
+        "note": "Ghi chú",
+        "extra": "Lịch dự phòng"
+      },
+      "roomHelp": "Bạn có thể đặt phòng sau. Email xác nhận cần có phòng.",
+      "noteHelp": "Chỉ dành cho quản lý và Admin. Ứng viên không thấy ghi chú này.",
+      "extraHelp": "Ứng viên không thấy lịch dự phòng. Chỉ quản lý và Admin xếp được, ví dụ khi có người không đến được vào giờ của mình.",
+      "errors": {
+        "day": "Hãy chọn ngày.",
+        "time": "Hãy điền giờ, ví dụ 09:00.",
+        "order": "Giờ này phải sau giờ bắt đầu.",
+        "length": "Mỗi lịch kéo dài từ 5 phút đến 4 giờ.",
+        "minutes": "Hãy điền số nguyên từ 5 đến 240.",
+        "breakOrder": "Giờ nghỉ phải kết thúc sau khi bắt đầu.",
+        "breakBoth": "Hãy điền cả hai giờ nghỉ, hoặc bỏ trống cả hai.",
+        "noneFit": "Khoảng thời gian này không đủ cho một lịch nào."
+      }
+    },
+    "add": {
+      "title": "Thêm lịch phỏng vấn",
+      "description": "Những giờ các ban có thể cùng phỏng vấn. Mỗi lịch dành cho một ứng viên.",
+      "mode": "Số lượng lịch",
+      "many": "Nhiều lịch",
+      "one": "Một lịch",
+      "plan": "{count, plural, =0 {Hãy điền giờ để xem các lịch sẽ được tạo.} other {Sẽ tạo # lịch:}}",
+      "save": "{count, plural, =0 {Thêm lịch} other {Thêm # lịch}}",
+      "saving": "Đang thêm",
+      "done": "Đã thêm {count} lịch"
+    },
+    "panel": {
+      "details": "Giờ và phòng",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu",
+      "discard": "Bỏ thay đổi",
+      "saved": "Đã lưu lịch",
+      "willNeedUpdate": "{name} đã nhận email với thông tin cũ. Sau khi lưu, hãy gửi email cập nhật.",
+      "tellPerson": "{name} đã chọn giờ cũ. Khi bạn lưu, không có email nào được gửi, nên hãy tự báo cho người này.",
+      "deleteTitle": "Xóa lịch",
+      "delete": "Xóa lịch",
+      "deleteBooked": "Không xóa được lịch đang có người. Hãy chuyển người đó sang lịch khác hoặc gỡ ra trước."
+    },
+    "person": {
+      "title": "Ứng viên",
+      "bookedByStaff": "Do quản lý hoặc Admin xếp",
+      "bookedByApplicant": "Ứng viên tự chọn lịch này",
+      "mail": "Email",
+      "attendance": "Có mặt",
+      "send": "Gửi email xác nhận",
+      "sendUpdate": "Gửi email cập nhật",
+      "move": "Chuyển sang lịch khác",
+      "remove": "Gỡ khỏi lịch này"
+    },
+    "unconfirmed": {
+      "title": "Chưa rõ email này đã được gửi hay chưa",
+      "admin": "Ứng dụng bị mất kết nối trong lúc gửi email. Hãy tìm email này trong nhật ký của dịch vụ email, rồi chọn kết quả ở đây. Nếu email chưa được gửi, bạn có thể gửi lại.",
+      "manager": "Ứng dụng bị mất kết nối trong lúc gửi email. Hãy nhờ Admin xem nhật ký của dịch vụ email.",
+      "wasSent": "Đã được gửi",
+      "wasNotSent": "Chưa được gửi"
+    },
+    "bookPerson": {
+      "title": "Xếp người vào lịch này",
+      "label": "Người chưa có lịch",
+      "choose": "Chọn một người",
+      "book": "Xếp lịch",
+      "done": "Đã xếp lịch cho {name}",
+      "nobody": "Không có ai đang chờ lịch.",
+      "nobodySuits": "Những người đang chờ không nhận được lịch này: có ban không tham gia được, hoặc email kết quả vòng CV của họ chưa được gửi."
+    },
+    "availability": {
+      "title": "Các ban",
+      "help": "Ứng viên chỉ chọn được lịch này khi mọi ban của họ đều tham gia được.",
+      "available": "Tham gia được",
+      "unavailable": "Không tham gia được",
+      "needed": "Phỏng vấn người này"
+    },
+    "pick": {
+      "bookTitle": "Xếp lịch cho {name}",
+      "moveTitle": "Chuyển lịch của {name}",
+      "now": "Hiện tại: {slot}",
+      "label": "Lịch còn trống",
+      "book": "Xếp vào lịch này",
+      "move": "Chuyển sang lịch này",
+      "done": "{name}: {slot}",
+      "none": "Không có lịch trống nào phù hợp với {departments}. Hãy thêm lịch, hoặc đổi trạng thái tham gia của một ban.",
+      "needsUpdate": "Người này đã nhận email với lịch cũ. Sau khi chuyển, hãy gửi email cập nhật.",
+      "tell": "Khi bạn chuyển lịch, không có email nào được gửi, nên hãy tự báo cho người này."
+    },
+    "rooms": {
+      "title": "Đặt một phòng",
+      "room": "Phòng",
+      "roomMissing": "Hãy điền tên phòng.",
+      "slots": "Các lịch dùng phòng này",
+      "all": "Chọn tất cả",
+      "none": "Bỏ chọn tất cả",
+      "nobody": "Chưa có người",
+      "noRoom": "Chưa có phòng",
+      "save": "Đặt phòng cho {count} lịch",
+      "saving": "Đang lưu {done} trên {of}",
+      "done": "{room}: đã lưu {count} lịch",
+      "failed": "{count} lịch chưa lưu được. Các lịch còn lại đã lưu. Hãy xem lý do trong danh sách.",
+      "needUpdate": "{count} người đã nhận email với phòng cũ. Sau đó hãy gửi email cập nhật cho họ."
+    },
+    "confirm": {
+      "title": "Gửi email xác nhận",
+      "description": "Email cho mỗi người biết ngày, giờ và phòng phỏng vấn.",
+      "ready": "{count, plural, =0 {Không có email nào cần gửi} other {# người sẽ nhận email}}",
+      "nobody": "Mọi người đã có phòng đều đã nhận email.",
+      "update": "cập nhật",
+      "template": "Xem hoặc sửa nội dung email này",
+      "skipped": {
+        "noRoom": {
+          "title": "Bỏ qua {count} người: chưa có phòng",
+          "why": "Hãy đặt phòng trước, rồi gửi lại."
+        },
+        "over": {
+          "title": "Bỏ qua {count} người: đã qua giờ",
+          "why": "Giờ phỏng vấn của họ đã qua nên không cần gửi email nữa."
+        },
+        "unconfirmed": {
+          "title": "Bỏ qua {count} người: chưa xác nhận",
+          "why": "Chưa rõ email trước của họ đã được gửi hay chưa. Hãy mở lịch của họ để xử lý."
+        }
+      },
+      "send": "Gửi {count} email",
+      "sending": "Đang gửi",
+      "wait": "Các email được gửi lần lượt. Hãy giữ trang này mở.",
+      "lost": "Bị mất kết nối, nên có thể một số email đã được gửi. Danh sách ở trên sẽ được cập nhật sau giây lát. Bạn có thể gửi lại: không ai nhận cùng một email hai lần.",
+      "resultTitle": "Kết quả gửi",
+      "resultDescription": "Kết quả của từng người trong lần gửi này.",
+      "close": "Đóng",
+      "outcomes": {
+        "sent": {
+          "title": "{count} email đã gửi",
+          "why": "Họ đã biết giờ và phòng của mình."
+        },
+        "sentButMoved": {
+          "title": "{count} email đã gửi, nhưng lịch vừa thay đổi",
+          "why": "Hãy gửi lại: họ cần email cập nhật."
+        },
+        "sentButRemoved": {
+          "title": "{count} email đã gửi, nhưng người nhận vừa bị gỡ khỏi lịch",
+          "why": "Họ nhận email về một lịch không còn là của họ. Hãy tự báo cho họ."
+        },
+        "failed": {
+          "title": "{count} email chưa gửi được",
+          "why": "Dịch vụ email đã từ chối. Hãy thử lại sau vài phút."
+        },
+        "unconfirmed": {
+          "title": "{count} email chưa xác nhận",
+          "why": "Chưa rõ email đã được gửi hay chưa. Hãy xem nhật ký của dịch vụ email, rồi mở lịch đó và chọn kết quả.",
+          "whyManager": "Chưa rõ email đã được gửi hay chưa. Hãy nhờ Admin xem nhật ký của dịch vụ email."
+        },
+        "beingSent": {
+          "title": "{count} email đang được người khác gửi",
+          "why": "Bạn không cần làm gì."
+        },
+        "alreadySent": {
+          "title": "{count} người đã có email này",
+          "why": "Bạn không cần làm gì."
+        },
+        "noRoom": {
+          "title": "{count} email chưa gửi: chưa có phòng",
+          "why": "Có người vừa bỏ phòng. Hãy đặt phòng rồi gửi lại."
+        },
+        "slotPassed": {
+          "title": "{count} email chưa gửi: đã qua giờ",
+          "why": "Buổi phỏng vấn đã bắt đầu trước khi email được gửi."
+        },
+        "noSlot": {
+          "title": "{count} email chưa gửi: không còn lịch",
+          "why": "Có người vừa gỡ họ khỏi lịch."
+        },
+        "unknown": {
+          "title": "{count} email chưa gửi: hồ sơ không còn",
+          "why": "Hồ sơ vừa bị xóa."
+        }
+      }
+    },
+    "removeDialog": {
+      "title": "Gỡ {name} khỏi lịch này?",
+      "what": "Lịch {slot} sẽ trống trở lại, và người này không còn giờ phỏng vấn.",
+      "tell": "Không có email nào được gửi. Hãy tự báo cho người này.",
+      "action": "Gỡ khỏi lịch",
+      "done": "Đã gỡ {name}. Hãy tự báo cho người này."
+    },
+    "deleteDialog": {
+      "title": "Xóa lịch này?",
+      "what": "{slot} sẽ biến mất khỏi danh sách. Không ai chọn được lịch này nữa.",
+      "action": "Xóa lịch",
+      "done": "Đã xóa lịch"
+    },
+    "leave": {
+      "title": "Đóng mà không lưu?",
+      "text": "Những gì bạn vừa nhập chưa được lưu.",
+      "action": "Đóng, không lưu"
+    },
+    "problems": {
+      "clash": "Đã có lịch vào giờ này. Để phỏng vấn hai người cùng lúc, hãy đặt hai phòng khác nhau.",
+      "slotBooked": "Vừa có người nhận lịch này. Hãy chuyển hoặc gỡ người đó trước.",
+      "departmentNeeded": "Người trong lịch này có phỏng vấn với ban này. Hãy chuyển hoặc gỡ người đó trước.",
+      "taken": "Lịch này vừa có người nhận. Hãy chọn lịch khác.",
+      "started": "Lịch này đã bắt đầu.",
+      "notSuitable": "Lịch này không còn phù hợp với mọi ban của người này. Hãy chọn lịch khác.",
+      "linkNotSent": "Email kết quả vòng CV của người này chưa được xác nhận là đã gửi, nên chưa xếp lịch được.",
+      "notPassed": "Người này không qua vòng CV.",
+      "onItsWay": "Email này có thể vẫn đang được gửi. Hãy thử lại sau hai phút.",
+      "nothingUnconfirmed": "Người khác đã xử lý việc này rồi.",
+      "noDeadline": "Admin cần đặt hạn chọn lịch trước.",
+      "stillChoosing": "Ứng viên vẫn còn đổi lịch được. Hãy gửi email xác nhận sau khi hết hạn chọn lịch.",
+      "past": "Giờ này đã qua.",
+      "beforeDeadline": "Lịch phải bắt đầu sau hạn chọn lịch. Hãy chọn giờ muộn hơn, hoặc nhờ Admin dời hạn.",
+      "afterResults": "Lịch phải kết thúc trước ngày công bố kết quả phỏng vấn. Hãy chọn giờ sớm hơn, hoặc nhờ Admin dời ngày đó.",
+      "noneFit": "Khoảng thời gian này không đủ cho một lịch nào.",
+      "length": "Mỗi lịch kéo dài từ 5 phút đến 4 giờ.",
+      "slotGone": "Người khác vừa xóa lịch này.",
+      "noBooking": "Người khác vừa gỡ người này khỏi lịch.",
+      "personGone": "Hồ sơ này không còn nữa.",
+      "signin": "Bạn đã bị đăng xuất. Hãy mở lại trang trong thẻ mới để đăng nhập, rồi quay lại đây.",
+      "forbidden": "Tài khoản của bạn không được làm việc này.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+      "failed": "Chưa thực hiện được. Hãy kiểm tra kết nối rồi thử lại."
+    }
+  },
+  "myInterview": {
+    "loading": "Đang tải lịch phỏng vấn của bạn",
+    "greeting": "Chào <n>{name}</n>",
+    "greetingNoName": "Chào bạn",
+    "intro": "Bạn đã qua vòng CV. Đây là buổi phỏng vấn của bạn với ban {departments}.",
+    "chooseUntil": "Hãy chọn giờ trước <b>{deadline}</b> (giờ Việt Nam).",
+    "changeUntil": "Bạn có thể đổi giờ đến <b>{deadline}</b> (giờ Việt Nam).",
+    "mySlot": "Lịch phỏng vấn của bạn",
+    "roomLater": "Câu lạc bộ sẽ gửi email báo phòng trước buổi phỏng vấn.",
+    "saved": "Đã lưu giờ của bạn.",
+    "noToken": {
+      "title": "Hãy mở đường dẫn trong email",
+      "text": "Trang này cần đường dẫn cá nhân của bạn. Đường dẫn nằm trong email báo bạn đã qua vòng CV. Hãy mở từ email đó, hoặc sao chép toàn bộ đường dẫn."
+    },
+    "broken": {
+      "title": "Đường dẫn này không dùng được",
+      "text": "Hãy mở lại đường dẫn trong email, hoặc sao chép toàn bộ đường dẫn. Nếu vẫn không được, hãy viết cho câu lạc bộ. Thông tin liên hệ nằm ở cuối email đó."
+    },
+    "failedTitle": "Không tải được lịch phỏng vấn của bạn",
+    "failed": "Hãy kiểm tra kết nối rồi thử lại.",
+    "busy": "Có quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+    "retry": "Thử lại",
+    "choose": {
+      "title": "Chọn giờ phỏng vấn",
+      "changeTitle": "Đổi giờ phỏng vấn",
+      "zone": "Mọi giờ đều là giờ Việt Nam (UTC+7).",
+      "taken": "Đã kín",
+      "none": "Hiện không còn giờ trống. Hãy xem lại trước khi hết hạn, vì có thể sẽ có giờ trống. Bạn cũng có thể viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
+      "noneToChange": "Hiện không còn giờ trống nào khác. Bạn vẫn giữ giờ hiện tại.",
+      "confirm": "Xác nhận giờ này",
+      "confirmChange": "Đổi sang giờ này",
+      "saving": "Đang lưu",
+      "givesUp": "Bạn sẽ bỏ giờ cũ: {slot}.",
+      "keepsOld": "Bạn vẫn giữ giờ {slot}.",
+      "problems": {
+        "taken": "Người khác vừa chọn {slot}. Danh sách đã được cập nhật, hãy chọn giờ khác.",
+        "busy": "Có quá nhiều yêu cầu. Lựa chọn của bạn chưa được lưu. Hãy đợi vài phút rồi bấm nút lần nữa.",
+        "failed": "Chưa lưu được lựa chọn của bạn. Hãy kiểm tra kết nối rồi bấm nút lần nữa."
+      }
+    },
+    "closed": {
+      "deadlinePassed": "Hạn chọn giờ là {deadline} (giờ Việt Nam) và đã qua.",
+      "interviewReviewed": "Buổi phỏng vấn của bạn đang được xét, nên không đổi giờ được nữa.",
+      "noDeadline": "Hiện chưa mở chọn giờ phỏng vấn.",
+      "nextRoom": "Giờ phỏng vấn của bạn đã được chốt. Nếu bạn không đến được, hãy sớm viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
+      "nextNoSlot": "Bạn chưa chọn giờ. Hãy sớm viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
+      "nextWait": "Đường dẫn của bạn không thay đổi. Hãy mở lại sau, hoặc viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
+      "nextHelp": "Nếu có câu hỏi, hãy viết cho câu lạc bộ. Thông tin liên hệ nằm ở cuối email có đường dẫn của bạn."
+    }
   }
 }

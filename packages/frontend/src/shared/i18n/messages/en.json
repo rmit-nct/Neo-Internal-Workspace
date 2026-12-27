@@ -15,7 +15,9 @@
     "applicantsTitle": "Applicants | NCT Workspace",
     "overviewTitle": "Overview | NCT Workspace",
     "settingsTitle": "Settings | NCT Workspace",
-    "emailsTitle": "Emails | NCT Workspace"
+    "emailsTitle": "Emails | NCT Workspace",
+    "interviewsTitle": "Interviews | NCT Workspace",
+    "myInterviewTitle": "Your interview | NEO Culture Tech"
   },
   "ui": {
     "close": "Close",
@@ -36,7 +38,8 @@
     "roleMember": "Member",
     "overview": "Overview",
     "settings": "Settings",
-    "emails": "Emails"
+    "emails": "Emails",
+    "interviews": "Interviews"
   },
   "status": {
     "pending": "Pending",
@@ -220,7 +223,8 @@
       "heldNoAddressMine": "Result emails are held until Admin finishes the setup of the app.",
       "withoutSlots": "{count, plural, one {# person who passed the CV round has} other {# people who passed the CV round have}} no interview slot that suits all their departments. Add slots they can choose.",
       "withoutSlotsMine": "{count, plural, one {# person your department approved has} other {# people your department approved have}} no suitable interview slot yet.",
-      "slotShortage": "There are fewer free interview slots than people who need one. {count, plural, one {# more slot is} other {# more slots are}} needed."
+      "slotShortage": "There are fewer free interview slots than people who need one. {count, plural, one {# more slot is} other {# more slots are}} needed.",
+      "openInterviews": "Open Interviews"
     }
   },
   "admin": {
@@ -370,7 +374,8 @@
         "setDeadline": "Set the deadline",
         "withoutSlots": "{count, plural, one {# person who passed the CV round has} other {# people who passed the CV round have}} no interview slot that suits all their departments. Add slots they can choose.",
         "slotShortage": "There are fewer free interview slots than people who need one. {count, plural, one {# more slot is} other {# more slots are}} needed.",
-        "noAddress": "The app does not know its own web address, so it cannot make the personal links for the emails. Ask the Tech team to set APP_URL."
+        "noAddress": "The app does not know its own web address, so it cannot make the personal links for the emails. Ask the Tech team to set APP_URL.",
+        "openInterviews": "Open Interviews"
       },
       "rounds": {
         "cv": "CV round",
@@ -589,5 +594,387 @@
     "failed": "We do not know yet whether registration is open. Check your connection and try again.",
     "busy": "There were too many requests. Wait a few minutes, then try again.",
     "retry": "Try again"
+  },
+  "interviews": {
+    "title": "Interviews",
+    "deniedHint": "Only Admin and department managers can open this page.",
+    "loading": "Loading the schedule",
+    "addSlots": "Add slots",
+    "sendConfirmations": "Send confirmations",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editSlot": "Edit the slot {slot}",
+    "openApplication": "Open the application",
+    "setRooms": "Set room",
+    "setRoomsFor": "Set one room for several slots on {day}",
+    "dayCount": "{slots, plural, one {# slot} other {# slots}}, {booked} booked",
+    "stage": {
+      "noSlots": "There are no interview slots yet. Add them first, so that people who pass the CV round have something to choose.",
+      "noDeadline": "There is no deadline for choosing a slot yet, so nobody can choose.",
+      "beforeLinks": "Nobody can choose yet. The personal link is in the CV result email. The deadline for choosing is {deadline} (Vietnam time).",
+      "choosing": "People are choosing their slot until {deadline} (Vietnam time). Confirmation emails can go out after that.",
+      "toConfirm": "Choosing closed at {deadline} (Vietnam time). Give every booked slot a room, then send the confirmations.",
+      "confirmed": "Choosing closed at {deadline} (Vietnam time). Everyone who is still to be interviewed has their confirmation.",
+      "setDeadline": "Set the deadline",
+      "askDeadline": "Ask Admin to set it in Settings."
+    },
+    "figures": {
+      "slots": "Slots",
+      "booked": "Booked",
+      "free": "Free",
+      "waiting": "People without a slot",
+      "backup": "({count, plural, one {# is a backup} other {# are backups}})"
+    },
+    "filters": {
+      "view": "Which slots to show",
+      "day": "Day",
+      "allDays": "All days",
+      "all": "All",
+      "booked": "Booked",
+      "free": "Free",
+      "attention": "Needs attention",
+      "clear": "Show all slots",
+      "empty": {
+        "all": "There are no slots",
+        "booked": "Nobody is booked yet",
+        "free": "There are no free slots",
+        "attention": "Nothing needs attention",
+        "hint": "Other days or views may have some.",
+        "attentionHint": "Every booked slot is in order at the moment."
+      }
+    },
+    "empty": {
+      "title": "No interview slots yet",
+      "hint": "Add the times when the departments can interview. You can make a whole day at once."
+    },
+    "columns": {
+      "caption": "Interview schedule by day",
+      "time": "Time",
+      "candidate": "Candidate",
+      "sid": "SID",
+      "departments": "Departments",
+      "room": "Room",
+      "note": "Note",
+      "mail": "Mail sent",
+      "attendance": "Attendance",
+      "actions": "Edit"
+    },
+    "slot": {
+      "free": "Free",
+      "unavailable": "Unavailable",
+      "over": "Over, not used",
+      "booked": "Booked",
+      "backup": "Backup",
+      "notFor": "Not for {departments}",
+      "noRoom": "No room yet"
+    },
+    "mail": {
+      "sent": "Sent",
+      "notSent": "Not sent",
+      "needsUpdate": "Needs an update",
+      "unconfirmed": "Not confirmed"
+    },
+    "attendance": {
+      "label": "Attendance of {name}",
+      "unknown": "Not noted",
+      "present": "Came",
+      "absent": "Did not come"
+    },
+    "waiting": {
+      "title": "{count, plural, one {# person without a slot} other {# people without a slot}}",
+      "suit": "{count, plural, one {# free slot suits them.} other {# free slots suit them.}}",
+      "backup": "{count, plural, one {# backup slot suits them too.} other {# backup slots suit them too.}}",
+      "canChoose": "They can still choose one themselves.",
+      "over": "They can no longer choose one themselves. Book them into a free slot.",
+      "stuck": "{count, plural, one {# of them has no free slot to choose.} other {# of them have no free slot to choose.}} Add slots that suit them.",
+      "linkNotSent": "Can be booked after the CV result email.",
+      "book": "Book",
+      "bookName": "Book a slot for {name}",
+      "all": "Show all {count}",
+      "fewer": "Show fewer"
+    },
+    "form": {
+      "optional": "(optional)",
+      "zone": "All times are Vietnam time.",
+      "checkFields": "Check the fields marked above.",
+      "fields": {
+        "day": "Day",
+        "from": "From",
+        "to": "To",
+        "minutes": "Minutes per slot",
+        "skipFrom": "Break from",
+        "skipTo": "Break to",
+        "room": "Room",
+        "note": "Note",
+        "extra": "Backup slot"
+      },
+      "roomHelp": "You can also set it later. The confirmation email needs it.",
+      "noteHelp": "For staff only. Applicants never see it.",
+      "extraHelp": "Applicants never see a backup slot. Only staff can give it to someone, for example when a person cannot come at their time.",
+      "errors": {
+        "day": "Choose a day.",
+        "time": "Fill in a time, such as 09:00.",
+        "order": "This must be later than the start.",
+        "length": "A slot takes from 5 minutes to 4 hours.",
+        "minutes": "Fill in a whole number from 5 to 240.",
+        "breakOrder": "The break must end after it starts.",
+        "breakBoth": "Fill in both times of the break, or neither.",
+        "noneFit": "Not one slot fits in this time."
+      }
+    },
+    "add": {
+      "title": "Add slots",
+      "description": "Times when the departments can interview together. One applicant per slot.",
+      "mode": "How many slots",
+      "many": "Several at once",
+      "one": "One slot",
+      "plan": "{count, plural, =0 {Fill in the times to see which slots this makes.} one {This makes # slot:} other {This makes # slots:}}",
+      "save": "{count, plural, =0 {Add slots} one {Add # slot} other {Add # slots}}",
+      "saving": "Adding",
+      "done": "{count, plural, one {# slot added} other {# slots added}}"
+    },
+    "panel": {
+      "details": "Time and room",
+      "save": "Save changes",
+      "saving": "Saving",
+      "discard": "Discard",
+      "saved": "Slot saved",
+      "willNeedUpdate": "{name} already has an email with the old details. After saving, send an update.",
+      "tellPerson": "{name} chose the old time. No email goes out when you save, so tell them yourself.",
+      "deleteTitle": "Delete the slot",
+      "delete": "Delete slot",
+      "deleteBooked": "A slot with a person in it cannot be deleted. Move or remove the person first."
+    },
+    "person": {
+      "title": "Candidate",
+      "bookedByStaff": "Booked by staff",
+      "bookedByApplicant": "Chose this slot themselves",
+      "mail": "Mail sent",
+      "attendance": "Attendance",
+      "send": "Send confirmation",
+      "sendUpdate": "Send update",
+      "move": "Move to another slot",
+      "remove": "Remove from this slot"
+    },
+    "unconfirmed": {
+      "title": "Nobody knows whether this email went out",
+      "admin": "The app lost contact while the email was being sent. Look for it in the email provider’s log, then say here what happened. If it was not sent, you can send it again.",
+      "manager": "The app lost contact while the email was being sent. Ask Admin to look in the email provider’s log.",
+      "wasSent": "It was sent",
+      "wasNotSent": "It was not sent"
+    },
+    "bookPerson": {
+      "title": "Book someone",
+      "label": "Person without a slot",
+      "choose": "Choose a person",
+      "book": "Book",
+      "done": "{name} is booked",
+      "nobody": "Nobody is waiting for a slot.",
+      "nobodySuits": "Nobody who is waiting can take this slot: a department cannot be there, or their CV result email has not gone out."
+    },
+    "availability": {
+      "title": "Departments",
+      "help": "A person can choose this slot only when all their departments are available.",
+      "available": "Available",
+      "unavailable": "Not available",
+      "needed": "Interviews this person"
+    },
+    "pick": {
+      "bookTitle": "Book a slot for {name}",
+      "moveTitle": "Move {name}",
+      "now": "Now: {slot}",
+      "label": "Free slots",
+      "book": "Book this slot",
+      "move": "Move here",
+      "done": "{name}: {slot}",
+      "none": "No free slot suits {departments}. Add a slot, or make a department available.",
+      "needsUpdate": "This person already has an email with the old slot. Send them an update after moving.",
+      "tell": "No email goes out when you move someone, so tell them yourself."
+    },
+    "rooms": {
+      "title": "Set one room",
+      "room": "Room",
+      "roomMissing": "Fill in the room.",
+      "slots": "Slots that get this room",
+      "all": "Tick all",
+      "none": "Tick none",
+      "nobody": "Nobody yet",
+      "noRoom": "No room yet",
+      "save": "{count, plural, one {Set room for # slot} other {Set room for # slots}}",
+      "saving": "Saving {done} of {of}",
+      "done": "{room}: {count, plural, one {# slot} other {# slots}} saved",
+      "failed": "{count, plural, one {# slot was} other {# slots were}} not saved. The others were. See the reasons in the list.",
+      "needUpdate": "{count, plural, one {# person already has an email with the old room. Send them an update afterwards.} other {# people already have an email with the old room. Send them an update afterwards.}}"
+    },
+    "confirm": {
+      "title": "Send confirmations",
+      "description": "The email tells each person the day, the time and the room.",
+      "ready": "{count, plural, =0 {No email to send} one {# person gets an email} other {# people get an email}}",
+      "nobody": "Everyone with a room already has their email.",
+      "update": "update",
+      "template": "Read or change the text of this email",
+      "skipped": {
+        "noRoom": {
+          "title": "{count, plural, one {# person is skipped: no room} other {# people are skipped: no room}}",
+          "why": "Set the room first, then send again."
+        },
+        "over": {
+          "title": "{count, plural, one {# person is skipped: the time has passed} other {# people are skipped: the time has passed}}",
+          "why": "Their interview time is over, so an email makes no sense any more."
+        },
+        "unconfirmed": {
+          "title": "{count, plural, one {# person is skipped: not confirmed} other {# people are skipped: not confirmed}}",
+          "why": "Nobody knows whether their earlier email went out. Open the slot to solve this."
+        }
+      },
+      "send": "{count, plural, one {Send # email} other {Send # emails}}",
+      "sending": "Sending",
+      "wait": "The emails go out one after the other. Keep this page open.",
+      "lost": "The connection was lost, so some emails may have gone out. The list above is up to date after a moment. You can send again: nobody gets the same email twice.",
+      "resultTitle": "What happened",
+      "resultDescription": "One line for everyone in this round of emails.",
+      "close": "Close",
+      "outcomes": {
+        "sent": {
+          "title": "{count} sent",
+          "why": "They have their time and room."
+        },
+        "sentButMoved": {
+          "title": "{count} sent, but the slot changed meanwhile",
+          "why": "Send again: they need an update."
+        },
+        "sentButRemoved": {
+          "title": "{count} sent, but removed from the slot meanwhile",
+          "why": "They got an email for a slot they no longer have. Tell them yourself."
+        },
+        "failed": {
+          "title": "{count} not sent",
+          "why": "The email service refused the email. Try again in a few minutes."
+        },
+        "unconfirmed": {
+          "title": "{count} not confirmed",
+          "why": "Nobody knows whether the email went out. Look in the email provider’s log, then open the slot and say what happened.",
+          "whyManager": "Nobody knows whether the email went out. Ask Admin to look in the email provider’s log."
+        },
+        "beingSent": {
+          "title": "{count} being sent by someone else",
+          "why": "Nothing to do."
+        },
+        "alreadySent": {
+          "title": "{count} already had this email",
+          "why": "Nothing to do."
+        },
+        "noRoom": {
+          "title": "{count} not sent: no room",
+          "why": "Someone took the room away meanwhile. Set it and send again."
+        },
+        "slotPassed": {
+          "title": "{count} not sent: the time has passed",
+          "why": "The interview started before the email could go out."
+        },
+        "noSlot": {
+          "title": "{count} not sent: no slot",
+          "why": "Someone removed them from their slot meanwhile."
+        },
+        "unknown": {
+          "title": "{count} not sent: the application is gone",
+          "why": "The application was deleted meanwhile."
+        }
+      }
+    },
+    "removeDialog": {
+      "title": "Remove {name} from the slot?",
+      "what": "The slot {slot} becomes free again, and this person has no interview time.",
+      "tell": "No email goes out. Tell this person yourself.",
+      "action": "Remove from slot",
+      "done": "{name} was removed. Tell them yourself."
+    },
+    "deleteDialog": {
+      "title": "Delete this slot?",
+      "what": "{slot} disappears from the schedule. Nobody can choose it any more.",
+      "action": "Delete slot",
+      "done": "Slot deleted"
+    },
+    "leave": {
+      "title": "Close without saving?",
+      "text": "What you typed here is not saved yet.",
+      "action": "Close, do not save"
+    },
+    "problems": {
+      "clash": "There is already a slot at this time. To hold two interviews at the same time, give each slot a different room.",
+      "slotBooked": "Someone booked this slot meanwhile. Move or remove the person first.",
+      "departmentNeeded": "The person in this slot has an interview with this department. Move or remove the person first.",
+      "taken": "This slot was just taken. Choose another one.",
+      "started": "This slot has already started.",
+      "notSuitable": "This slot no longer suits all departments of this person. Choose another one.",
+      "linkNotSent": "The CV result email to this person has not been confirmed as sent, so they cannot be booked yet.",
+      "notPassed": "This person did not pass the CV round.",
+      "onItsWay": "This email may still be on its way. Try again in two minutes.",
+      "nothingUnconfirmed": "Someone else has already solved this.",
+      "noDeadline": "Admin has to set the deadline for choosing a slot first.",
+      "stillChoosing": "Applicants can still change their slot. Send the confirmations after the deadline.",
+      "past": "This time is already in the past.",
+      "beforeDeadline": "Slots must start after the deadline for choosing a slot. Choose a later time, or ask Admin to move the deadline.",
+      "afterResults": "Slots must end before the date of the interview results. Choose an earlier time, or ask Admin to move that date.",
+      "noneFit": "Not one slot fits in this time.",
+      "length": "A slot takes from 5 minutes to 4 hours.",
+      "slotGone": "Someone deleted this slot meanwhile.",
+      "noBooking": "Someone removed this person from the slot meanwhile.",
+      "personGone": "This application no longer exists.",
+      "signin": "You are signed out. Open the page again in a new tab to sign in, then come back here.",
+      "forbidden": "Your account may not do this.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+      "failed": "That did not work. Check your connection and try again."
+    }
+  },
+  "myInterview": {
+    "loading": "Loading your interview",
+    "greeting": "Hello <n>{name}</n>",
+    "greetingNoName": "Hello",
+    "intro": "You passed the CV round. This is your interview with {departments}.",
+    "chooseUntil": "Choose a time before <b>{deadline}</b> (Vietnam time).",
+    "changeUntil": "You can change your time until <b>{deadline}</b> (Vietnam time).",
+    "mySlot": "Your interview",
+    "roomLater": "We will email you the room before the interview.",
+    "saved": "Your time is saved.",
+    "noToken": {
+      "title": "Open the link from your email",
+      "text": "This page needs your personal link. It is in the email that says you passed the CV round. Open it from there, and copy the whole link if you paste it."
+    },
+    "broken": {
+      "title": "This link does not work",
+      "text": "Open the link in our email again, or copy all of it. If it still does not work, write to us. Our contacts are at the end of that email."
+    },
+    "failedTitle": "We could not load your interview",
+    "failed": "Check your connection and try again.",
+    "busy": "There were too many requests. Wait a few minutes, then try again.",
+    "retry": "Try again",
+    "choose": {
+      "title": "Choose a time",
+      "changeTitle": "Change your time",
+      "zone": "All times are Vietnam time (UTC+7).",
+      "taken": "Taken",
+      "none": "There is no free time at the moment. Look again before the deadline, because times can become free. You can also write to us: our contacts are at the end of the email with your link.",
+      "noneToChange": "There is no other free time at the moment. You keep the time you have.",
+      "confirm": "Confirm this time",
+      "confirmChange": "Change to this time",
+      "saving": "Saving",
+      "givesUp": "You give up {slot}.",
+      "keepsOld": "You still have {slot}.",
+      "problems": {
+        "taken": "Someone else just took {slot}. The list is up to date now: choose another time.",
+        "busy": "There were too many requests. Your choice is not saved yet. Wait a few minutes, then press the button again.",
+        "failed": "We could not save your choice. Check your connection, then press the button again."
+      }
+    },
+    "closed": {
+      "deadlinePassed": "The deadline for choosing a time was {deadline} (Vietnam time).",
+      "interviewReviewed": "Your interview is already being reviewed, so the time can no longer change.",
+      "noDeadline": "Choosing a time is not open at the moment.",
+      "nextRoom": "Your time is fixed now. If you cannot come, write to us soon: our contacts are at the end of the email with your link.",
+      "nextNoSlot": "You did not choose a time. Write to us soon: our contacts are at the end of the email with your link.",
+      "nextWait": "Your link stays the same. Open it again later, or write to us: our contacts are at the end of the email with your link.",
+      "nextHelp": "If you have a question, write to us. Our contacts are at the end of the email with your link."
+    }
   }
 }

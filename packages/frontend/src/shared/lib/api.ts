@@ -24,26 +24,31 @@ export class ApiError extends Error {
 }
 
 /** Every call goes through here. A response that does not match the schema counts as a failed call. */
-async function send<S extends z.ZodType>(method: string, path: string, schema: S, body?: unknown, signal?: AbortSignal): Promise<z.output<S>> {
+async function send<S extends z.ZodType>(
+  method: string, path: string, schema: S, body?: unknown, signal?: AbortSignal, headers?: Record<string, string>,
+): Promise<z.output<S>> {
   const response = await fetch(BASE + path, {
     method,
     cache: "no-store",
     signal,
-    ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    headers: { ...headers, ...(body !== undefined && { "Content-Type": "application/json" }) },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
   });
   if (!response.ok) {
     // A refusal keeps the server's sentence, so a form can find the field it names.
     const answer = await response.json().catch(() => null);
     throw new ApiError(response.status, typeof answer?.error === "string" ? answer.error : "");
   }
-  const parsed = schema.safeParse(await response.json());
+  const parsed = schema.safeParse(response.status === 204 ? undefined : await response.json()); // 204 has no body
   if (!parsed.success) throw new ApiError(502);
   return parsed.data;
 }
 
-export const apiGet = <S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal) => send("GET", path, schema, undefined, signal);
+export const apiGet = <S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal, headers?: Record<string, string>) =>
+  send("GET", path, schema, undefined, signal, headers);
 export const apiPost = <S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal) => send("POST", path, schema, body, signal);
-export const apiPut = <S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal) => send("PUT", path, schema, body, signal);
+export const apiPut = <S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal, headers?: Record<string, string>) =>
+  send("PUT", path, schema, body, signal, headers);
 /** Sends only the fields that changed. */
 export const apiPatch = <S extends z.ZodType>(path: string, body: unknown, schema: S) => send("PATCH", path, schema, body);
 export const apiDelete = <S extends z.ZodType>(path: string, schema: S) => send("DELETE", path, schema);

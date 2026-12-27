@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { lockedDates, type ResultDate } from "../models/locked-dates";
 import type { Semester } from "../models/semester";
 import { fetchRetention, fetchRounds, fetchSemester } from "../services/admin-service";
-import { useLoad } from "./use-load";
+import { useLoad } from "@/shared/hooks/use-load";
 
 /** Everything the settings page works on: the semester, which result dates are locked, and the retention status. */
 export function useSemesterSettings() {

@@ -2,7 +2,7 @@
 
 import { fetchEmails } from "../services/email-service";
 import { fetchOverview, fetchRounds, fetchSemester } from "../services/admin-service";
-import { useLoad } from "./use-load";
+import { useLoad } from "@/shared/hooks/use-load";
 
 // The counts, where each round stands, and the semester (only for its slot deadline). They are read together,
 // because a warning that silently failed to load would look like "nothing is wrong". The signature is only a gentle

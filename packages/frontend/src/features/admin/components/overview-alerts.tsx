@@ -25,7 +25,14 @@ export function OverviewAlerts({ problems }: { problems: OverviewProblems }) {
       </>
     ),
     // Without any suitable slot, "slots are missing" would say the same thing twice.
-    withoutSlots > 0 ? t("withoutSlots", { count: withoutSlots }) : slotShortage > 0 && t("slotShortage", { count: slotShortage }),
+    (withoutSlots > 0 || slotShortage > 0) && (
+      <>
+        {withoutSlots > 0 ? t("withoutSlots", { count: withoutSlots }) : t("slotShortage", { count: slotShortage })}{" "}
+        <Link href="/admin/interviews" className={link}>
+          {t("openInterviews")}
+        </Link>
+      </>
+    ),
     noAddress && t("noAddress"),
   ].filter(Boolean);
   if (lines.length === 0) return null;

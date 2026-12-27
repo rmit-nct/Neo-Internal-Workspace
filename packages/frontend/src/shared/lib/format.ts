@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { enGB } from "date-fns/locale";
+import { enGB, vi } from "date-fns/locale";
 import { toVietnamInput } from "./vietnam-time";
 
 // Formats follow the chosen language (docs/DESIGN.md, "Language and formats").
@@ -13,6 +13,20 @@ export function formatDate(isoDate: string, locale: string): string {
 export function formatDateTime(instant: string, locale: string): string {
   const [day, time] = toVietnamInput(instant).split("T");
   return locale === "vi" ? `${time} ${formatDate(day, locale)}` : `${formatDate(day, locale)}, ${time}`;
+}
+
+// A day with its weekday. English: Wed 20 Jan 2027. Vietnamese: Thứ Tư, 20/01/2027.
+export function formatWeekday(isoDate: string, locale: string): string {
+  const date = parseISO(isoDate);
+  if (locale !== "vi") return format(date, "EEE d MMM yyyy", { locale: enGB });
+  const words = format(date, "EEEE, dd/MM/yyyy", { locale: vi });
+  return words[0].toUpperCase() + words.slice(1);
+}
+
+// From one moment to another on one day, in Vietnam time and the same in both languages: 09:00 - 09:30. The spaces do
+// not break, so a time never ends up on two lines.
+export function formatTimes(startsAt: string, endsAt: string): string {
+  return [startsAt, endsAt].map((instant) => toVietnamInput(instant).slice(11)).join("\u00a0-\u00a0");
 }
 
 export function formatFileSize(bytes: number, locale: string): string {

@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useDeleteRejected } from "../hooks/use-delete-rejected";
-import type { LoadState } from "../hooks/use-load";
+import type { LoadState } from "@/shared/hooks/use-load";
 import type { Retention } from "../models/retention";
 import { DeleteDialog } from "./delete-dialog";
 import { SectionFrame } from "./settings-section";

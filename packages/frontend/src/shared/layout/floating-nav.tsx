@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { EnvelopeSimple, GearSix, SignOut, SquaresFour, Sun, UsersThree } from "@phosphor-icons/react";
+import { CalendarDots, EnvelopeSimple, GearSix, SignOut, SquaresFour, Sun, UsersThree, type Icon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
@@ -20,18 +20,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import { useStaff } from "@/shared/hooks/use-staff";
+import { useStaff, type Staff } from "@/shared/hooks/use-staff";
 import { NAV_COOKIE } from "./nav-cookie";
 
 // More items join as their pages are built; a role only ever sees the items it can use (docs/DESIGN.md,
-// "Navigation and address"), so an item for Admin alone says adminOnly. Below 1024px there are icons only, and on
+// "Navigation and address"), so an item that not everyone can open says for whom it is. Below 1024px there are icons only, and on
 // phones the theme switch sits in the account menu, so that Admin's items fit without scrolling the bar.
-const items = [
-  { href: "/admin/overview", labelKey: "overview", Icon: SquaresFour, adminOnly: true },
-  { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, adminOnly: false },
-  { href: "/admin/emails", labelKey: "emails", Icon: EnvelopeSimple, adminOnly: true },
-  { href: "/admin/settings", labelKey: "settings", Icon: GearSix, adminOnly: true },
-] as const;
+const items: { href: string; labelKey: "overview" | "applicants" | "interviews" | "emails" | "settings"; Icon: Icon; roles: Staff["role"][] | null }[] = [
+  { href: "/admin/overview", labelKey: "overview", Icon: SquaresFour, roles: ["admin"] },
+  { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, roles: null },
+  { href: "/admin/interviews", labelKey: "interviews", Icon: CalendarDots, roles: ["admin", "manager"] },
+  { href: "/admin/emails", labelKey: "emails", Icon: EnvelopeSimple, roles: ["admin"] },
+  { href: "/admin/settings", labelKey: "settings", Icon: GearSix, roles: ["admin"] },
+];
 
 // The floating bar (design source: the floating header of design/landing-page/index-v5.html, without its scroll
 // morph): a navy tile with the logo's yellow extrusion, anchored to the left edge of the content column.
@@ -114,7 +115,7 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
             <div className="flex min-w-0 items-center gap-1.5 overflow-hidden pl-1 max-sm:gap-0.5 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:gap-2">
               <span aria-hidden className="h-6 w-px shrink-0 max-sm:hidden bg-border" />
               <ul className="flex items-center gap-1 max-sm:gap-0">
-                {items.filter((item) => !item.adminOnly || who?.role === "admin").map(({ href, labelKey, Icon }) => {
+                {items.filter(({ roles }) => !roles || (who && roles.includes(who.role))).map(({ href, labelKey, Icon }) => {
                   const active = pathname.startsWith(href);
                   return (
                     <li key={href}>

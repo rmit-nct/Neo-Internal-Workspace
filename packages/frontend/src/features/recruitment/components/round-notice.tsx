@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Warning, Info } from "@phosphor-icons/react";
 import { formatDate, toVietnamDay } from "@/shared/lib/format";
@@ -46,7 +47,14 @@ export function RoundNotice({ status, asAdmin }: { status: RoundStatus | undefin
       )}
     >
       <Icon className="mt-0.5 size-5 shrink-0" weight={warns ? "fill" : "regular"} aria-hidden />
-      <span>{[state, slots].filter(Boolean).join(" ")}</span>
+      <span>
+        {[state, slots].filter(Boolean).join(" ")}{" "}
+        {(slots !== "" || status.reason === "noSuitableSlots") && (
+          <Link href="/admin/interviews" className="font-medium text-link underline underline-offset-4">
+            {t("openInterviews")}
+          </Link>
+        )}
+      </span>
     </p>
   );
 }
