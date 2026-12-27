@@ -130,7 +130,8 @@
         "title": "Application not found",
         "hint": "Check the address, or go back to the list."
       },
-      "oneDecision": "Both choices are in {department}, so {department} makes one decision."
+      "oneDecision": "Both choices are in {department}, so {department} makes one decision.",
+      "interview": "Interview"
     },
     "decision": {
       "approveFor": "Approve for {department}",
@@ -141,16 +142,18 @@
       "byAdmin": "Admin",
       "adminNote": "You are deciding as Admin for {department}.",
       "oneDecision": "Both choices are in {department}, so {department} makes one decision.",
-      "menuLabel": "{status}. Decide for {department}: {name}"
+      "menuLabel": "{status}. Decide for {department}: {name}",
+      "reset": "Set back to pending",
+      "saveFailed": "The decision could not be saved. Try again."
     },
     "reject": {
       "title": "Reject {name} for {department}?",
       "ends": "Their application ends for {department}.",
       "continues": "They stay in the round for {departments}.",
-      "deleted": "No other department is left, so their personal data will be deleted after the rejection email is sent.",
-      "audit": "This is recorded in the audit log.",
+      "deleted": "No other department is left, so their personal data will be deleted after the recruitment round closes.",
       "cancel": "Cancel",
-      "confirm": "Reject for {department}"
+      "confirm": "Reject for {department}",
+      "mayContinue": "If their other chosen department approves them, they stay in the round. If not, their application ends and their personal data is deleted after the recruitment round closes."
     },
     "toast": {
       "approved": "Approved for {department}",
@@ -185,6 +188,27 @@
       "approved": "{count} approved",
       "rejected": "{count} rejected",
       "none": "No applicants yet"
+    },
+    "rounds": {
+      "label": "Round",
+      "cv": "CV round",
+      "interview": "Interview"
+    },
+    "note": {
+      "label": "Interview notes",
+      "hint": "Only {department} managers and Admin can read these notes.",
+      "save": "Save notes",
+      "saved": "Notes saved"
+    },
+    "notice": {
+      "heldUndecided": "{count, plural, one {# application is} other {# applications are}} still undecided. No result emails go out until every application in this round is decided.",
+      "heldUndecidedMine": "{count, plural, one {# application is} other {# applications are}} still waiting for your department. No result emails go out until every application in this round is decided.",
+      "heldLinks": "Result emails are held. Add the booking link for {departments} in the semester settings.",
+      "heldLinksMine": "Result emails are held until Admin adds the booking link for your department.",
+      "heldCvNotSent": "Interview results wait until the CV results have been sent.",
+      "scheduled": "Results go out on {date}. Nothing is sent while any application is undecided.",
+      "ready": "Every application is decided. Results go out at the next scheduled run.",
+      "sent": "Results for this round were sent."
     }
   }
 }

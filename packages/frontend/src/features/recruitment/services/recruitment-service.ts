@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { apiGet, apiPost } from "@/shared/lib/api";
+import { apiGet, apiPost, apiPut } from "@/shared/lib/api";
 import { applicantListSchema, toApplicantSummary } from "../models/applicant-list";
 import { applicantDetailSchema, toApplicant } from "../models/applicant-detail";
-import type { Applicant, ApplicantSummary } from "../models/applicant";
+import type { Applicant, ApplicantSummary, Department } from "../models/applicant";
+import { reviewSchema, roundsSchema, type Review, type Round, type RoundsStatus } from "../models/review";
 
 export type ApplicantListResult = {
   applicants: ApplicantSummary[];
@@ -34,4 +35,17 @@ const cvLinkSchema = z.object({
 export async function fetchCvLink(id: string, disposition: "inline" | "attachment", signal?: AbortSignal): Promise<string> {
   const link = await apiPost(`/staff/applications/${encodeURIComponent(id)}/cv-link`, { disposition }, cvLinkSchema, signal);
   return link.url;
+}
+
+/** What to save for one department in one round: a status, a note, or both. `status: null` sets it back to pending. */
+export type DecisionChange = { status?: "approved" | "rejected" | null; note?: string | null };
+
+// The tracker's "save approve/reject per department". The server checks the role again: a manager may
+// write only their own department, Admin any department of the round.
+export function saveDecision(id: string, round: Round, department: Department, change: DecisionChange): Promise<Review> {
+  return apiPut(`/staff/applications/${id}/decisions/${round}/${department}`, change, reviewSchema);
+}
+
+export function fetchRounds(signal?: AbortSignal): Promise<RoundsStatus> {
+  return apiGet("/staff/rounds", roundsSchema, signal);
 }

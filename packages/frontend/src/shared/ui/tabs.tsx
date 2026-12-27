@@ -30,11 +30,15 @@ function TabsList({
     const measure = () => {
       const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
       if (!active) return setBox(null)
-      // offsetLeft/Top and the layer's top-left both measure from the list's padding edge. The layer spans the
-      // list's scroll box, so the pill follows a tab scrolled sideways or wrapped onto a second row.
+      const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'))
+      // offsetLeft/Top and the layer's top-left both measure from the list's padding edge. The layer spans
+      // every tab, so the pill follows a tab scrolled sideways or wrapped onto a second row.
       const next = {
         x: active.offsetLeft, y: active.offsetTop, w: active.offsetWidth, h: active.offsetHeight,
-        sw: list.scrollWidth, sh: list.scrollHeight,
+        // From the tabs, never from the list's scroll size: that includes this layer, so it could only ever grow
+        // (a stale width after a resize or a switch to a language with shorter labels).
+        sw: Math.max(...tabs.map((tab) => tab.offsetLeft + tab.offsetWidth)),
+        sh: Math.max(...tabs.map((tab) => tab.offsetTop + tab.offsetHeight)),
       }
       setBox((prev) =>
         prev && (Object.keys(next) as (keyof Box)[]).every((k) => prev[k] === next[k]) ? prev : next

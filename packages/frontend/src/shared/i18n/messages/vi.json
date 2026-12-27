@@ -130,7 +130,8 @@
         "title": "Không tìm thấy hồ sơ",
         "hint": "Hãy kiểm tra địa chỉ hoặc quay lại danh sách."
       },
-      "oneDecision": "Cả hai nguyện vọng đều thuộc {department}, nên {department} chỉ đưa ra một quyết định."
+      "oneDecision": "Cả hai nguyện vọng đều thuộc {department}, nên {department} chỉ đưa ra một quyết định.",
+      "interview": "Phỏng vấn"
     },
     "decision": {
       "approveFor": "Duyệt cho {department}",
@@ -141,16 +142,18 @@
       "byAdmin": "Admin",
       "adminNote": "Bạn đang quyết định với vai trò Admin thay cho {department}.",
       "oneDecision": "Cả hai nguyện vọng đều thuộc {department}, nên {department} chỉ đưa ra một quyết định.",
-      "menuLabel": "{status}. Quyết định cho {department}: {name}"
+      "menuLabel": "{status}. Quyết định cho {department}: {name}",
+      "reset": "Đặt lại về chờ duyệt",
+      "saveFailed": "Không lưu được quyết định. Hãy thử lại."
     },
     "reject": {
       "title": "Từ chối {name} cho {department}?",
       "ends": "Hồ sơ của ứng viên tại {department} sẽ kết thúc.",
       "continues": "Ứng viên vẫn tiếp tục ở vòng này với {departments}.",
-      "deleted": "Không còn ban nào khác, nên dữ liệu cá nhân của ứng viên sẽ bị xóa sau khi gửi email từ chối.",
-      "audit": "Thao tác này được ghi vào nhật ký hệ thống.",
+      "deleted": "Không còn ban nào khác, nên dữ liệu cá nhân của ứng viên sẽ bị xóa sau khi vòng tuyển kết thúc.",
       "cancel": "Hủy",
-      "confirm": "Từ chối cho {department}"
+      "confirm": "Từ chối cho {department}",
+      "mayContinue": "Nếu ban còn lại duyệt, ứng viên vẫn ở lại vòng này. Nếu không, hồ sơ sẽ kết thúc và dữ liệu cá nhân bị xóa sau khi vòng tuyển kết thúc."
     },
     "toast": {
       "approved": "Đã duyệt cho {department}",
@@ -185,6 +188,27 @@
       "approved": "{count} đã duyệt",
       "rejected": "{count} đã từ chối",
       "none": "Chưa có ứng viên"
+    },
+    "rounds": {
+      "label": "Vòng",
+      "cv": "Vòng CV",
+      "interview": "Phỏng vấn"
+    },
+    "note": {
+      "label": "Ghi chú phỏng vấn",
+      "hint": "Chỉ quản lý ban {department} và Admin đọc được ghi chú này.",
+      "save": "Lưu ghi chú",
+      "saved": "Đã lưu ghi chú"
+    },
+    "notice": {
+      "heldUndecided": "Còn {count} hồ sơ chưa có quyết định. Sẽ không có email kết quả nào được gửi cho đến khi mọi hồ sơ của vòng này có quyết định.",
+      "heldUndecidedMine": "Còn {count} hồ sơ đang chờ ban của bạn quyết định. Sẽ không có email kết quả nào được gửi cho đến khi mọi hồ sơ của vòng này có quyết định.",
+      "heldLinks": "Email kết quả đang được giữ lại. Hãy thêm liên kết đặt lịch cho {departments} trong phần cài đặt học kỳ.",
+      "heldLinksMine": "Email kết quả được giữ lại cho đến khi Admin thêm liên kết đặt lịch cho ban của bạn.",
+      "heldCvNotSent": "Kết quả phỏng vấn chờ đến khi kết quả vòng CV được gửi.",
+      "scheduled": "Kết quả được gửi vào {date}. Sẽ không gửi gì nếu còn hồ sơ chưa có quyết định.",
+      "ready": "Mọi hồ sơ đã có quyết định. Kết quả sẽ được gửi ở lượt chạy theo lịch tiếp theo.",
+      "sent": "Kết quả của vòng này đã được gửi."
     }
   }
 }

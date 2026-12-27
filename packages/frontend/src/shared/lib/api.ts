@@ -43,3 +43,18 @@ export async function apiPost<S extends z.ZodType>(path: string, body: unknown, 
   if (!parsed.success) throw new ApiError(502);
   return parsed.data;
 }
+
+/** PUT a JSON body and check the JSON answer, with the same failure handling as `apiGet`. */
+export async function apiPut<S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal): Promise<z.output<S>> {
+  const response = await fetch(BASE + path, {
+    method: "PUT",
+    cache: "no-store",
+    signal,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new ApiError(response.status);
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) throw new ApiError(502);
+  return parsed.data;
+}

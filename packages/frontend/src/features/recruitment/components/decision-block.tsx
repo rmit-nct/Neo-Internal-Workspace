@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, X } from "@phosphor-icons/react";
 import { formatDate } from "@/shared/lib/format";
@@ -16,8 +17,11 @@ export function DecisionBlock({
   decision,
   animateChip,
   sharedByBothChoices,
+  asAdmin = false,
   onApprove,
   onReject,
+  onReset,
+  children,
 }: {
   department: Department;
   decision: Decision;
@@ -26,6 +30,10 @@ export function DecisionBlock({
   // Without both handlers the block only reports the status: decisions are hidden, not disabled.
   onApprove?: () => void;
   onReject?: () => void;
+  /** Sets a decided status back to pending (allowed until the result is sent). */
+  onReset?: () => void;
+  asAdmin?: boolean;
+  children?: ReactNode;
 }) {
   const t = useTranslations("applicants.decision");
   const tDept = useTranslations("department");
@@ -65,13 +73,21 @@ export function DecisionBlock({
               {t("rejectFor", { department: name })}
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">{t("adminNote", { department: name })}</p>
+          {asAdmin && <p className="text-xs text-muted-foreground">{t("adminNote", { department: name })}</p>}
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {t("decidedBy", { who, date: decision.decidedOn ? formatDate(decision.decidedOn, locale) : "" })}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t("decidedBy", { who, date: decision.decidedOn ? formatDate(decision.decidedOn, locale) : "" })}
+          </p>
+          {onReset && (
+            <Button variant="ghost" size="sm" className="-mx-3" onClick={onReset}>
+              {t("reset")}
+            </Button>
+          )}
+        </div>
       )}
+      {children}
     </section>
   );
 }

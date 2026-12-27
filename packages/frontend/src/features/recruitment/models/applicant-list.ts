@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { toVietnamDay } from "@/shared/lib/format";
-import { chosenDepartments, positions, type ApplicantSummary, type Decision, type Department } from "./applicant";
+import { chosenDepartments, positions, type ApplicantSummary } from "./applicant";
+import { decisionsFor, reviewShape, type Review } from "./review";
 
 // The list endpoint's JSON (GET /api/phase1/staff/applications), checked before any screen uses it.
 // If the server's shape changes, parsing fails loudly instead of showing blank cells.
@@ -17,6 +18,7 @@ const row = z.object({
   cvBytes: z.number().int().nonnegative(),
   submittedAt: z.string().refine((value) => !Number.isNaN(Date.parse(value))),
   status: z.string(),
+  ...reviewShape,
 });
 
 export const applicantListSchema = z.object({
@@ -27,11 +29,7 @@ export const applicantListSchema = z.object({
 type ApplicantRow = z.output<typeof row>;
 
 export function toApplicantSummary(item: ApplicantRow): ApplicantSummary {
-  // The server has no per-department decisions yet (they arrive with the CV-decision task), so every
-  // department the applicant chose is still waiting.
-  const decisions: Partial<Record<Department, Decision>> = {};
-  for (const department of chosenDepartments(item)) decisions[department] = { status: "pending" };
-  return {
+  const summary = {
     id: item.id,
     fullName: item.fullName,
     email: item.email,
@@ -42,6 +40,21 @@ export function toApplicantSummary(item: ApplicantRow): ApplicantSummary {
     choice2: item.choice2,
     submittedOn: toVietnamDay(item.submittedAt),
     cv: { fileName: item.cvName ?? "cv.pdf", sizeBytes: item.cvBytes },
-    decisions,
+  };
+  return withReview(summary, item);
+}
+
+/** The summary with its decisions taken from a server answer (a list row, or the answer to a saved decision). */
+export function withReview(
+  summary: Omit<ApplicantSummary, "decisions" | "interview"> | ApplicantSummary,
+  review: Pick<Review, "decisions" | "interviewDepartments">,
+): ApplicantSummary {
+  return {
+    ...summary,
+    decisions: decisionsFor(review, "cv", chosenDepartments(summary)),
+    interview: {
+      departments: review.interviewDepartments,
+      decisions: decisionsFor(review, "interview", review.interviewDepartments),
+    },
   };
 }

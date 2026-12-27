@@ -12,6 +12,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTi
 import { chosenDepartments, positionDepartment, scopeToDepartment, type Applicant, type Department, type Position } from "../models/applicant";
 import { useApplicant } from "../hooks/use-applicant";
 import { CvSection } from "./cv-section";
+import { CvDecisions, InterviewDecisions, type ReviewControls } from "./review-sections";
 
 // The detail panel (R2): decisions first (the reason Admin opened it), then the CV, then the application.
 // It loads the full record itself when `id` is set. Focus: on open it goes to the applicant's name, never to a
@@ -20,6 +21,7 @@ export function ApplicantDetailSheet({
   id,
   cvBytes,
   scope,
+  review,
   onClose,
   onCloseAutoFocus,
 }: {
@@ -27,6 +29,8 @@ export function ApplicantDetailSheet({
   cvBytes: number | null;
   /** A manager's department: only its status shows. Null for Admin. */
   scope: Department | null;
+  /** The decisions of both rounds and the handlers that save them. Null while the list has not loaded. */
+  review: ReviewControls | null;
   onClose: () => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
@@ -54,7 +58,8 @@ export function ApplicantDetailSheet({
       >
         {state.status === "ready" ? (
           <SheetBody
-            applicant={scopeToDepartment({ ...state.applicant, cv: { ...state.applicant.cv, sizeBytes: cvBytes } }, scope)}
+            applicant={scopeToDepartment({ ...state.applicant, cv: { ...state.applicant.cv, sizeBytes: cvBytes }, decisions: review?.summary.decisions ?? state.applicant.decisions }, scope)}
+              review={review && { ...review, notes: state.applicant.notes.interview }}
             titleRef={titleRef}
           />
         ) : (
@@ -100,9 +105,11 @@ export function ApplicantDetailSheet({
 
 function SheetBody({
   applicant,
+  review,
   titleRef,
 }: {
   applicant: Applicant;
+  review: ReviewControls | null;
   titleRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const t = useTranslations("applicants.detail");
@@ -164,6 +171,17 @@ function SheetBody({
 
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="flex flex-col gap-8 p-5">
+          {/* The current round first: once there is an interview, the CV decisions are history. */}
+          {review && review.summary.interview.departments.length > 0 && (
+            <Section i={0} title={t("interview")}>
+              <InterviewDecisions controls={review} />
+            </Section>
+          )}
+          {review && (
+            <Section i={1} title={t("decisions")}>
+              <CvDecisions controls={review} />
+            </Section>
+          )}
           <Section i={1} title={t("cv")}>
             <CvSection applicant={applicant} />
           </Section>

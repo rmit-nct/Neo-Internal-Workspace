@@ -4,12 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { UsersThree } from "@phosphor-icons/react";
+import { SignOut, UsersThree } from "@phosphor-icons/react";
+import { toast } from "sonner";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { LanguageSwitch } from "@/shared/components/language-switch";
 import { ThemeSwitch } from "@/shared/components/theme-switch";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
 import { useStaff } from "@/shared/hooks/use-staff";
 import { NAV_COOKIE } from "./nav-cookie";
 
@@ -35,6 +44,20 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
       : who.role === "manager" && who.dept
         ? t("roleManager", { department: tDept(who.dept) })
         : t("roleMember");
+  async function signOut() {
+    try {
+      const response = await fetch("/api/phase1/auth/logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      if (!response.ok) throw new Error();
+      window.location.reload();
+    } catch {
+      toast.error(auth("error"));
+    }
+  }
+
   // Initials come from the role code, so they read the same in both languages: AD, TM / HM / MM, ME.
   const initials = !who ? "" : who.role === "admin" ? "AD" : who.role === "manager" && who.dept ? `${who.dept[0].toUpperCase()}M` : "ME";
   const pathname = usePathname();
@@ -108,21 +131,32 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
               <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
               <LanguageSwitch />
               <ThemeSwitch className="size-10" />
-              {who && <button type="button" className="rounded-control px-2" onClick={async () => {
-                try {
-                  const r = await fetch("/api/phase1/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-                  if (!r.ok) throw Error();
-                  window.location.reload();
-                } catch { window.alert(auth("error")); }
-              }}>{auth("logout")}</button>}
-              <Avatar
-                role="img"
-                aria-label={roleLabel ? `${t("signedInAs")}: ${roleLabel}` : t("signedInAs")}
-                title={roleLabel || undefined}
-                className="ml-0.5 size-9 shrink-0"
-              >
-                <AvatarFallback className="bg-accent text-sm font-semibold text-foreground">{initials || "…"}</AvatarFallback>
-              </Avatar>
+              {/* The account menu: who is signed in, and Sign out. Inside a menu, so the bar keeps its width on
+                  phones in both languages. */}
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger
+                  aria-label={roleLabel ? `${t("signedInAs")}: ${roleLabel}` : t("signedInAs")}
+                  className="ml-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Avatar className="size-9">
+                    <AvatarFallback className="bg-accent text-sm font-semibold text-foreground">{initials || "…"}</AvatarFallback>
+                  </Avatar>
+                </DropdownMenuTrigger>
+                {who && (
+                  <DropdownMenuContent align="end" className="min-w-52">
+                    <DropdownMenuLabel>
+                      <span className="block text-xs font-normal text-muted-foreground">{t("signedInAs")}</span>
+                      <span className="block">{roleLabel}</span>
+                      <span translate="no" className="block text-xs font-normal text-muted-foreground">{who.name}</span>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => void signOut()}>
+                      <SignOut className="size-4" aria-hidden />
+                      {auth("logout")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                )}
+              </DropdownMenu>
             </div>
           </div>
         </nav>
