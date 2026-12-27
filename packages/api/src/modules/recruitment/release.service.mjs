@@ -41,7 +41,7 @@ export async function releaseRound(context, round, now = new Date()) {
   const semester = await findCurrentSemester(sql);
   if (!semester) return { round, state: "notScheduled" };
   const standings = await loadStandings(sql, depts, semester.id);
-  const hold = holdReason(round, standings, semester, now, await checkSlots(sql, standings, semester.id));
+  const hold = holdReason(round, standings, semester, now, await checkSlots(sql, standings, semester, now));
   if (hold) return { round, ...hold };
 
   // Once for the whole run: everyone gets the same text, also when Admin saves another one meanwhile.

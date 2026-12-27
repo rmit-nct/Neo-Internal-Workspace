@@ -1,12 +1,13 @@
 // Confirmation emails over HTTP: who may send them, when, to whom, and what the answer says.
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { cleanup } from "./helpers.mjs";
+import { cleanup, request } from "./helpers.mjs";
 import { call, hours, sql } from "./admin-desk.mjs";
 import { DAY, addSlot, book, preparePeople, resetInterviews, schedule, setDeadline } from "./interview-desk.mjs";
+import { interviewToken } from "../src/modules/interviews/interview-token.mjs";
 const { localDir } = await import("../database.mjs");
 
 const URL = "/staff/interviews/confirmations";
@@ -43,6 +44,24 @@ describe("interview confirmations", () => {
     assert.equal((await confirm({ all: true }, "marcom-manager")).statusCode, 200);
     assert.equal((await resolve(people.both, true, null)).statusCode, 401);
     for (const who of ["tech-member", "tech-manager"]) assert.equal((await resolve(people.both, true, who)).statusCode, 403);
+  });
+
+  it("shows the applicant the room only after it was confirmed by email", async () => {
+    const secret = process.env.APP_SECRET || (await readFile(path.join(localDir, "secret"), "utf8"));
+    const sign = (purpose, value) => createHmac("sha256", secret).update(purpose + "\0" + value).digest("hex");
+    const token = interviewToken(sign, people.both.id);
+    const room = async () => (await request("GET", "/interview", undefined, { "x-interview-token": token })).json().mySlot.room;
+    assert.equal(await room(), null);
+    await claim(people.both, "5 minutes");
+    assert.equal(await room(), null); // nobody knows whether that email arrived
+    await resolve(people.both, false);
+
+    await confirm({ all: true });
+    assert.equal(await room(), "2.4.11");
+    await call("PATCH", "/staff/interviews/slots/" + slot, "admin", { room: "3.1.02" });
+    assert.equal(await room(), null); // the update was not sent yet
+    await confirm({ all: true });
+    assert.equal(await room(), "3.1.02");
   });
 
   it("checks the body", async () => {

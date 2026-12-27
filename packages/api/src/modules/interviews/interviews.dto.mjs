@@ -43,6 +43,17 @@ function yesOrNo(name, value) {
   return value;
 }
 
+function slotIdOf(name, value) {
+  if (typeof value !== "string" || !UUID.test(value)) reject(`${name} must be the id of a slot.`);
+  return value.toLowerCase();
+}
+
+function ids(name, value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 200 || !value.every((id) => typeof id === "string" && UUID.test(id)))
+    reject(`${name} must be a list of 1 to 200 ids.`);
+  return value.map((id) => id.toLowerCase());
+}
+
 /** Makes a check for text. Empty text and null both mean "nothing". */
 const text = (limit) => (name, value) => {
   if (value === null) return null;
@@ -97,14 +108,24 @@ export function bulkBody(body) {
   return clean;
 }
 
+/** One room for 1 to 200 slots. */
+export const roomsBody = (body) =>
+  fieldsWith(["slotIds", "room"], { slotIds: ids, room: (name, value) => room(name, value) ?? reject("room is required.") }, body);
+
 export const unavailableBody = (body) => fieldsWith(["unavailable"], { unavailable: yesOrNo }, body);
 
-/** Which slot a person gets. */
-export function bookingBody(body) {
-  const { slotId } = fields({ slotId: (name, value) => value }, body);
-  if (typeof slotId !== "string" || !UUID.test(slotId)) reject("slotId must be the id of a slot.");
-  return { slotId };
-}
+/** Which slot an applicant chooses. */
+export const choiceBody = (body) => fieldsWith(["slotId"], { slotId: slotIdOf }, body);
+
+/**
+ * Which slot staff give a person. `fromSlotId` is the slot this person has on the page of the staff member, or
+ * null for none: when it is sent and no longer true, nothing changes.
+ */
+export const bookingBody = (body) =>
+  fieldsWith(["slotId"], { slotId: slotIdOf, fromSlotId: (name, value) => (value === null ? null : slotIdOf(name, value)) }, body);
+
+/** ?fromSlotId= of a removal, as in bookingBody. */
+export const removalQuery = (query) => fields({ fromSlotId: slotIdOf }, query);
 
 export function attendanceBody(body) {
   const { attendance } = fields({ attendance: (name, value) => value }, body);
@@ -114,12 +135,10 @@ export function attendanceBody(body) {
 
 /** Who gets a confirmation email: {all: true} or some people. */
 export function confirmationsBody(body) {
-  const { all, applicationIds } = fields({ all: yesOrNo, applicationIds: (name, value) => value }, body);
-  const isList = Array.isArray(applicationIds) && applicationIds.length > 0 && applicationIds.length <= 200;
-  if (all === true && applicationIds === undefined) return { all };
-  if (all !== undefined || !isList || !applicationIds.every((id) => typeof id === "string" && UUID.test(id)))
-    reject("Send either all: true, or applicationIds with 1 to 200 application ids.");
-  return { applicationIds: applicationIds.map((id) => id.toLowerCase()) };
+  const { all, applicationIds } = fields({ all: yesOrNo, applicationIds: ids }, body);
+  if (all === true && !applicationIds) return { all };
+  if (all !== undefined || !applicationIds) reject("Send either all: true, or applicationIds with 1 to 200 application ids.");
+  return { applicationIds };
 }
 
 /** Was the unconfirmed email sent? */

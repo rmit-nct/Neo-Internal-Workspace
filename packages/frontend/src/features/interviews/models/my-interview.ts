@@ -11,12 +11,12 @@ export const myInterviewSchema = z.object({
   slotDeadlineAt: z.string().nullable(),
   canChange: z.boolean(),
   closedReason: z.enum(["interviewReviewed", "noDeadline", "deadlinePassed"]).nullable(),
-  mySlot: slotSchema.nullable(),
+  /** `room` is null until the email that confirms this time and this room was sent. */
+  mySlot: slotSchema.extend({ room: z.string().nullable() }).nullable(),
   freeSlots: z.array(slotSchema),
   takenSlots: z.array(timesSchema),
 });
 export type MyInterview = z.output<typeof myInterviewSchema>;
-export type FreeSlot = z.output<typeof slotSchema>;
 
 /** One time in the list. Without an id somebody else has it, or one of the departments cannot be there. */
 export type OfferedTime = { startsAt: string; endsAt: string; id: string | null };

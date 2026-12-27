@@ -82,7 +82,16 @@ function Interview({ interview, onChoose }: { interview: MyInterview; onChoose: 
           <div className="flex flex-col gap-1">
             <h2 ref={card} tabIndex={-1} className="text-md font-medium text-muted-foreground outline-none">{t("mySlot")}</h2>
             <p className="text-lg font-semibold">{when.slot(mySlot)}</p>
-            <p className="text-base text-muted-foreground">{t("roomLater")}</p>
+            {mySlot.room !== null ? (
+              <>
+                <p className="text-md">
+                  {t.rich("room", { room: mySlot.room, b: (text) => <strong translate="no" className="font-semibold break-words">{text}</strong> })}
+                </p>
+                <p className="text-base text-muted-foreground">{t("confirmed")}</p>
+              </>
+            ) : (
+              new Date(mySlot.startsAt) > new Date() && <p className="text-base text-muted-foreground">{t("roomLater")}</p>
+            )}
             <div role="status">
               {justSaved && (
                 <p className="mt-2 flex items-center gap-2 text-md font-medium text-link">

@@ -10,8 +10,8 @@ export async function roundsStatus({ sql, depts }, staff) {
   const semester = await findCurrentSemester(sql);
   if (!semester) return { semesterId: null, rounds: [] };
   const standings = await loadStandings(sql, depts, semester.id);
-  const slotCheck = await checkSlots(sql, standings, semester.id);
   const now = new Date();
+  const slotCheck = await checkSlots(sql, standings, semester, now);
   return {
     semesterId: semester.id,
     rounds: ROUNDS.map((round) => roundStatus(round, standings, semester, staff, now, slotCheck)),

@@ -221,7 +221,7 @@
       "heldNoSlots": "Email kết quả được giữ lại cho đến khi mọi người qua vòng CV đều có lịch phỏng vấn phù hợp.",
       "heldNoAddress": "Email kết quả đang được giữ lại. Ứng dụng chưa biết địa chỉ web của mình nên không tạo được đường dẫn cá nhân cho email. Hãy nhờ ban Tech đặt APP_URL.",
       "heldNoAddressMine": "Email kết quả được giữ lại cho đến khi Admin hoàn tất thiết lập ứng dụng.",
-      "withoutSlots": "{count} người qua vòng CV chưa có lịch phỏng vấn nào phù hợp với mọi ban của họ. Hãy thêm lịch để họ có thể chọn.",
+      "withoutSlots": "{count} người qua vòng CV chưa có giờ phỏng vấn, và không có lịch trống nào phù hợp với mọi ban của họ. Hãy thêm lịch phù hợp với họ.",
       "withoutSlotsMine": "{count} người được ban của bạn duyệt chưa có lịch phỏng vấn phù hợp.",
       "slotShortage": "Số lịch phỏng vấn trống ít hơn số người cần. Cần thêm {count} lịch.",
       "openInterviews": "Mở trang Phỏng vấn"
@@ -372,7 +372,7 @@
         "unconfirmedEmails": "{count} email kết quả chưa được xác nhận là đã gửi. Hãy xem nhật ký của dịch vụ email trước khi gửi lại, để không ai nhận cùng một email hai lần.",
         "noDeadline": "Đã có người qua vòng CV nhưng chưa có hạn chọn lịch phỏng vấn, hoặc hạn đã qua. Kết quả vòng CV chỉ được gửi khi bạn đặt hạn mới.",
         "setDeadline": "Đặt hạn chọn lịch",
-        "withoutSlots": "{count} người qua vòng CV chưa có lịch phỏng vấn nào phù hợp với mọi ban của họ. Hãy thêm lịch để họ có thể chọn.",
+        "withoutSlots": "{count} người qua vòng CV chưa có giờ phỏng vấn, và không có lịch trống nào phù hợp với mọi ban của họ. Hãy thêm lịch phù hợp với họ.",
         "slotShortage": "Số lịch phỏng vấn trống ít hơn số người cần. Cần thêm {count} lịch.",
         "noAddress": "Ứng dụng chưa biết địa chỉ web của mình nên không tạo được đường dẫn cá nhân cho email. Hãy nhờ ban Tech đặt APP_URL.",
         "openInterviews": "Mở trang Phỏng vấn"
@@ -801,7 +801,7 @@
       "nobody": "Chưa có người",
       "noRoom": "Chưa có phòng",
       "save": "Đặt phòng cho {count} lịch",
-      "saving": "Đang lưu {done} trên {of}",
+      "saving": "Đang lưu",
       "done": "{room}: đã lưu {count} lịch",
       "failed": "{count} lịch chưa lưu được. Các lịch còn lại đã lưu. Hãy xem lý do trong danh sách.",
       "needUpdate": "{count} người đã nhận email với phòng cũ. Sau đó hãy gửi email cập nhật cho họ."
@@ -885,7 +885,7 @@
     "removeDialog": {
       "title": "Gỡ {name} khỏi lịch này?",
       "what": "Lịch {slot} sẽ trống trở lại, và người này không còn giờ phỏng vấn.",
-      "tell": "Không có email nào được gửi. Hãy tự báo cho người này.",
+      "tell": "Hệ thống sẽ không gửi email báo cho người này. Bạn cần tự báo cho họ.",
       "action": "Gỡ khỏi lịch",
       "done": "Đã gỡ {name}. Hãy tự báo cho người này."
     },
@@ -924,7 +924,8 @@
       "signin": "Bạn đã bị đăng xuất. Hãy mở lại trang trong thẻ mới để đăng nhập, rồi quay lại đây.",
       "forbidden": "Tài khoản của bạn không được làm việc này.",
       "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
-      "failed": "Chưa thực hiện được. Hãy kiểm tra kết nối rồi thử lại."
+      "failed": "Chưa thực hiện được. Hãy kiểm tra kết nối rồi thử lại.",
+      "personMoved": "Trong lúc đó, người khác đã xếp, chuyển hoặc gỡ lịch của người này. Lịch đã được cập nhật, hãy xem lại."
     }
   },
   "myInterview": {
@@ -969,12 +970,14 @@
     },
     "closed": {
       "deadlinePassed": "Hạn chọn giờ là {deadline} (giờ Việt Nam) và đã qua.",
-      "interviewReviewed": "Buổi phỏng vấn của bạn đang được xét, nên không đổi giờ được nữa.",
+      "interviewReviewed": "Giờ phỏng vấn của bạn không đổi được nữa.",
       "noDeadline": "Hiện chưa mở chọn giờ phỏng vấn.",
       "nextRoom": "Giờ phỏng vấn của bạn đã được chốt. Nếu bạn không đến được, hãy sớm viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
-      "nextNoSlot": "Bạn chưa chọn giờ. Hãy sớm viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
+      "nextNoSlot": "Bạn không có giờ phỏng vấn. Hãy sớm viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
       "nextWait": "Đường dẫn của bạn không thay đổi. Hãy mở lại sau, hoặc viết cho câu lạc bộ: thông tin liên hệ nằm ở cuối email có đường dẫn của bạn.",
       "nextHelp": "Nếu có câu hỏi, hãy viết cho câu lạc bộ. Thông tin liên hệ nằm ở cuối email có đường dẫn của bạn."
-    }
+    },
+    "room": "Phòng: <b>{room}</b>",
+    "confirmed": "Đã xác nhận. Câu lạc bộ đã gửi email cho bạn với giờ và phòng này."
   }
 }

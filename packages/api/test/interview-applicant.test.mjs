@@ -98,7 +98,7 @@ describe("the applicant's interview slot", () => {
     const r = await choose(people.tech, first);
     assert.equal(r.statusCode, 200, r.body);
     // The room is told in the confirmation email, because staff may still change it.
-    assert.deepEqual(r.json().mySlot, { id: first, startsAt: at("09:00"), endsAt: at("09:30") });
+    assert.deepEqual(r.json().mySlot, { id: first, startsAt: at("09:00"), endsAt: at("09:30"), room: null });
     assert.equal((await choose(people.tech, second)).json().mySlot.id, second);
     assert.deepEqual((await look(people.both)).freeSlots.map((s) => s.id), [first]);
     assert.equal((await schedule()).slots[1].booking.bookedBy, "applicant");

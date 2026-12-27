@@ -6,7 +6,7 @@ import { requireRole } from "../../middleware/require-role.mjs";
 import { validate } from "../../middleware/validate.mjs";
 import { interviewsController } from "./interviews.controller.mjs";
 import {
-  attendanceBody, bookingBody, bulkBody, confirmationsBody, personParams, resolveBody, slotBody, slotChanges, slotParams, unavailableBody,
+  attendanceBody, bookingBody, bulkBody, confirmationsBody, personParams, resolveBody, roomsBody, slotBody, slotChanges, slotParams, unavailableBody,
 } from "./interviews.dto.mjs";
 
 const reviewer = requireRole(["admin", "manager"], "Reviewer access required.");
@@ -22,6 +22,7 @@ export function interviewRoutes(api, context) {
   api.post("/staff/interviews/slots", reviewer, validate(slotBody), controller.addSlot);
   api.post("/staff/interviews/slots/bulk", reviewer, validate(bulkBody), controller.addManySlots);
   api.patch("/staff/interviews/slots/:id", reviewer, validSlot, validate(slotChanges), controller.changeSlot);
+  api.put("/staff/interviews/rooms", reviewer, validate(roomsBody), controller.setRooms);
   api.delete("/staff/interviews/slots/:id", reviewer, validSlot, controller.removeSlot);
   api.put(
     "/staff/interviews/slots/:id/unavailable/:department",
@@ -41,8 +42,9 @@ export function interviewRoutes(api, context) {
   );
 
   // The applicant's own page. No account: the X-Interview-Token header says who it is, and the body is
-  // checked in the service, after the token. Counted per network address, which a campus shares.
-  const applicantLimit = limiter(300);
+  // checked in the service, after the token. Counted per network address, which a campus shares: when the
+  // results go out, everyone there opens the page at the same time. The token cannot be guessed anyway.
+  const applicantLimit = limiter(1000);
   api.get("/interview", applicantLimit, controller.getInterview);
   api.put("/interview/slot", applicantLimit, controller.chooseSlot);
 }

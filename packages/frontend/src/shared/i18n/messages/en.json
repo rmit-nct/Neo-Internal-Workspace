@@ -221,7 +221,7 @@
       "heldNoSlots": "Result emails are held until there are suitable interview slots for everyone who passed.",
       "heldNoAddress": "Result emails are held. The app does not know its own web address, so it cannot make the personal links for the emails. Ask the Tech team to set APP_URL.",
       "heldNoAddressMine": "Result emails are held until Admin finishes the setup of the app.",
-      "withoutSlots": "{count, plural, one {# person who passed the CV round has} other {# people who passed the CV round have}} no interview slot that suits all their departments. Add slots they can choose.",
+      "withoutSlots": "{count, plural, one {# person who passed the CV round has} other {# people who passed the CV round have}} no interview time yet, and no free slot suits all their departments. Add slots that suit them.",
       "withoutSlotsMine": "{count, plural, one {# person your department approved has} other {# people your department approved have}} no suitable interview slot yet.",
       "slotShortage": "There are fewer free interview slots than people who need one. {count, plural, one {# more slot is} other {# more slots are}} needed.",
       "openInterviews": "Open Interviews"
@@ -372,7 +372,7 @@
         "unconfirmedEmails": "{count, plural, one {# result email is} other {# result emails are}} not confirmed as sent. Check the email provider’s log before anything is sent again, so nobody gets the same email twice.",
         "noDeadline": "People passed the CV round, but the deadline to choose an interview slot is missing or over. The CV results wait until you set a new one.",
         "setDeadline": "Set the deadline",
-        "withoutSlots": "{count, plural, one {# person who passed the CV round has} other {# people who passed the CV round have}} no interview slot that suits all their departments. Add slots they can choose.",
+        "withoutSlots": "{count, plural, one {# person who passed the CV round has} other {# people who passed the CV round have}} no interview time yet, and no free slot suits all their departments. Add slots that suit them.",
         "slotShortage": "There are fewer free interview slots than people who need one. {count, plural, one {# more slot is} other {# more slots are}} needed.",
         "noAddress": "The app does not know its own web address, so it cannot make the personal links for the emails. Ask the Tech team to set APP_URL.",
         "openInterviews": "Open Interviews"
@@ -801,7 +801,7 @@
       "nobody": "Nobody yet",
       "noRoom": "No room yet",
       "save": "{count, plural, one {Set room for # slot} other {Set room for # slots}}",
-      "saving": "Saving {done} of {of}",
+      "saving": "Saving",
       "done": "{room}: {count, plural, one {# slot} other {# slots}} saved",
       "failed": "{count, plural, one {# slot was} other {# slots were}} not saved. The others were. See the reasons in the list.",
       "needUpdate": "{count, plural, one {# person already has an email with the old room. Send them an update afterwards.} other {# people already have an email with the old room. Send them an update afterwards.}}"
@@ -924,7 +924,8 @@
       "signin": "You are signed out. Open the page again in a new tab to sign in, then come back here.",
       "forbidden": "Your account may not do this.",
       "rateLimited": "Too many requests. Wait a few minutes, then try again.",
-      "failed": "That did not work. Check your connection and try again."
+      "failed": "That did not work. Check your connection and try again.",
+      "personMoved": "This person was booked, moved or removed by someone else meanwhile. The schedule is up to date now, so look again."
     }
   },
   "myInterview": {
@@ -969,12 +970,14 @@
     },
     "closed": {
       "deadlinePassed": "The deadline for choosing a time was {deadline} (Vietnam time).",
-      "interviewReviewed": "Your interview is already being reviewed, so the time can no longer change.",
+      "interviewReviewed": "The time of your interview can no longer change.",
       "noDeadline": "Choosing a time is not open at the moment.",
       "nextRoom": "Your time is fixed now. If you cannot come, write to us soon: our contacts are at the end of the email with your link.",
-      "nextNoSlot": "You did not choose a time. Write to us soon: our contacts are at the end of the email with your link.",
+      "nextNoSlot": "You have no interview time. Write to us soon: our contacts are at the end of the email with your link.",
       "nextWait": "Your link stays the same. Open it again later, or write to us: our contacts are at the end of the email with your link.",
       "nextHelp": "If you have a question, write to us. Our contacts are at the end of the email with your link."
-    }
+    },
+    "room": "Room: <b>{room}</b>",
+    "confirmed": "Confirmed. We sent you an email with this time and this room."
   }
 }

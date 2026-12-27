@@ -28,7 +28,7 @@ export function BookPerson({ slot, waiting, run }: { slot: Slot; waiting: Waitin
   async function save() {
     if (!person || busy) return;
     setBusy(true);
-    const problem = await run(() => book(person.applicationId, slot.id));
+    const problem = await run(() => book(person.applicationId, slot.id, null));
     setBusy(false);
     setRefusal(problem);
     if (!problem) toast.success(t("done", { name: person.name }));

@@ -1,7 +1,7 @@
 // Adding, changing and deleting interview slots, for managers and Admin. Every change locks the semester
 // first, so two people cannot add slots at the same time and no date of the semester moves meanwhile.
 
-import { reject } from "../../shared/http-error.mjs";
+import { HttpError, reject } from "../../shared/http-error.mjs";
 import { ownsDepartment } from "../recruitment/recruitment.policy.mjs";
 import { lockCurrentSemester } from "../semesters/semesters.repository.mjs";
 import * as interviews from "./interviews.repository.mjs";
@@ -32,19 +32,43 @@ function addSlots({ withTransaction }, times, { room, note, extra }) {
 }
 
 export async function changeSlot(context, staff, slotId, changes) {
-  await context.withTransaction(async (sql) => {
-    const { semester, slot } = await lockSemesterAndSlot(sql, slotId);
-    const next = { ...slot, ...changes };
-    const moved = +next.startsAt !== +slot.startsAt || +next.endsAt !== +slot.endsAt;
-    if (moved) checkTimes(next, semester, await interviews.findNow(sql));
-    if (moved || next.room !== slot.room) {
-      const others = (await interviews.listSlots(sql, semester.id)).filter((other) => other.id !== slot.id);
-      checkClashes([next], others);
-      await interviews.raiseVersion(sql, slot.id);
-    }
-    await interviews.updateSlot(sql, next);
-  });
+  await context.withTransaction(async (sql) => saveChanges(sql, await lockSemester(sql), slotId, changes));
   return getSlot(context, staff, slotId);
+}
+
+/**
+ * One room for many slots. A slot that is refused does not stop the others: the answer has the reason for
+ * each slot, or null when it was saved. Any other error saves nothing at all.
+ */
+export function setRooms({ withTransaction }, { slotIds, room }) {
+  return withTransaction(async (sql) => {
+    const semester = await lockSemester(sql);
+    const results = [];
+    for (const slotId of slotIds) {
+      const problem = await saveChanges(sql, semester, slotId, { room }).then(() => null, refusal);
+      results.push({ slotId, problem });
+    }
+    return { results };
+  });
+}
+
+/** The sentence of a rule that said no. saveChanges checks every rule before it writes anything. */
+function refusal(error) {
+  if (error instanceof HttpError) return error.message;
+  throw error;
+}
+
+async function saveChanges(sql, semester, slotId, changes) {
+  const slot = await lockSlot(sql, semester, slotId);
+  const next = { ...slot, ...changes };
+  const moved = +next.startsAt !== +slot.startsAt || +next.endsAt !== +slot.endsAt;
+  if (moved) checkTimes(next, semester, await interviews.findNow(sql));
+  if (moved || next.room !== slot.room) {
+    const others = (await interviews.listSlots(sql, semester.id)).filter((other) => other.id !== slot.id);
+    checkClashes([next], others);
+    await interviews.raiseVersion(sql, slot.id);
+  }
+  await interviews.updateSlot(sql, next);
 }
 
 export function removeSlot({ withTransaction }, slotId) {
@@ -74,6 +98,9 @@ async function lockSemester(sql) {
 
 async function lockSemesterAndSlot(sql, slotId) {
   const semester = await lockSemester(sql);
-  const slot = (await interviews.lockSlot(sql, semester.id, slotId)) ?? reject("Unknown slot.", 404);
-  return { semester, slot };
+  return { semester, slot: await lockSlot(sql, semester, slotId) };
+}
+
+async function lockSlot(sql, semester, slotId) {
+  return (await interviews.lockSlot(sql, semester.id, slotId)) ?? reject("Unknown slot.", 404);
 }

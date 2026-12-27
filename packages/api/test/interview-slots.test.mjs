@@ -132,6 +132,26 @@ describe("interview slots", () => {
     await refused(edit("abc", { room: "1" }), 404, /Unknown slot/);
   });
 
+  it("sets one room for many slots, and says why a slot was refused", async () => {
+    const rooms = (body, who = "tech-manager") => call("PUT", "/staff/interviews/rooms", who, body);
+    const [first, clashing, later] = [(await add()).json().id, (await add({ room: "B", startsAt: at("09:15"), endsAt: at("09:45") }, "admin")), (await add({ startsAt: at("10:00"), endsAt: at("10:30") })).json().id];
+    assert.equal(clashing.statusCode, 409); // the first slot has no room yet
+    assert.equal((await edit(first, { room: "A" })).statusCode, 200);
+    const second = (await add({ room: "B", startsAt: at("09:15"), endsAt: at("09:45") })).json().id;
+
+    const r = await rooms({ slotIds: [second, later, NOBODY], room: " a " });
+    assert.equal(r.statusCode, 200, r.body);
+    const [refusedClash, saved, unknown] = r.json().results;
+    assert.deepEqual([refusedClash.slotId, saved, unknown], [second, { slotId: later, problem: null }, { slotId: NOBODY, problem: "Unknown slot." }]);
+    assert.match(refusedClash.problem, /already a slot at/);
+    const list = (await call("GET", "/staff/interviews", "admin")).json().slots;
+    assert.deepEqual(list.map((slot) => slot.room), ["A", "B", "a"]);
+
+    await refused(rooms({ slotIds: [first], room: "  " }), 400, /room is required/);
+    for (const slotIds of [undefined, [], ["x"], Array(201).fill(first)]) await refused(rooms({ slotIds, room: "A" }), 400, /slotIds/);
+    await refused(rooms({ slotIds: [first], room: "A" }, "tech-member"), 403, /Reviewer/);
+  });
+
   it("deletes a free slot", async () => {
     const id = (await add()).json().id;
     assert.equal((await call("DELETE", `${slots}/${id}`, "tech-manager")).statusCode, 204);

@@ -27,7 +27,7 @@ export function PickSlotPanel({ person, from, slots, run, onClose }: { person: P
   async function save() {
     if (!chosen || busy) return;
     setBusy(true);
-    const problem = await run(() => book(person.applicationId, chosen.id));
+    const problem = await run(() => book(person.applicationId, chosen.id, from?.id ?? null));
     setBusy(false);
     if (problem) return setRefusal(problem);
     toast.success(t("done", { name: person.name, slot: when.slot(chosen) }));

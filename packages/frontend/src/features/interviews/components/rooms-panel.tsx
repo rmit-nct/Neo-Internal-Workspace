@@ -6,17 +6,17 @@ import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { useWhen } from "../hooks/use-when";
-import { refusalOf, type Refusal } from "../models/problems";
+import { reasonIn, refusalOf, type Refusal } from "../models/problems";
 import type { Slot } from "../models/schedule";
 import { dayOf, isOver, mailState } from "../models/schedule-rules";
-import { changeSlot } from "../services/interview-service";
+import { setRooms } from "../services/interview-service";
 import { Panel } from "./panel";
 import { Problem } from "./problem";
 import { control } from "./slot-fields";
 
 /**
- * One room for several slots of a day. It saves one slot after the other. A slot that was refused stays ticked with
- * the reason next to it, so pressing the button again tries only those.
+ * One room for several slots of a day. A slot that was refused stays ticked with the reason next to it, so pressing
+ * the button again tries only those.
  */
 export function RoomsPanel({ day, slots, refresh, onClose, onDone, onDirty }: { day: string; slots: Slot[]; refresh: () => void; onClose: () => void; onDone: () => void; onDirty: (dirty: boolean) => void }) {
   const t = useTranslations("interviews.rooms");
@@ -27,7 +27,8 @@ export function RoomsPanel({ day, slots, refresh, onClose, onDone, onDirty }: { 
   const [ticked, setTicked] = useState(() => new Set(open.filter((slot) => !slot.room).map((slot) => slot.id)));
   const [failed, setFailed] = useState<Record<string, Refusal>>({});
   const [missing, setMissing] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [refusal, setRefusal] = useState<Refusal | null>(null); // of the whole request
 
   const chosen = open.filter((slot) => ticked.has(slot.id));
   const toUpdate = chosen.filter((slot) => slot.booking && mailState(slot.booking) === "sent" && slot.room !== room.trim());
@@ -41,30 +42,29 @@ export function RoomsPanel({ day, slots, refresh, onClose, onDone, onDirty }: { 
   }
 
   async function save() {
-    if (progress) return;
+    if (saving) return;
     if (!room.trim()) {
       setMissing(true);
       document.getElementById("rooms-room")?.focus();
       return;
     }
-    const problems: Record<string, Refusal> = {};
-    let done = 0;
-    for (const slot of chosen) {
-      setProgress({ done: done++, of: chosen.length });
-      try {
-        await changeSlot(slot.id, { room: room.trim() });
-        tick([slot.id], false);
-      } catch (error) {
-        problems[slot.id] = refusalOf(error);
-        if (problems[slot.id] === "rateLimited" || problems[slot.id] === "signin") break; // the rest would fail too
+    setSaving(true);
+    setRefusal(null);
+    setFailed({});
+    try {
+      const results = await setRooms(chosen.map((slot) => slot.id), room.trim());
+      const refused = results.filter(({ problem }) => problem !== null);
+      tick(results.filter(({ problem }) => problem === null).map(({ slotId }) => slotId), false);
+      setFailed(Object.fromEntries(refused.map(({ slotId, problem }) => [slotId, reasonIn(problem ?? "") ?? "failed"])));
+      if (refused.length === 0) {
+        toast.success(t("done", { count: chosen.length, room: room.trim() }));
+        onDone();
       }
+    } catch (error) {
+      setRefusal(refusalOf(error));
     }
-    setProgress(null);
-    setFailed(problems);
+    setSaving(false);
     refresh();
-    if (Object.keys(problems).length > 0) return;
-    toast.success(t("done", { count: chosen.length, room: room.trim() }));
-    onDone();
   }
 
   return (
@@ -76,10 +76,10 @@ export function RoomsPanel({ day, slots, refresh, onClose, onDone, onDirty }: { 
       footer={
         <>
           {toUpdate.length > 0 && <p className="text-muted-foreground">{t("needUpdate", { count: toUpdate.length })}</p>}
-          <Problem refusal={null}>{Object.keys(failed).length > 0 && t("failed", { count: chosen.length })}</Problem>
+          <Problem refusal={refusal}>{Object.keys(failed).length > 0 && t("failed", { count: chosen.length })}</Problem>
           {chosen.length > 0 && (
-            <Button type="submit" aria-busy={progress ? true : undefined} className="self-start">
-              {progress ? t("saving", progress) : t("save", { count: chosen.length })}
+            <Button type="submit" aria-busy={saving || undefined} className="self-start">
+              {saving ? t("saving") : t("save", { count: chosen.length })}
             </Button>
           )}
         </>

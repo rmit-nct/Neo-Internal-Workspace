@@ -23,7 +23,7 @@ describe("a confirmation email", { timeout: 20000 }, () => {
     await sql("INSERT INTO niw_private.result_delivery(application_id, round, outcome, sent_at) VALUES ($1, 'cv', 'pass', now())", [id]);
     slot = await addInterviewSlot({ day: 6 });
     await sql("UPDATE niw_private.interview_slot SET room='1.1.1'");
-    await bookForPerson(context, admin, id, slot);
+    await bookForPerson(context, admin, id, { slotId: slot });
     await openSignUp(-1);
   });
   after(cleanup);
@@ -64,7 +64,7 @@ describe("a confirmation email", { timeout: 20000 }, () => {
   it("whose booking moved meanwhile counts as sent, and the person needs an update", async () => {
     const other = await addInterviewSlot({ day: 7 });
     await sql("UPDATE niw_private.interview_slot SET room='2.2.2' WHERE id=$1", [other]);
-    const moving = async (mail) => { mails.push(mail); await bookForPerson(context, admin, id, other); };
+    const moving = async (mail) => { mails.push(mail); await bookForPerson(context, admin, id, { slotId: other }); };
     assert.deepEqual((await run({ send: moving })).counts, { sentButMoved: 1 });
     assert.equal((await booking()).mailNeedsUpdate, true);
     assert.deepEqual((await run()).counts, { sent: 1 });

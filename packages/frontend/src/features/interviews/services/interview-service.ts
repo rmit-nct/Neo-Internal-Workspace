@@ -17,13 +17,23 @@ export const addSlot = (slot: ReturnType<typeof toOneSlot>) => apiPost(SLOTS, sl
 export const addManySlots = (request: ReturnType<typeof toManySlots>) =>
   apiPost(`${SLOTS}/bulk`, request, z.object({ created: z.number() }));
 export const changeSlot = (id: string, changes: Partial<ReturnType<typeof toOneSlot>>) => apiPatch(`${SLOTS}/${id}`, changes, z.unknown());
+/** One room for many slots, in one request. A slot that was refused has the server's reason as its `problem`. */
+export async function setRooms(slotIds: string[], room: string) {
+  const answer = z.object({ results: z.array(z.object({ slotId: z.string(), problem: z.string().nullable() })) });
+  return (await apiPut("/staff/interviews/rooms", { slotIds, room }, answer)).results;
+}
 export const deleteSlot = (id: string) => apiDelete(`${SLOTS}/${id}`, z.unknown());
 export const setUnavailable = (id: string, department: Department, unavailable: boolean) =>
   apiPut(`${SLOTS}/${id}/unavailable/${department}`, { unavailable }, z.unknown());
 
-/** Books a person, or moves them when they already have a slot. */
-export const book = (applicationId: string, slotId: string) => apiPut(booking(applicationId), { slotId }, z.unknown());
-export const removeBooking = (applicationId: string) => apiDelete(booking(applicationId), z.unknown());
+/**
+ * Books a person, or moves them when they already have a slot. `fromSlotId` is the slot they have on this page, or
+ * null: if somebody changed that meanwhile, the server refuses, so nobody's choice is overwritten unseen.
+ */
+export const book = (applicationId: string, slotId: string, fromSlotId: string | null) =>
+  apiPut(booking(applicationId), { slotId, fromSlotId }, z.unknown());
+export const removeBooking = (applicationId: string, fromSlotId: string) =>
+  apiDelete(`${booking(applicationId)}?fromSlotId=${encodeURIComponent(fromSlotId)}`, z.unknown());
 export const setAttendance = (applicationId: string, attendance: Attendance) => apiPatch(booking(applicationId), { attendance }, z.unknown());
 
 /** The server takes at most 200 people at a time. */

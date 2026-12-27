@@ -54,6 +54,23 @@ describe("interview bookings by staff", () => {
     assert.equal((await call("GET", "/staff/applications/" + people.both.id, "marcom-manager")).statusCode, 404);
   });
 
+  it("does not undo what someone else changed since the page was loaded", async () => {
+    const [first, second] = [await addSlot("09:00"), await addSlot("10:00")];
+    const route = `${bookings}/${people.tech.id}`;
+    const move = (slotId, fromSlotId) => call("PUT", route, "admin", { slotId, fromSlotId });
+    assert.equal((await move(first, null)).statusCode, 200);
+    // The page still shows this person without a slot, or in the other one.
+    await refused(() => move(second, null), 409, /has another slot/);
+    await refused(() => move(second, second), 409, /has another slot/);
+    await refused(() => call("DELETE", `${route}?fromSlotId=${second}`, "admin"), 409, /has another slot/);
+    for (const wrong of ["", "x"]) await refused(() => call("DELETE", `${route}?fromSlotId=${wrong}`, "admin"), 400, /fromSlotId/);
+    await refused(() => move(second, "x"), 400, /fromSlotId/);
+
+    assert.equal((await move(second, first)).statusCode, 200);
+    assert.equal((await call("DELETE", `${route}?fromSlotId=${second}`, "admin")).statusCode, 204);
+    await refused(() => move(first, second), 409, /has another slot/); // removed meanwhile
+  });
+
   it("gives one slot to one person, also when two are booked at the same moment", async () => {
     const slot = await addSlot("09:00");
     const answers = await Promise.all([book(people.tech, slot), book(people.both, slot)]);

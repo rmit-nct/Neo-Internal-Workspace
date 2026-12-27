@@ -8,7 +8,7 @@
 
 import { appUrl } from "../../config/app-url.mjs";
 import { listSlots } from "../interviews/interviews.repository.mjs";
-import { isOffered } from "../interviews/interviews.rules.mjs";
+import { isFree, isOffered } from "../interviews/interviews.rules.mjs";
 import { listForSemester } from "./applicants.repository.mjs";
 import { listDecisions } from "./decisions.repository.mjs";
 import { listDeliveries } from "./results.repository.mjs";
@@ -42,21 +42,24 @@ export const resultDate = (round, semester) => (round === "cv" ? semester.cvResu
 export const signUpOpen = ({ slotDeadlineAt }, now) => slotDeadlineAt !== null && new Date(slotDeadlineAt) > now;
 
 /**
- * The people who passed and still have to get the email about choosing a slot (`waiting`), those of them
- * that no slot suits (`withoutSlots`), and how many slots are missing to give everyone one (`shortage`).
- * The shortage is only a warning: it counts slots, and does not check which slot suits whom.
+ * Whether everyone can get an interview slot. This matters before the pass emails go out, and also after,
+ * until everyone is booked:
+ *  - waiting       passed, and the email about choosing a slot still has to be sent
+ *  - withoutSlots  have no slot yet, and no free one suits all their departments
+ *  - shortage      how many slots are missing to give everyone one. Only a warning: it counts slots, and
+ *                  does not check which slot suits whom.
+ * Backup slots count only when staff give out the slots: the emails are out and the deadline has passed.
  */
-export async function checkSlots(sql, standings, semesterId) {
-  const waiting = standings.filter((p) => p.stand.cv.state === "passed" && !p.deliveries.some((d) => d.round === "cv"));
-  if (!waiting.length) return { waiting, withoutSlots: [], shortage: 0 };
-  const slots = await listSlots(sql, semesterId);
+export async function checkSlots(sql, standings, semester, now) {
+  const slots = await listSlots(sql, semester.id);
   const booked = new Set(slots.map((slot) => slot.applicationId));
+  const waiting = standings.filter((p) => p.stand.cv.state === "passed" && !p.deliveries.some((d) => d.round === "cv"));
   const choosing = standings.filter((p) => p.stand.interview.state === "pending" && !booked.has(p.id));
-  const offered = slots.filter((slot) => isOffered(slot, { departments: [] }));
+  const usable = !waiting.length && semester.slotDeadlineAt && !signUpOpen(semester, now) ? isFree : isOffered;
   return {
     waiting,
-    withoutSlots: waiting.filter((p) => !offered.some((slot) => isOffered(slot, { departments: p.stand.cv.approved }))),
-    shortage: Math.max(0, choosing.length - offered.length),
+    withoutSlots: choosing.filter((p) => !slots.some((slot) => usable(slot, p.stand.interview))),
+    shortage: Math.max(0, choosing.length - slots.filter((slot) => usable(slot, { departments: [] })).length),
   };
 }
 
@@ -73,7 +76,7 @@ export function holdReason(round, standings, semester, now, slotCheck) {
 
   if (!slotCheck.waiting.length) return null; // no pass email left to send
   if (!signUpOpen(semester, now)) return { state: "held", reason: "noSlotDeadline" };
-  const withoutSlots = slotCheck.withoutSlots.length;
+  const withoutSlots = slotCheck.withoutSlots.filter((p) => slotCheck.waiting.includes(p)).length;
   if (withoutSlots) return { state: "held", reason: "noSuitableSlots", withoutSlots };
   return appUrl() ? null : { state: "held", reason: "appUrlMissing" };
 }

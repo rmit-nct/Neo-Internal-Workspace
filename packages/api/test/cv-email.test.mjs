@@ -123,6 +123,38 @@ describe("the CV pass email", { timeout: 20000 }, () => {
     assert.equal((await run()).sent, 2);
   });
 
+  it("after the results are sent, still warns about people who have to choose and cannot", async () => {
+    assert.equal((await run()).sent, 1);
+    assert.deepEqual([(await cvRound(admin)).state, (await cvRound(admin)).withoutSlots], ["sent", undefined]);
+
+    await sql("DELETE FROM niw_private.interview_slot");
+    await addInterviewSlot({ extra: true });
+    const status = await cvRound(admin);
+    assert.deepEqual([status.state, status.withoutSlots, status.slotShortage], ["sent", 1, 1]);
+    const manager = await cvRound(techManager);
+    assert.deepEqual([manager.withoutSlots, manager.slotShortage], [1, undefined]);
+    assert.equal((await cvRound({ role: "manager", dept: "marcom" })).withoutSlots, undefined);
+
+    // After the deadline staff give out the slots, and they may use the backup ones.
+    await openSignUp(-1);
+    assert.deepEqual([(await cvRound(admin)).withoutSlots, (await cvRound(admin)).slotShortage], [undefined, undefined]);
+  });
+
+  it("does not wait for people who already got theirs and lost their slot", async () => {
+    assert.equal((await run()).sent, 1);
+    await sql("DELETE FROM niw_private.interview_slot");
+    await addInterviewSlot({ unavailable: ["hr"] });
+    await decide(await addApplication("technology"), "tech", "approved");
+    assert.deepEqual([(await cvRound(admin)).state, (await cvRound(admin)).withoutSlots], ["ready", 1]);
+    assert.equal((await run()).sent, 1);
+  });
+
+  it("does not warn about someone who has a slot", async () => {
+    assert.equal((await run()).sent, 1);
+    await sql("INSERT INTO niw_private.interview_booking(application_id, slot_id) SELECT $1, id FROM niw_private.interview_slot", [id]);
+    assert.deepEqual([(await cvRound(admin)).withoutSlots, (await cvRound(admin)).slotShortage], [undefined, undefined]);
+  });
+
   it("is held before claiming when real email has no https address for the link", async () => {
     process.env.RESEND_API_KEY = "test-only"; // `send` is replaced, so nothing leaves the test
     for (const url of [undefined, "http://workspace.example.org", "not a url"]) {

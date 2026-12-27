@@ -6,7 +6,7 @@ import { reject } from "../../shared/http-error.mjs";
 import { findCurrentSemester, shareCurrentSemester } from "../semesters/semesters.repository.mjs";
 import { sayTaken } from "./bookings.service.mjs";
 import { applicationIdFrom } from "./interview-token.mjs";
-import { bookingBody } from "./interviews.dto.mjs";
+import { choiceBody } from "./interviews.dto.mjs";
 import * as interviews from "./interviews.repository.mjs";
 import { closedReason, isOffered } from "./interviews.rules.mjs";
 import { loadPerson } from "./people.service.mjs";
@@ -31,11 +31,14 @@ export async function getInterview({ sql, depts, sign }, token) {
     slotDeadlineAt: semester.slotDeadlineAt,
     canChange: !reason,
     closedReason: reason,
-    mySlot: mine ? { id: mine.id, ...times(mine) } : null,
+    mySlot: mine ? { id: mine.id, ...times(mine), room: confirmedRoom(mine) } : null,
     freeSlots: others.filter((slot) => isOffered(slot, person)).map((slot) => ({ id: slot.id, ...times(slot) })),
     takenSlots: others.filter((slot) => !isOffered(slot, person)).map(times),
   };
 }
+
+/** The room, but only when the confirmation email with this time and this room is known to be sent. */
+const confirmedRoom = ({ room, sentVersion, version }) => (sentVersion === version ? room : null);
 
 const times = ({ startsAt, endsAt }) => ({ startsAt, endsAt });
 
@@ -45,7 +48,7 @@ export async function chooseSlot(context, token, body) {
     // The deadline cannot move until this is finished, and other applicants can go on choosing.
     const semester = await shareCurrentSemester(sql);
     const person = await personOf(sql, context, token, semester, { lock: true });
-    const { slotId } = bookingBody(body);
+    const { slotId } = choiceBody(body);
     const slot = await interviews.lockSlot(sql, semester.id, slotId);
     // Waiting for a lock takes time, so look at the clock only now.
     const reason = closedReason(semester, person, await interviews.findNow(sql));

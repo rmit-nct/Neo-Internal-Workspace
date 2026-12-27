@@ -101,6 +101,12 @@ export function saveBooking(sql, applicationId, slotId, staffId) {
   );
 }
 
+/** The slot this person is booked in, or null. */
+export async function findSlotIdOf(sql, applicationId) {
+  const [row] = await sql(`SELECT slot_id AS "slotId" FROM niw_private.interview_booking WHERE application_id=$1`, [applicationId]);
+  return row?.slotId ?? null;
+}
+
 // Only bookings of this semester.
 const IN_SEMESTER = `application_id=$2 AND slot_id IN (SELECT id FROM niw_private.interview_slot WHERE term=$1)`;
 

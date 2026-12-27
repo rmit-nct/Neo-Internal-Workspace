@@ -4,6 +4,7 @@
 import { chooseSlot, getInterview } from "./applicant.service.mjs";
 import * as bookings from "./bookings.service.mjs";
 import { resolveConfirmation, sendConfirmations } from "./confirmations.service.mjs";
+import { removalQuery } from "./interviews.dto.mjs";
 import { getSchedule } from "./schedule.service.mjs";
 import * as slots from "./slots.service.mjs";
 
@@ -21,6 +22,9 @@ export function interviewsController(context) {
     async changeSlot(req, res) {
       res.json(await slots.changeSlot(context, req.staff, req.params.id, req.body));
     },
+    async setRooms(req, res) {
+      res.json(await slots.setRooms(context, req.body));
+    },
     async removeSlot(req, res) {
       await slots.removeSlot(context, req.params.id);
       res.sendStatus(204);
@@ -30,10 +34,11 @@ export function interviewsController(context) {
       res.json(await slots.setDepartmentUnavailable(context, req.staff, id, department, req.body.unavailable));
     },
     async book(req, res) {
-      res.json(await bookings.bookForPerson(context, req.staff, req.params.applicationId, req.body.slotId));
+      res.json(await bookings.bookForPerson(context, req.staff, req.params.applicationId, req.body));
     },
     async removeBooking(req, res) {
-      await bookings.removeBooking(context, req.params.applicationId);
+      const { fromSlotId } = removalQuery(req.query); // here, because Express does not let a middleware replace req.query
+      await bookings.removeBooking(context, req.params.applicationId, fromSlotId);
       res.sendStatus(204);
     },
     async setAttendance(req, res) {

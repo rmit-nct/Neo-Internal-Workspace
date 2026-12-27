@@ -9,6 +9,7 @@ const refusals = [
   ["slotBooked", /Someone is booked in this slot/],
   ["departmentNeeded", /has an interview with this department/],
   ["taken", /already taken|not free any more/],
+  ["personMoved", /has another slot by now/],
   ["started", /already started/],
   ["notSuitable", /not available for all departments/],
   ["linkNotSent", /not confirmed as sent yet/],
@@ -31,11 +32,13 @@ export type Refusal = (typeof refusals)[number][0] | "signin" | "forbidden" | "r
 
 export function refusalOf(error: unknown): Refusal {
   if (!(error instanceof ApiError)) return "failed"; // no answer at all
-  const known = refusals.find(([, sentence]) => sentence.test(error.serverMessage));
-  if (known) return known[0];
-  return error.failure === "notFound" ? "failed" : error.failure;
+  return reasonIn(error.serverMessage) ?? (error.failure === "notFound" ? "failed" : error.failure);
 }
+
+/** The reason in a sentence of the server, or undefined when the page does not know it. */
+export const reasonIn = (serverSentence: string): Refusal | undefined =>
+  refusals.find(([, sentence]) => sentence.test(serverSentence))?.[0];
 
 /** Someone else changed the schedule, so what the page shows is old. */
 export const isStale = (refusal: Refusal) =>
-  ["taken", "slotBooked", "slotGone", "noBooking", "personGone", "started", "notSuitable", "departmentNeeded", "clash", "nothingUnconfirmed"].includes(refusal);
+  ["taken", "slotBooked", "slotGone", "noBooking", "personGone", "personMoved", "started", "notSuitable", "departmentNeeded", "clash", "nothingUnconfirmed"].includes(refusal);

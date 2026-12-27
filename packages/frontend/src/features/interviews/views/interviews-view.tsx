@@ -84,7 +84,7 @@ function Interviews({ staff }: { staff: Staff }) {
       ),
       action: t("removeDialog.action"),
       onConfirm: async () => {
-        const problem = await run(() => removeBooking(booked.booking.applicationId));
+        const problem = await run(() => removeBooking(booked.booking.applicationId, booked.id));
         if (!problem) toast.success(t("removeDialog.done", { name: booked.booking.name }));
         return problem;
       },
