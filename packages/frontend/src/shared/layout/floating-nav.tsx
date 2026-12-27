@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { SignOut, UsersThree } from "@phosphor-icons/react";
+import { GearSix, SignOut, SquaresFour, UsersThree } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
@@ -22,9 +22,13 @@ import {
 import { useStaff } from "@/shared/hooks/use-staff";
 import { NAV_COOKIE } from "./nav-cookie";
 
-// Week 1 has one page. More items join as their pages are built; a role only ever sees the items it can use
-// (docs/DESIGN.md, "Navigation and address"). With many items the row scrolls, and small screens show icons only.
-const items = [{ href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree }] as const;
+// More items join as their pages are built; a role only ever sees the items it can use (docs/DESIGN.md,
+// "Navigation and address"), so an item for Admin alone says adminOnly. Small screens show icons only.
+const items = [
+  { href: "/admin/overview", labelKey: "overview", Icon: SquaresFour, adminOnly: true },
+  { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, adminOnly: false },
+  { href: "/admin/settings", labelKey: "settings", Icon: GearSix, adminOnly: true },
+] as const;
 
 // The floating bar (design source: the floating header of design/landing-page/index-v5.html, without its scroll
 // morph): a navy tile with the logo's yellow extrusion, anchored to the left edge of the content column.
@@ -103,10 +107,10 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
               collapsed ? "grid-cols-[0fr] opacity-0" : "grid-cols-[1fr] opacity-100",
             )}
           >
-            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden pl-1 sm:gap-2">
-              <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
-              <ul className="flex items-center gap-1">
-                {items.map(({ href, labelKey, Icon }) => {
+            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden pl-1 max-sm:gap-1 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:gap-2">
+              <span aria-hidden className="h-6 w-px shrink-0 max-sm:hidden bg-border" />
+              <ul className="flex items-center gap-1 max-sm:gap-0">
+                {items.filter((item) => !item.adminOnly || who?.role === "admin").map(({ href, labelKey, Icon }) => {
                   const active = pathname.startsWith(href);
                   return (
                     <li key={href}>
@@ -122,14 +126,14 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
                         )}
                       >
                         <Icon className="size-5" weight={active ? "fill" : "regular"} aria-hidden />
-                        <span className="hidden sm:inline">{t(labelKey)}</span>
+                        <span className="hidden md:inline">{t(labelKey)}</span>
                       </Link>
                     </li>
                   );
                 })}
               </ul>
-              <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
-              <LanguageSwitch />
+              <span aria-hidden className="h-6 w-px shrink-0 max-sm:hidden bg-border" />
+              <LanguageSwitch compact />
               <ThemeSwitch className="size-10" />
               {/* The account menu: who is signed in, and Sign out. Inside a menu, so the bar keeps its width on
                   phones in both languages. */}

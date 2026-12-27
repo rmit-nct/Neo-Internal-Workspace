@@ -12,7 +12,9 @@
   },
   "meta": {
     "title": "NCT Workspace",
-    "applicantsTitle": "Ứng viên | NCT Workspace"
+    "applicantsTitle": "Ứng viên | NCT Workspace",
+    "overviewTitle": "Tổng quan | NCT Workspace",
+    "settingsTitle": "Cài đặt | NCT Workspace"
   },
   "ui": {
     "close": "Đóng",
@@ -30,7 +32,9 @@
     "signedInAs": "Đang đăng nhập với vai trò",
     "roleAdmin": "Admin",
     "roleManager": "Quản lý {department}",
-    "roleMember": "Thành viên"
+    "roleMember": "Thành viên",
+    "overview": "Tổng quan",
+    "settings": "Cài đặt"
   },
   "status": {
     "pending": "Chờ duyệt",
@@ -209,6 +213,208 @@
       "scheduled": "Kết quả được gửi vào {date}. Sẽ không gửi gì nếu còn hồ sơ chưa có quyết định.",
       "ready": "Mọi hồ sơ đã có quyết định. Kết quả sẽ được gửi ở lượt chạy theo lịch tiếp theo.",
       "sent": "Kết quả của vòng này đã được gửi."
+    }
+  },
+  "admin": {
+    "checkingAccess": "Đang kiểm tra quyền truy cập",
+    "denied": {
+      "title": "Bạn không có quyền truy cập",
+      "hint": "Chỉ Admin mới mở được trang này."
+    },
+    "loadError": {
+      "notFound": {
+        "title": "Chưa có học kỳ hiện tại",
+        "hint": "Cần tạo học kỳ trước khi đặt các ngày. Hãy nhờ ban Tech tạo học kỳ."
+      },
+      "rateLimited": {
+        "title": "Quá nhiều yêu cầu",
+        "hint": "Hãy đợi vài phút rồi thử lại."
+      },
+      "failed": {
+        "title": "Không tải được trang này",
+        "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      },
+      "retry": "Thử lại"
+    },
+    "settings": {
+      "title": "Cài đặt",
+      "description": "Các ngày của học kỳ hiện tại. Mọi giờ đều theo giờ Việt Nam (UTC+7).",
+      "loading": "Đang tải phần cài đặt",
+      "sectionList": "Các phần của trang này",
+      "notSaved": "Chưa lưu",
+      "zone": "giờ Việt Nam",
+      "timeOf": "{field}, giờ",
+      "notSet": "Chưa đặt",
+      "switchOn": "Bật",
+      "switchOff": "Tắt",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu",
+      "discard": "Bỏ thay đổi",
+      "lockedReason": "Không thể đổi ngày này nữa, vì email kết quả của vòng này đã bắt đầu được gửi.",
+      "sections": {
+        "registration": {
+          "title": "Đăng ký",
+          "description": "Khoảng thời gian ứng viên có thể nộp hồ sơ trên trang công khai."
+        },
+        "results": {
+          "title": "Ngày công bố kết quả",
+          "description": "Email được gửi ở lượt chạy theo lịch đầu tiên sau thời điểm này, và chỉ khi mọi hồ sơ của vòng đã có quyết định."
+        },
+        "links": {
+          "title": "Liên kết đặt lịch phỏng vấn",
+          "description": "Ứng viên qua vòng CV nhận liên kết của ban sẽ phỏng vấn mình. Kết quả chưa được gửi khi còn thiếu liên kết đó."
+        },
+        "milestones": {
+          "title": "Các mốc trong học kỳ",
+          "description": "Ba sự kiện của câu lạc bộ trong học kỳ, theo đúng thứ tự này."
+        },
+        "meeting": {
+          "title": "Buổi họp đầu tiên",
+          "description": "Buổi gặp đầu tiên với các thành viên mới."
+        },
+        "retention": {
+          "title": "Xóa dữ liệu bị từ chối",
+          "description": "Xóa dữ liệu cá nhân của các ứng viên bị từ chối sau khi đợt tuyển kết thúc."
+        }
+      },
+      "fields": {
+        "opened": "Nhận hồ sơ",
+        "starts": "Ngày bắt đầu đăng ký",
+        "ends": "Ngày cuối nhận đăng ký",
+        "semesterStart": "Ngày đầu tiên của học kỳ",
+        "cvResultAt": "Kết quả vòng CV",
+        "interviewResultAt": "Kết quả phỏng vấn",
+        "tech": "Tech",
+        "hr": "HR",
+        "marcom": "Marcom",
+        "kickstartAt": "Kick-start",
+        "midtermShowcaseAt": "Midterm showcase",
+        "demoDayAt": "Demo day",
+        "at": "Ngày và giờ",
+        "room": "Phòng",
+        "agenda": "Nội dung buổi họp"
+      },
+      "help": {
+        "opened": "Khi bật, ứng viên có thể nộp hồ sơ từ ngày bắt đầu đến ngày cuối bên dưới.",
+        "openedOff": "Sau khi bạn lưu, không ai nộp được hồ sơ cho đến khi bạn bật lại.",
+        "ends": "Ngày này vẫn được tính trọn, đến hết 24:00 giờ Việt Nam."
+      },
+      "errors": {
+        "required": "Hãy chọn một ngày.",
+        "incomplete": "Hãy nhập đầy đủ ngày giờ, hoặc xóa trống.",
+        "dateMissing": "Hãy chọn thêm ngày, hoặc xóa giờ.",
+        "timeMissing": "Hãy chọn thêm giờ, hoặc xóa ngày.",
+        "year": "Hãy kiểm tra lại năm. Năm phải từ 2000 trở đi.",
+        "notBefore": "Mốc này không được trước “{other}” ({date}).",
+        "notAfter": "Mốc này không được sau “{other}” ({date}).",
+        "endsAfterCvResult": "Đợt đăng ký phải kết thúc trước khi gửi kết quả vòng CV ({date}). Hãy chọn ngày sớm hơn, hoặc đổi “Kết quả vòng CV” trong phần “Ngày công bố kết quả” trước.",
+        "cvBeforeRegistrationEnds": "Không thể gửi kết quả vòng CV khi đợt đăng ký chưa kết thúc (hết ngày {date}). Hãy chọn thời điểm muộn hơn, hoặc đổi “Ngày cuối nhận đăng ký” trong phần “Đăng ký” trước.",
+        "link": "Hãy dùng địa chỉ web đầy đủ, bắt đầu bằng https://",
+        "tooLong": "Chỉ nhập tối đa {max} ký tự.",
+        "refused": "Giá trị này không được chấp nhận. Hãy kiểm tra rồi lưu lại."
+      },
+      "messages": {
+        "saved": "Đã lưu.",
+        "checkFields": "Chưa lưu được. Hãy kiểm tra {count} ô được đánh dấu ở trên.",
+        "otherSection": "Chưa lưu được, vì các ngày đã lưu trong phần “{section}” không khớp nhau. Hãy sửa phần đó trước, rồi lưu lại ở đây.",
+        "locked": "Chưa lưu được. Email kết quả đã bắt đầu được gửi nên không thể đổi ngày đó nữa.",
+        "refused": "Chưa lưu được, vì máy chủ không chấp nhận một giá trị. Hãy kiểm tra phần này rồi lưu lại.",
+        "failed": "Chưa lưu được. Hãy kiểm tra kết nối rồi lưu lại.",
+        "signin": "Chưa lưu được, vì bạn đã bị đăng xuất. Hãy mở ứng dụng ở thẻ khác, đăng nhập, rồi quay lại lưu ở đây.",
+        "forbidden": "Chưa lưu được, vì tài khoản của bạn không còn quyền Admin.",
+        "rateLimited": "Chưa lưu được, vì có quá nhiều yêu cầu. Hãy đợi vài phút rồi lưu lại."
+      },
+      "leave": {
+        "title": "Rời trang mà không lưu?",
+        "description": "Một số thay đổi trên trang này chưa được lưu. Nếu rời trang bây giờ, bạn sẽ mất các thay đổi đó.",
+        "stay": "Ở lại trang",
+        "leave": "Rời trang, không lưu"
+      }
+    },
+    "retention": {
+      "loading": "Đang kiểm tra đợt tuyển đã kết thúc chưa",
+      "loadFailed": "Không tải được trạng thái.",
+      "retry": "Thử lại",
+      "notClosed": "Chưa thể xóa dữ liệu. Trước đó cần:",
+      "reasons": {
+        "registrationNotEnded": "Ngày cuối nhận đăng ký phải qua.",
+        "undecided": "Mọi hồ sơ phải có quyết định, ở cả vòng CV và vòng phỏng vấn.",
+        "resultsNotSent": "Email kết quả của cả hai vòng phải được gửi.",
+        "emailsUnconfirmed": "Mọi email kết quả phải được xác nhận là đã gửi. Hãy xem nhật ký của dịch vụ email để kiểm tra những email chưa được xác nhận."
+      },
+      "nobody": "Đợt tuyển đã kết thúc và không còn dữ liệu ứng viên bị từ chối nào cần xóa.",
+      "ready": "Đợt tuyển đã kết thúc. Hệ thống vẫn còn dữ liệu của {count} ứng viên bị từ chối.",
+      "button": "Xóa dữ liệu của {count} ứng viên",
+      "dialogTitle": "Xóa dữ liệu của {count} ứng viên bị từ chối?",
+      "dialogWhat": "Thao tác này xóa hồ sơ, tệp CV, các quyết định và ghi chú phỏng vấn của họ. Ứng viên được nhận không bị ảnh hưởng.",
+      "dialogFinal": "Không thể hoàn tác.",
+      "cancel": "Hủy",
+      "deleting": "Đang xóa",
+      "deleted": "Đã xóa dữ liệu của {count} ứng viên.",
+      "changed": "Chưa xóa gì cả, vì dữ liệu vừa thay đổi. Phần này hiện đã hiển thị trạng thái mới nhất.",
+      "unknown": "Không nhận được phản hồi nên chưa rõ dữ liệu đã được xóa hay chưa. Phần này hiện đã hiển thị trạng thái mới nhất.",
+      "refused": "Chưa xóa gì cả. Hãy tải lại trang rồi thử lại."
+    },
+    "overview": {
+      "title": "Tổng quan",
+      "loading": "Đang tải phần tổng quan",
+      "registration": {
+        "open": "Đang nhận đăng ký đến hết ngày {ends}.",
+        "upcoming": "Đợt đăng ký mở vào {starts} và kết thúc vào {ends}.",
+        "switchedOff": "Đợt đăng ký đang tắt nên chưa ai nộp được hồ sơ. Ngày cuối nhận đăng ký là {ends}.",
+        "ended": "Đợt đăng ký đã kết thúc vào {ends}."
+      },
+      "outcomes": "Đến nay có {applications} hồ sơ: {accepted} được nhận, {rejected} bị từ chối, {inProgress} đang xét.",
+      "noApplications": {
+        "title": "Chưa có hồ sơ nào",
+        "hint": "Hồ sơ sẽ xuất hiện ở đây ngay khi có người nộp trên trang công khai."
+      },
+      "alerts": {
+        "label": "Cần chú ý",
+        "unconfirmedEmails": "{count} email kết quả chưa được xác nhận là đã gửi. Hãy xem nhật ký của dịch vụ email trước khi gửi lại, để không ai nhận cùng một email hai lần.",
+        "missingLinks": "Chưa có liên kết đặt lịch cho {departments}, dù đã duyệt ứng viên ở vòng CV. Kết quả vòng CV chỉ được gửi khi đã thêm liên kết.",
+        "addLink": "Thêm liên kết đặt lịch"
+      },
+      "rounds": {
+        "cv": "Vòng CV",
+        "interview": "Phỏng vấn"
+      },
+      "waiting": "{count} ứng viên đang chờ",
+      "waitingLink": "{round}: {waiting}. Xem danh sách.",
+      "departmentWaiting": "{count} đang chờ",
+      "departmentDecided": "{approved} đã duyệt, {rejected} đã từ chối",
+      "departmentEmpty": "Chưa có ai ở vòng này",
+      "allDecided": "Mọi người đều đã có quyết định",
+      "nobodyInterview": "Chưa có ai qua vòng CV.",
+      "twoChoices": "Một người có thể chọn hai ban, nên tổng của các ban có thể nhiều hơn số người.",
+      "results": {
+        "notScheduled": "Chưa đặt ngày công bố kết quả.",
+        "scheduled": "Kết quả được gửi vào {date}.",
+        "held": {
+          "undecided": "Đã qua ngày công bố kết quả ({date}). Email chờ đến khi mọi người đều có quyết định.",
+          "missingBookingLinks": "Đã qua ngày công bố kết quả ({date}). Email đang chờ liên kết đặt lịch.",
+          "cvNotSent": "Đã qua ngày công bố kết quả ({date}). Email chờ đến khi kết quả vòng CV được gửi."
+        },
+        "ready": "Kết quả được gửi ở lượt chạy theo lịch tiếp theo.",
+        "sent": "Kết quả đã được gửi."
+      },
+      "dates": {
+        "title": "Sắp tới",
+        "zone": "Mọi giờ đều theo giờ Việt Nam.",
+        "none": "Không có ngày nào sắp tới.",
+        "change": "Thay đổi các ngày",
+        "names": {
+          "starts": "Mở đăng ký",
+          "ends": "Ngày cuối nhận đăng ký",
+          "semesterStart": "Học kỳ bắt đầu",
+          "cvResultAt": "Kết quả vòng CV",
+          "interviewResultAt": "Kết quả phỏng vấn",
+          "kickstartAt": "Kick-start",
+          "midtermShowcaseAt": "Midterm showcase",
+          "demoDayAt": "Demo day",
+          "firstMeetingAt": "Buổi họp đầu tiên"
+        }
+      }
     }
   }
 }

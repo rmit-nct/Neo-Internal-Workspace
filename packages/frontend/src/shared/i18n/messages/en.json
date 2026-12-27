@@ -12,7 +12,9 @@
   },
   "meta": {
     "title": "NCT Workspace",
-    "applicantsTitle": "Applicants | NCT Workspace"
+    "applicantsTitle": "Applicants | NCT Workspace",
+    "overviewTitle": "Overview | NCT Workspace",
+    "settingsTitle": "Settings | NCT Workspace"
   },
   "ui": {
     "close": "Close",
@@ -30,7 +32,9 @@
     "signedInAs": "Signed in as",
     "roleAdmin": "Admin",
     "roleManager": "{department} manager",
-    "roleMember": "Member"
+    "roleMember": "Member",
+    "overview": "Overview",
+    "settings": "Settings"
   },
   "status": {
     "pending": "Pending",
@@ -209,6 +213,208 @@
       "scheduled": "Results go out on {date}. Nothing is sent while any application is undecided.",
       "ready": "Every application is decided. Results go out at the next scheduled run.",
       "sent": "Results for this round were sent."
+    }
+  },
+  "admin": {
+    "checkingAccess": "Checking your access",
+    "denied": {
+      "title": "Access denied",
+      "hint": "Only Admin can open this page."
+    },
+    "loadError": {
+      "notFound": {
+        "title": "There is no current semester",
+        "hint": "A semester has to be created before its dates can be set. Ask the Tech team to create one."
+      },
+      "rateLimited": {
+        "title": "Too many requests",
+        "hint": "Wait a few minutes, then try again."
+      },
+      "failed": {
+        "title": "This page could not be loaded",
+        "hint": "Check your connection and try again."
+      },
+      "retry": "Try again"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "The dates of the current semester. All times are Vietnam time (UTC+7).",
+      "loading": "Loading the settings",
+      "sectionList": "Sections of this page",
+      "notSaved": "Not saved yet",
+      "zone": "Vietnam time",
+      "timeOf": "{field}, time",
+      "notSet": "Not set",
+      "switchOn": "On",
+      "switchOff": "Off",
+      "save": "Save changes",
+      "saving": "Saving",
+      "discard": "Discard changes",
+      "lockedReason": "This date can no longer change, because result emails for this round already started going out.",
+      "sections": {
+        "registration": {
+          "title": "Registration",
+          "description": "When people can apply on the public page."
+        },
+        "results": {
+          "title": "Result dates",
+          "description": "Emails go out at the first scheduled run after this time, and only once every application in the round is decided."
+        },
+        "links": {
+          "title": "Booking links",
+          "description": "People who pass the CV round get the link of the department that interviews them. Results wait until that link is set."
+        },
+        "milestones": {
+          "title": "Milestones",
+          "description": "The three club events of the semester, in this order."
+        },
+        "meeting": {
+          "title": "First meeting",
+          "description": "The first meeting with the new members."
+        },
+        "retention": {
+          "title": "Delete rejected data",
+          "description": "Removes the personal data of rejected applicants after the round is over."
+        }
+      },
+      "fields": {
+        "opened": "Accept applications",
+        "starts": "First day of registration",
+        "ends": "Last day of registration",
+        "semesterStart": "First day of the semester",
+        "cvResultAt": "CV results",
+        "interviewResultAt": "Interview results",
+        "tech": "Tech",
+        "hr": "HR",
+        "marcom": "Marcom",
+        "kickstartAt": "Kick-start",
+        "midtermShowcaseAt": "Midterm showcase",
+        "demoDayAt": "Demo day",
+        "at": "Date and time",
+        "room": "Room",
+        "agenda": "Agenda"
+      },
+      "help": {
+        "opened": "While this is on, people can apply from the first day to the last day below.",
+        "openedOff": "Once you save this, nobody can apply until you turn it on again.",
+        "ends": "This day counts in full, until midnight Vietnam time."
+      },
+      "errors": {
+        "required": "Choose a date.",
+        "incomplete": "Fill in the whole date and time, or clear it.",
+        "dateMissing": "Choose a date too, or clear the time.",
+        "timeMissing": "Choose a time too, or clear the date.",
+        "year": "Check the year. It must be 2000 or later.",
+        "notBefore": "This cannot be before “{other}” ({date}).",
+        "notAfter": "This cannot be after “{other}” ({date}).",
+        "endsAfterCvResult": "Registration has to be over before the CV results go out ({date}). Choose an earlier day, or first move “CV results” in the section “Result dates”.",
+        "cvBeforeRegistrationEnds": "CV results cannot go out before registration is over (end of {date}). Choose a later time, or first move “Last day of registration” in the section “Registration”.",
+        "link": "Use a full web address that starts with https://",
+        "tooLong": "Keep this to {max} characters or fewer.",
+        "refused": "This value was not accepted. Check it, then save again."
+      },
+      "messages": {
+        "saved": "Saved.",
+        "checkFields": "Nothing was saved. {count, plural, one {Check the field marked above.} other {Check the # fields marked above.}}",
+        "otherSection": "Nothing was saved, because the saved dates in “{section}” do not fit together. Correct that section first, then save here again.",
+        "locked": "Nothing was saved. Result emails already started going out, so that date can no longer change.",
+        "refused": "Nothing was saved, because the server did not accept a value. Check this section, then save again.",
+        "failed": "Nothing was saved. Check your connection, then save again.",
+        "signin": "Nothing was saved, because you are signed out. Open this app in another tab, sign in, then save here again.",
+        "forbidden": "Nothing was saved, because your account no longer has Admin access.",
+        "rateLimited": "Nothing was saved, because there were too many requests. Wait a few minutes, then save again."
+      },
+      "leave": {
+        "title": "Leave without saving?",
+        "description": "Some changes on this page are not saved yet. They are lost if you leave now.",
+        "stay": "Stay here",
+        "leave": "Leave without saving"
+      }
+    },
+    "retention": {
+      "loading": "Checking whether the round is over",
+      "loadFailed": "The status could not be loaded.",
+      "retry": "Try again",
+      "notClosed": "Nothing can be deleted yet. Before that:",
+      "reasons": {
+        "registrationNotEnded": "The last day of registration has to be over.",
+        "undecided": "Every application needs a decision, in the CV round and in the interview round.",
+        "resultsNotSent": "The result emails of both rounds have to go out.",
+        "emailsUnconfirmed": "Every result email has to be confirmed as sent. Check the email provider’s log for the ones that are not."
+      },
+      "nobody": "The round is over, and there is no data of rejected applicants to delete.",
+      "ready": "The round is over. {count, plural, one {# rejected applicant still has} other {# rejected applicants still have}} data in the system.",
+      "button": "{count, plural, one {Delete the data of # applicant} other {Delete the data of # applicants}}",
+      "dialogTitle": "{count, plural, one {Delete the data of # rejected applicant?} other {Delete the data of # rejected applicants?}}",
+      "dialogWhat": "This deletes their applications, CV files, decisions and interview notes. Accepted applicants are not affected.",
+      "dialogFinal": "This cannot be undone.",
+      "cancel": "Cancel",
+      "deleting": "Deleting",
+      "deleted": "{count, plural, one {Deleted the data of # applicant.} other {Deleted the data of # applicants.}}",
+      "changed": "Nothing was deleted, because something changed in the meantime. This section now shows the current state.",
+      "unknown": "No answer came back, so the data may or may not be deleted. This section now shows the current state.",
+      "refused": "Nothing was deleted. Reload the page, then try again."
+    },
+    "overview": {
+      "title": "Overview",
+      "loading": "Loading the overview",
+      "registration": {
+        "open": "Registration is open until the end of {ends}.",
+        "upcoming": "Registration opens on {starts} and ends on {ends}.",
+        "switchedOff": "Registration is switched off, so nobody can apply. Its last day is {ends}.",
+        "ended": "Registration ended on {ends}."
+      },
+      "outcomes": "{applications, plural, one {# application} other {# applications}} so far: {accepted} accepted, {rejected} rejected, {inProgress} still in progress.",
+      "noApplications": {
+        "title": "No applications yet",
+        "hint": "They appear here as soon as people apply on the public page."
+      },
+      "alerts": {
+        "label": "Needs attention",
+        "unconfirmedEmails": "{count, plural, one {# result email is} other {# result emails are}} not confirmed as sent. Check the email provider’s log before anything is sent again, so nobody gets the same email twice.",
+        "missingLinks": "No booking link is set for {departments}, which approved people in the CV round. CV results wait until it is added.",
+        "addLink": "Add the booking link"
+      },
+      "rounds": {
+        "cv": "CV round",
+        "interview": "Interview"
+      },
+      "waiting": "{count, plural, one {# applicant is waiting} other {# applicants are waiting}}",
+      "waitingLink": "{round}: {waiting}. Show them.",
+      "departmentWaiting": "{count} waiting",
+      "departmentDecided": "{approved} approved, {rejected} rejected",
+      "departmentEmpty": "Nobody in this round",
+      "allDecided": "Everyone is decided",
+      "nobodyInterview": "Nobody has passed the CV round yet.",
+      "twoChoices": "A person can choose two departments, so the departments can add up to more than the number of people.",
+      "results": {
+        "notScheduled": "No result date is set.",
+        "scheduled": "Results go out on {date}.",
+        "held": {
+          "undecided": "The result date has passed ({date}). Emails wait until everyone is decided.",
+          "missingBookingLinks": "The result date has passed ({date}). Emails wait for a booking link.",
+          "cvNotSent": "The result date has passed ({date}). Emails wait until the CV results are sent."
+        },
+        "ready": "Results go out at the next scheduled run.",
+        "sent": "Results were sent."
+      },
+      "dates": {
+        "title": "What happens next",
+        "zone": "All times are Vietnam time.",
+        "none": "No dates ahead.",
+        "change": "Change the dates",
+        "names": {
+          "starts": "Registration opens",
+          "ends": "Last day of registration",
+          "semesterStart": "The semester starts",
+          "cvResultAt": "CV results",
+          "interviewResultAt": "Interview results",
+          "kickstartAt": "Kick-start",
+          "midtermShowcaseAt": "Midterm showcase",
+          "demoDayAt": "Demo day",
+          "firstMeetingAt": "First meeting"
+        }
+      }
     }
   }
 }

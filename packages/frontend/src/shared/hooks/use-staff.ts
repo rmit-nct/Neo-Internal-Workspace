@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { z } from "zod";
 import { ApiError, apiGet, type ApiFailure } from "@/shared/lib/api";
 
@@ -18,17 +18,27 @@ export type StaffState = { status: "loading" } | { status: "ready"; staff: Staff
 // One request per page load: the navigation bar and the page share the answer (/staff is rate limited).
 // A failed request is forgotten, so the next mount asks again.
 let pending: Promise<Staff> | null = null;
+let known: Staff | null = null; // the answer, once it is here
 function loadStaff(): Promise<Staff> {
-  pending ??= apiGet("/staff/me", staffSchema).catch((error: unknown) => {
-    pending = null;
-    throw error;
-  });
+  pending ??= apiGet("/staff/me", staffSchema).then(
+    (staff) => (known = staff),
+    (error: unknown) => {
+      pending = null;
+      throw error;
+    },
+  );
   return pending;
 }
 
 export function useStaff(): StaffState {
   const [state, setState] = useState<StaffState>({ status: "loading" });
-  useEffect(() => {
+  // A layout effect runs before the browser paints, so going to another page does not flash "loading" once the
+  // answer is known (the links that only Admin sees would disappear for a moment).
+  useLayoutEffect(() => {
+    if (known) {
+      setState({ status: "ready", staff: known });
+      return;
+    }
     let live = true;
     loadStaff().then(
       (staff) => live && setState({ status: "ready", staff }),

@@ -10,11 +10,14 @@ export type ApiFailure = "signin" | "forbidden" | "notFound" | "rateLimited" | "
 export class ApiError extends Error {
   readonly failure: ApiFailure;
   readonly status: number;
+  /** The server's English sentence. Never show it: use it only to find out which field it names. */
+  readonly serverMessage: string;
 
-  constructor(status: number) {
+  constructor(status: number, serverMessage = "") {
     super(`API request failed (${status})`);
     this.name = "ApiError";
     this.status = status;
+    this.serverMessage = serverMessage;
     this.failure =
       status === 401 ? "signin" : status === 403 ? "forbidden" : status === 404 ? "notFound" : status === 429 ? "rateLimited" : "failed";
   }
@@ -54,6 +57,23 @@ export async function apiPut<S extends z.ZodType>(path: string, body: unknown, s
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new ApiError(response.status);
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) throw new ApiError(502);
+  return parsed.data;
+}
+
+/** PATCH only the fields that changed. A refusal keeps the server's sentence, so a form can find the field it names. */
+export async function apiPatch<S extends z.ZodType>(path: string, body: unknown, schema: S): Promise<z.output<S>> {
+  const response = await fetch(BASE + path, {
+    method: "PATCH",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const answer = await response.json().catch(() => null);
+    throw new ApiError(response.status, typeof answer?.error === "string" ? answer.error : "");
+  }
   const parsed = schema.safeParse(await response.json());
   if (!parsed.success) throw new ApiError(502);
   return parsed.data;
