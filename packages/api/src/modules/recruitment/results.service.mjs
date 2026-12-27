@@ -1,8 +1,7 @@
-// The result dates and booking links that Admin sets, and the state of each round for the banner.
+// The state of each round, for the banner above the list.
 
-import { reject } from "../../shared/http-error.mjs";
+import { findCurrentSemester } from "../semesters/semesters.repository.mjs";
 import { ownsDepartment } from "./recruitment.policy.mjs";
-import { findCurrentSemester, updateResultSettings } from "./results.repository.mjs";
 import { ROUNDS } from "./rounds.mjs";
 import { holdReason, loadStandings, participantsOf, resultDate } from "./standings.service.mjs";
 
@@ -35,21 +34,4 @@ function roundStatus(round, standings, semester, staff, now) {
     undecided: undecided.length,
     ...(missing.length && { missingBookingLinks: missing }),
   };
-}
-
-export async function getSemester({ sql }) {
-  const semester = await findCurrentSemester(sql);
-  if (!semester) reject("No current semester.", 404);
-  return semester;
-}
-
-/** Partial update: only the fields that were sent change. */
-export async function changeResultSettings(context, changes) {
-  const current = await getSemester(context);
-  // Check the dates as they would be after this change, before anything is saved.
-  const cv = changes.cvResultAt === undefined ? current.cvResultAt : changes.cvResultAt;
-  const interview = changes.interviewResultAt === undefined ? current.interviewResultAt : changes.interviewResultAt;
-  if (cv && interview && new Date(interview) < new Date(cv))
-    reject("The interview result date cannot be before the CV result date.");
-  return updateResultSettings(context.sql, changes);
 }

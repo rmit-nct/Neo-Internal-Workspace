@@ -9,8 +9,6 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const DISPOSITIONS = ["inline", "attachment"];
 const STATUSES = ["approved", "rejected"];
 const NOTE_LIMIT = 4000;
-// A date and time with an offset, such as 2027-01-05T09:00:00+07:00.
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
 export const isApplicationId = (id) => UUID.test(id);
 export const isDisposition = (value) => DISPOSITIONS.includes(value);
@@ -57,39 +55,10 @@ export function releaseBody(body) {
   return { rounds: round ? [round] : ROUNDS };
 }
 
-function instant(name, value) {
-  if (value === null) return null;
-  if (typeof value !== "string" || !INSTANT.test(value) || !Number.isFinite(Date.parse(value)))
-    reject(`${name} must be a date and time with an offset, such as 2027-01-05T09:00:00+07:00.`);
-  return new Date(value).toISOString();
-}
-
-function bookingLinks(value) {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    reject("bookingLinks must be an object keyed by department.");
-  const links = {};
-  for (const [department, url] of Object.entries(value)) {
-    if (!DEPARTMENTS.includes(department)) reject("Unknown department: " + department);
-    if (url === null) {
-      links[department] = null; // null removes the link
-      continue;
-    }
-    if (!URL.canParse(url)) reject("Booking links must be web addresses.");
-    if (new URL(url).protocol !== "https:" || String(url).length > 500)
-      reject("Booking links must be https addresses.");
-    links[department] = String(url);
-  }
-  return links;
-}
-
-/** Any of cvResultAt, interviewResultAt and bookingLinks. A field that was not sent stays undefined. */
-export function resultSettingsBody(body) {
-  const sent = body ?? {};
-  if (!("cvResultAt" in sent) && !("interviewResultAt" in sent) && !("bookingLinks" in sent))
-    reject("Send cvResultAt, interviewResultAt or bookingLinks.");
-  return {
-    cvResultAt: "cvResultAt" in sent ? instant("cvResultAt", sent.cvResultAt) : undefined,
-    interviewResultAt: "interviewResultAt" in sent ? instant("interviewResultAt", sent.interviewResultAt) : undefined,
-    bookingLinks: "bookingLinks" in sent ? bookingLinks(sent.bookingLinks) : undefined,
-  };
+/** The number of applicants Admin saw and confirmed before deleting them. */
+export function deleteRejectedBody(body) {
+  const expected = body?.expected;
+  if (!Number.isInteger(expected) || expected < 0)
+    reject("expected must be the number of applicants to delete, a whole number of 0 or more.");
+  return { expected };
 }

@@ -41,19 +41,8 @@
  * @typedef {object} Delivery
  * @property {string} id          the application id
  * @property {Round} round
+ * @property {"pass" | "reject" | "accept"} outcome   what the email says
  * @property {Date | null} sentAt
- */
-
-/**
- * The current semester with its result dates (table semester).
- * @typedef {object} Semester
- * @property {string} id
- * @property {string} starts      registration opens, such as 2027-01-05
- * @property {string} ends
- * @property {boolean} opened
- * @property {Date | null} cvResultAt
- * @property {Date | null} interviewResultAt
- * @property {Partial<Record<Department, string>>} bookingLinks
  */
 
 export const DEPARTMENTS = ["tech", "hr", "marcom"];

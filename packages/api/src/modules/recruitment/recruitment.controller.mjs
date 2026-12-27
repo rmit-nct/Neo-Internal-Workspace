@@ -4,8 +4,10 @@
 import * as applicants from "./applicants.service.mjs";
 import { saveDecision } from "./decisions.service.mjs";
 import { currentHandoff } from "./handoff.service.mjs";
+import { getOverview } from "./overview.service.mjs";
 import { releaseRounds } from "./release.service.mjs";
 import * as results from "./results.service.mjs";
+import { deleteRejected, retentionStatus } from "./retention.service.mjs";
 
 const sendPdf = (res, file, disposition) =>
   res
@@ -39,11 +41,17 @@ export function recruitmentController(context) {
     async roundsStatus(req, res) {
       res.json(await results.roundsStatus(context, req.staff));
     },
-    async getSemester(req, res) {
-      res.json(await results.getSemester(context));
+    async overview(req, res) {
+      res.json(await getOverview(context));
     },
-    async changeResultSettings(req, res) {
-      res.json(await results.changeResultSettings(context, req.body));
+    async retentionStatus(req, res) {
+      res.json(await retentionStatus(context));
+    },
+    async deleteRejected(req, res) {
+      const result = await deleteRejected(context, req.body.expected);
+      // Who deleted how many, and when. Nothing personal: there is no audit table yet.
+      console.log("Deleted rejected applicants", { requestId: req.id, userId: req.staff.id, deleted: result.deleted });
+      res.json(result);
     },
     async acceptedApplicants(req, res) {
       res.json(await currentHandoff(context));

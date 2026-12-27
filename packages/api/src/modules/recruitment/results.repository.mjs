@@ -1,42 +1,22 @@
-// SQL for the result dates (table semester) and for the result emails (table result_delivery).
-
-/** The current semester with its result dates and booking links, or undefined. */
-export async function findCurrentSemester(sql) {
-  const [row] = await sql(
-    `SELECT id, starts::text, ends::text, opened, cv_result_at AS "cvResultAt",
-            interview_result_at AS "interviewResultAt", booking_links AS "bookingLinks"
-       FROM niw_private.semester WHERE is_current`,
-  );
-  return row;
-}
-
-/** Change the current semester. An undefined value stays as it is; a booking link of null is removed. */
-export async function updateResultSettings(sql, { cvResultAt, interviewResultAt, bookingLinks }) {
-  const [row] = await sql(
-    `UPDATE niw_private.semester SET
-       cv_result_at = CASE WHEN $1::boolean THEN $2::timestamptz ELSE cv_result_at END,
-       interview_result_at = CASE WHEN $3::boolean THEN $4::timestamptz ELSE interview_result_at END,
-       booking_links = CASE WHEN $5::boolean THEN
-         (SELECT COALESCE(jsonb_object_agg(k, v), '{}'::jsonb) FROM jsonb_each(booking_links || $6::jsonb) AS e(k, v) WHERE v <> 'null'::jsonb)
-         ELSE booking_links END
-     WHERE is_current
-     RETURNING cv_result_at AS "cvResultAt", interview_result_at AS "interviewResultAt", booking_links AS "bookingLinks"`,
-    [
-      cvResultAt !== undefined, cvResultAt ?? null,
-      interviewResultAt !== undefined, interviewResultAt ?? null,
-      bookingLinks !== undefined, JSON.stringify(bookingLinks ?? {}),
-    ],
-  );
-  return row;
-}
+// SQL for the result emails: the table result_delivery, one row per application and round.
 
 /** The deliveries of these applications, sent or only claimed. */
 export function listDeliveries(sql, applicationIds) {
   return sql(
-    `SELECT application_id AS id, round, sent_at AS "sentAt"
+    `SELECT application_id AS id, round, outcome, sent_at AS "sentAt"
        FROM niw_private.result_delivery WHERE application_id = ANY($1::uuid[])`,
     [applicationIds],
   );
+}
+
+/** The rounds of a semester with at least one result email, sent or only claimed. */
+export async function listStartedRounds(sql, semesterId) {
+  const rows = await sql(
+    `SELECT DISTINCT d.round FROM niw_private.result_delivery d
+       JOIN niw_private.applications a ON a.id = d.application_id WHERE a.term=$1`,
+    [semesterId],
+  );
+  return rows.map((row) => row.round);
 }
 
 /** Save the claim. Lock the application first and check that there is no delivery yet. */

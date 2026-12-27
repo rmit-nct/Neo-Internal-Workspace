@@ -7,7 +7,7 @@ import { requireCronSecret } from "../../middleware/require-cron-secret.mjs";
 import { requireRole } from "../../middleware/require-role.mjs";
 import { validate } from "../../middleware/validate.mjs";
 import { recruitmentController } from "./recruitment.controller.mjs";
-import { applicationParams, cvLinkBody, decisionParams, releaseBody, resultSettingsBody } from "./recruitment.dto.mjs";
+import { applicationParams, cvLinkBody, decisionParams, deleteRejectedBody, releaseBody } from "./recruitment.dto.mjs";
 
 const reviewer = requireRole(["admin", "manager"], "Reviewer access required.");
 const admin = requireRole(["admin"], "Admin access required.");
@@ -31,10 +31,13 @@ export function recruitmentRoutes(api, context) {
     reviewer, validate(decisionParams, "params"), controller.saveDecision,
   );
 
-  // Rounds and result dates
+  // Where the rounds stand. The dates themselves are in the semesters module.
   api.get("/staff/rounds", reviewer, controller.roundsStatus);
-  api.get("/staff/semester", admin, controller.getSemester);
-  api.patch("/staff/semester/results", admin, validate(resultSettingsBody), controller.changeResultSettings);
+  api.get("/staff/overview", admin, controller.overview);
+
+  // Deleting rejected applicants for good: look at the number first, then send it back to confirm.
+  api.get("/staff/retention", admin, controller.retentionStatus);
+  api.post("/staff/retention/delete-rejected", admin, validate(deleteRejectedBody), controller.deleteRejected);
 
   // Accepted applicants for Membership. Admin only: names and emails of people without an account yet.
   api.get("/staff/handoff/accepted", admin, controller.acceptedApplicants);

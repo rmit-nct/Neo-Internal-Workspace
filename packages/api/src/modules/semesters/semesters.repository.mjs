@@ -1,0 +1,56 @@
+// SQL for the table semester. Other modules read the current semester with findCurrentSemester.
+
+const COLUMNS = `id, starts::text, ends::text, opened, semester_start::text AS "semesterStart",
+  cv_result_at AS "cvResultAt", interview_result_at AS "interviewResultAt", booking_links AS "bookingLinks",
+  kickstart_at AS "kickstartAt", midterm_showcase_at AS "midtermShowcaseAt", demo_day_at AS "demoDayAt",
+  first_meeting AS "firstMeeting"`;
+
+/** Turns a row into a Semester (see semesters.model.mjs). */
+function toSemester(row) {
+  if (!row) return undefined;
+  const { kickstartAt, midtermShowcaseAt, demoDayAt, firstMeeting, ...semester } = row;
+  return {
+    ...semester,
+    milestones: { kickstartAt, midtermShowcaseAt, demoDayAt },
+    firstMeeting: { at: null, room: null, agenda: null, ...firstMeeting },
+  };
+}
+
+/** The current semester, or undefined. */
+export async function findCurrentSemester(sql) {
+  const [row] = await sql(`SELECT ${COLUMNS} FROM niw_private.semester WHERE is_current`);
+  return toSemester(row);
+}
+
+/**
+ * Like findCurrentSemester, and locks the semester until the transaction ends: nobody else can change it
+ * or add an application to it meanwhile. Use it in a transaction.
+ */
+export async function lockCurrentSemester(sql) {
+  const [row] = await sql(`SELECT ${COLUMNS} FROM niw_private.semester WHERE is_current FOR UPDATE`);
+  return toSemester(row);
+}
+
+/** Saves all settings of a semester. Lock it first, so that no other change is overwritten. */
+export async function updateSemester(sql, semester) {
+  const { milestones } = semester;
+  const [row] = await sql(
+    `UPDATE niw_private.semester SET
+       starts=$2, ends=$3, opened=$4, semester_start=$5, cv_result_at=$6, interview_result_at=$7,
+       booking_links=$8::jsonb, kickstart_at=$9, midterm_showcase_at=$10, demo_day_at=$11, first_meeting=$12::jsonb
+     WHERE id=$1 RETURNING ${COLUMNS}`,
+    [
+      semester.id, semester.starts, semester.ends, semester.opened, semester.semesterStart,
+      semester.cvResultAt, semester.interviewResultAt, JSON.stringify(semester.bookingLinks),
+      milestones.kickstartAt, milestones.midtermShowcaseAt, milestones.demoDayAt,
+      JSON.stringify(semester.firstMeeting),
+    ],
+  );
+  return toSemester(row);
+}
+
+/** Today in Vietnam, by the clock of the database, as in the public GET /semester (server.mjs). */
+export async function findToday(sql) {
+  const [row] = await sql("SELECT (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text AS today");
+  return row.today;
+}

@@ -11,7 +11,10 @@ import { DEPARTMENTS } from "./recruitment.model.mjs";
 import { listDeliveries } from "./results.repository.mjs";
 import { chosenDepartments, standing } from "./rounds.mjs";
 
-/** Every application of the semester with its standing (`stand`) and the rounds already sent (`sent`). */
+/**
+ * Every application of the semester with its standing (`stand`), its result emails (`deliveries`) and the
+ * rounds that are confirmed as sent (`sent`).
+ */
 export async function loadStandings(sql, depts, semesterId) {
   const applications = await listForSemester(sql, semesterId);
   if (!applications.length) return [];
@@ -21,6 +24,7 @@ export async function loadStandings(sql, depts, semesterId) {
   return applications.map((application) => ({
     ...application,
     stand: standing(chosenDepartments(application, depts), decisions.filter((d) => d.id === application.id)),
+    deliveries: deliveries.filter((d) => d.id === application.id),
     sent: new Set(deliveries.filter((d) => d.id === application.id && d.sentAt).map((d) => d.round)),
   }));
 }

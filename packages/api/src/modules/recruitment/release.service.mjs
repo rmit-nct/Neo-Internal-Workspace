@@ -12,10 +12,11 @@
 // the email provider's log and either filled in sent_at (it was sent) or deleted the row (it was not).
 
 import { send as sendMail } from "../../shared/mailer.mjs";
+import { findCurrentSemester } from "../semesters/semesters.repository.mjs";
 import { lockChoices } from "./applicants.repository.mjs";
 import { listDecisions } from "./decisions.repository.mjs";
 import { composeResultEmail } from "./results.emails.mjs";
-import { findCurrentSemester, freeClaim, insertClaim, listDeliveries, markSent } from "./results.repository.mjs";
+import { freeClaim, insertClaim, listDeliveries, markSent } from "./results.repository.mjs";
 import { chosenDepartments, standing } from "./rounds.mjs";
 import { holdReason, loadStandings, missingLinks, participantsOf } from "./standings.service.mjs";
 

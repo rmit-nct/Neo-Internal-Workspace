@@ -18,6 +18,7 @@ import { logUnexpectedErrors, requestId } from "./src/middleware/request-id.mjs"
 import { sameOrigin } from "./src/middleware/same-origin.mjs";
 import { securityHeaders } from "./src/middleware/security-headers.mjs";
 import { recruitmentRoutes } from "./recruitment.mjs";
+import { semesterRoutes } from "./src/modules/semesters/semesters.routes.mjs";
 
 const { sql, withTransaction, sign } = await connect();
 export const app = express();
@@ -242,6 +243,7 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
 authRoutes(api, { sql, limiter });
 api.get("/staff/me", (req, res) => res.json(req.staff));
 recruitmentRoutes(api, { sql, withTransaction, depts, sign });
+semesterRoutes(api, { sql, withTransaction });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;

@@ -75,3 +75,18 @@ export function listForSemester(sql, semesterId) {
     [semesterId],
   );
 }
+
+/** Locks every application of one semester, always in the same order. Use it in a transaction. */
+export function lockApplications(sql, semesterId) {
+  return sql("SELECT id FROM niw_private.applications WHERE term=$1 ORDER BY id FOR UPDATE", [semesterId]);
+}
+
+/** Deletes these applications for good, and returns their ids. Their decisions and result emails go too (ON DELETE CASCADE). */
+export function deleteApplications(sql, semesterId, ids) {
+  return sql("DELETE FROM niw_private.applications WHERE term=$1 AND id = ANY($2::uuid[]) RETURNING id", [semesterId, ids]);
+}
+
+/** Deletes verification codes that were requested for these email addresses and never used. */
+export function deleteCodes(sql, emails) {
+  return sql("DELETE FROM niw_private.codes WHERE email = ANY($1::text[])", [emails]);
+}

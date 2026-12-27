@@ -4,7 +4,7 @@
 // An application is handed off only when its interview outcome is "accepted" AND the interview result
 // email was sent, so nobody gets an account before being told.
 
-import { findCurrentSemester } from "./results.repository.mjs";
+import { findCurrentSemester } from "../semesters/semesters.repository.mjs";
 import { loadStandings } from "./standings.service.mjs";
 
 /**
