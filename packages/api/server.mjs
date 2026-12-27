@@ -15,6 +15,9 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { connect, live, localDir } from "./database.mjs";
 import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
+import { decisionRoutes, reviewViews } from "./decisions.mjs";
+import { releaseRoutes } from "./release.mjs";
+import { handoffRoutes } from "./handoff.mjs";
 
 const { sql, sign } = await connect();
 export const app = express();
@@ -237,6 +240,9 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
 authRoutes(api, { sql, limiter });
 api.get("/staff/me", (req, res) => res.json(req.staff));
 recruitmentRoutes(api, { sql, reject, depts, sign, limiter });
+decisionRoutes(api, { sql, reject, depts });
+releaseRoutes(api, { sql, reject, depts, limiter });
+handoffRoutes(api, { sql, reject, depts });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;
@@ -281,7 +287,10 @@ api.get(
           "X-Content-Type-Options": "nosniff",
         })
         .send(Buffer.from(row.cv));
-    res.json({ ...row, status: "Pending review" });
+    const review = (
+      await reviewViews(sql, depts, req.staff, [{ id: row.id, choice1: row.fields.choice1, choice2: row.fields.choice2 }], { notes: true })
+    ).get(row.id);
+    res.json({ ...row, status: "Pending review", ...review });
   },
 );
 api.use((err, req, res, next) => {

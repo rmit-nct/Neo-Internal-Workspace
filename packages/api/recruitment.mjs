@@ -2,6 +2,7 @@
 // registration code in server.mjs stays untouched; server.mjs mounts it after staff sign-in.
 
 import { timingSafeEqual } from "node:crypto";
+import { reviewViews } from "./decisions.mjs";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const DISPOSITIONS = ["inline", "attachment"];
@@ -43,12 +44,14 @@ export function recruitmentRoutes(api, { sql, reject, depts, sign, limiter }) {
         LIMIT $3`,
       [all, choices, LIST_LIMIT],
     );
+    const views = await reviewViews(sql, depts, req.staff, rows);
     res.json({
       total: rows[0]?.total ?? 0,
       items: rows.map(({ total, verified, ...row }) => ({
         ...row,
         submittedAt: verified,
-        status: "Pending review", // decisions are stored in the next task
+        status: "Pending review", // kept for older clients; the decisions below are the real state
+        ...views.get(row.id),
       })),
     });
   });
