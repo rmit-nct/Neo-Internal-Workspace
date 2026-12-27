@@ -53,7 +53,8 @@ describe("a result email that fails", { timeout: 20000 }, () => {
     await sql("INSERT INTO niw_private.result_delivery(application_id, round, outcome) VALUES ($1, 'cv', 'pass')", [id]);
     const result = await releaseRound({ ...context, send }, "cv");
     assert.deepEqual([result.state, result.sent, result.unconfirmed], ["partial", 1, 1]);
-    assert.deepEqual(mails.map((m) => m.key), [`result-cv-${other}`]);
+    assert.equal(mails.length, 1);
+    assert.ok(mails[0].key.startsWith(`result-cv-${other}-`));
   });
 
   it("never sends while a database transaction is open", async () => {

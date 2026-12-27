@@ -5,6 +5,7 @@ import { addApplication, addInterviewSlot, admin, cleanup, context, openSignUp, 
 const { saveDecision } = await import("../src/modules/recruitment/decisions.service.mjs");
 const { releaseRound } = await import("../src/modules/recruitment/release.service.mjs");
 const { roundsStatus } = await import("../src/modules/recruitment/results.service.mjs");
+const { loadEmailSettings, saveSignature, saveTemplate } = await import("../src/modules/emails/emails.repository.mjs");
 const { interviewToken } = await import("../src/modules/interviews/interview-token.mjs");
 
 const decide = (id, department, status) => saveDecision(context, admin, { id, round: "cv", department }, { status });
@@ -50,6 +51,36 @@ describe("the CV pass email", { timeout: 20000 }, () => {
     assert.notEqual(mails[2].text, mails[0].text);
   });
 
+  it("a retry after Admin edits the template or the signature has the new text and a new key", async () => {
+    const failing = async (mail) => { mails.push(mail); throw Error("timeout"); };
+    const settings = await loadEmailSettings(sql);
+    try {
+      await run(failing);
+      await saveTemplate(sql, "cvPassed", { subject: "Changed for {name}", message: "Go to {link} before {deadline}." }, admin.id);
+      await run(failing);
+      await saveSignature(sql, { ...settings.signature, campus: "Demo Campus" }, admin.id);
+      await run(failing);
+      assert.equal((await run()).sent, 1);
+    } finally {
+      await sql("DELETE FROM niw_private.email_template");
+      await sql("DELETE FROM niw_private.email_signature");
+    }
+    assert.equal(mails[1].subject, "Changed for Demo Minh An");
+    assert.match(mails[2].html, /Demo Campus/);
+    assert.deepEqual(mails[3], mails[2]); // nothing changed in between
+    assert.equal(new Set(mails.map((mail) => mail.key)).size, 3);
+  });
+
+  it("a template that cannot be filled in is not sent, and the claim is free again", async () => {
+    try {
+      await saveTemplate(sql, "cvPassed", { subject: "S", message: "{link} {nonsense}" }, admin.id);
+      assert.deepEqual([(await run()).failed, mails.length, await claims()], [1, 0, 0]);
+    } finally {
+      await sql("DELETE FROM niw_private.email_template");
+    }
+    assert.equal((await run()).sent, 1);
+  });
+
   it("is held without a deadline, or after it, but only while someone still needs the email", async () => {
     for (const moment of [null, new Date(Date.now() - 1000).toISOString()]) {
       await setDeadline(moment);
@@ -68,7 +99,7 @@ describe("the CV pass email", { timeout: 20000 }, () => {
     await setDeadline(null);
     await sql("DELETE FROM niw_private.interview_slot");
     assert.equal((await run()).sent, 1);
-    assert.equal(mails[0].key, `result-cv-${id}`);
+    assert.match(mails[0].key, new RegExp(`^result-cv-${id}-[0-9a-f]{16}$`));
   });
 
   it("is held when no slot suits all departments of someone, and a manager sees only their own", async () => {

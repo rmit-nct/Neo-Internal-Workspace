@@ -1,7 +1,7 @@
 // Result dates, the hold rule, and sending each result once (tracker: "scheduled results", "email results on the set date").
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, readdir, readFile, rm } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { as, cleanup, createApplication, openSemester, request } from "./helpers.mjs";
 import { sql } from "./admin-desk.mjs";
@@ -18,12 +18,15 @@ const cron = (body = {}, secret = SECRET) =>
 const settings = (body) => request("PATCH", "/staff/semester/results", JSON.stringify(body), { ...as("admin"), ...json });
 const rounds = async (who) => (await request("GET", "/staff/rounds", null, as(who))).json().rounds;
 const mails = async () => (await readdir(localDir, { withFileTypes: true })).filter((e) => e.isFile() && /^result-.*\.mail$/.test(e.name)).map((e) => e.name);
-const mailFor = async (round, id) => readFile(path.join(localDir, `result-${round}-${id}.mail`), "utf8");
+/** The only email of this person in this round. The name of the file ends with a hash of the content. */
+const mailFor = async (round, id) => {
+  const names = (await mails()).filter((name) => name.startsWith(`result-${round}-${id}-`));
+  assert.equal(names.length, 1);
+  return readFile(path.join(localDir, names[0]), "utf8");
+};
 const past = () => new Date(Date.now() - 3600_000).toISOString();
 const future = () => new Date(Date.now() + 86400_000).toISOString();
 const DEADLINE = future();
-/** A pass email has the deadline in its key, and so in the name of its file. */
-const passKey = (id) => `${id}-${new Date(DEADLINE).getTime()}`;
 const linkFor = (id) => `http://localhost:3000/interview#${id}.`;
 const addSlot = () =>
   sql(`INSERT INTO niw_private.interview_slot(term, starts_at, ends_at)
@@ -96,11 +99,11 @@ describe("result release", () => {
     assert.deepEqual([first.state, first.sent, first.skipped, first.failed], ["sent", 4, 0, 0]);
     assert.equal((await mails()).length, 4);
 
-    const pass = await mailFor("cv", passKey(A));
+    const pass = await mailFor("cv", A);
     assert.match(pass, /Nguyễn Văn A/);
     assert.ok(pass.includes(linkFor(A)) && pass.includes("Tech / HR")); // their own link, both approving departments
     assert.match(await mailFor("cv", C), /ends here/); // rejection
-    const forD = await mailFor("cv", passKey(D)); // D passed through Tech only
+    const forD = await mailFor("cv", D); // D passed through Tech only
     assert.ok(forD.includes(linkFor(D)) && !forD.includes(linkFor(A)) && forD.includes("for Tech.") && !forD.includes("Marcom"));
 
     const again = (await cron({ round: "cv" })).json().results[0];
@@ -126,20 +129,24 @@ describe("result release", () => {
     await marcomBusy(false);
     const sent = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([sent.state, sent.sent, sent.skipped], ["sent", 1, 4]);
-    assert.ok((await mailFor("cv", passKey(E))).includes(linkFor(E)));
+    assert.ok((await mailFor("cv", E)).includes(linkFor(E)));
   });
 
-  it("retries a failed send instead of losing or repeating it", async () => {
+  it("retries a failed send instead of losing or repeating it", async (t) => {
     F = (await createApplication({ choice1: "hr" })).id;
     await put("hr-manager", F, "cv", "hr", { status: "approved" });
-    // Make the mail file impossible to write: a directory sits where it would go.
-    await mkdir(path.join(localDir, `result-cv-${passKey(F)}.mail`));
+    // The provider refuses the email. `fetch` is replaced, so nothing leaves the test.
+    const provider = t.mock.method(globalThis, "fetch", async () => ({ ok: false }));
+    Object.assign(process.env, { RESEND_API_KEY: "test-only", APP_URL: "https://workspace.example.org" });
     const failed = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([failed.state, failed.sent, failed.failed], ["partial", 0, 1]);
-    await rm(path.join(localDir, `result-cv-${passKey(F)}.mail`), { recursive: true });
+    assert.equal(provider.mock.callCount(), 1);
+    provider.mock.restore();
+    delete process.env.RESEND_API_KEY;
+    delete process.env.APP_URL;
     const retry = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([retry.state, retry.sent, retry.failed], ["sent", 1, 0]);
-    assert.ok((await mailFor("cv", passKey(F))).includes(linkFor(F)));
+    assert.ok((await mailFor("cv", F)).includes(linkFor(F)));
     await put("hr-manager", F, "interview", "hr", { status: "rejected" }); // F leaves the interview round decided
   });
 

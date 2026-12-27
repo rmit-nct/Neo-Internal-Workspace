@@ -7,6 +7,8 @@ const { bookForPerson, removeBooking } = await import("../src/modules/interviews
 const { sendConfirmations } = await import("../src/modules/interviews/confirmations.service.mjs");
 const { getSchedule } = await import("../src/modules/interviews/schedule.service.mjs");
 
+const { saveTemplate } = await import("../src/modules/emails/emails.repository.mjs");
+
 describe("a confirmation email", { timeout: 20000 }, () => {
   let mails, id, slot;
   const send = async (mail) => { mails.push(mail); };
@@ -31,6 +33,19 @@ describe("a confirmation email", { timeout: 20000 }, () => {
     assert.deepEqual((await run({ send: refusing })).counts, { failed: 1 });
     assert.deepEqual((await run()).counts, { sent: 1 });
     assert.deepEqual(mails[1], mails[0]);
+  });
+
+  it("that was refused has a new key when Admin edited the template before the retry", async () => {
+    const refusing = async (mail) => { mails.push(mail); throw Error("Mail rejected"); };
+    try {
+      await run({ send: refusing });
+      await saveTemplate(sql, "interviewConfirmation", { subject: "S", message: "{date}, {time}, room {room}" }, admin.id);
+      assert.deepEqual((await run()).counts, { sent: 1 });
+    } finally {
+      await sql("DELETE FROM niw_private.email_template");
+    }
+    assert.match(mails[1].text, /, \d\d:\d\d to \d\d:\d\d, room 1\.1\.1\n/);
+    assert.notEqual(mails[1].key, mails[0].key);
   });
 
   it("that was accepted but not recorded stays claimed and is not sent again", async () => {

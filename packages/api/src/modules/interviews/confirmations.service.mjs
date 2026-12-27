@@ -11,6 +11,8 @@
 
 import { reject } from "../../shared/http-error.mjs";
 import { send as sendMail } from "../../shared/mailer.mjs";
+import { contentKey } from "../emails/emails.compose.mjs";
+import { loadEmailSettings } from "../emails/emails.repository.mjs";
 import { findCurrentSemester, lockCurrentSemester } from "../semesters/semesters.repository.mjs";
 import * as confirmations from "./confirmations.repository.mjs";
 import { composeConfirmation } from "./interviews.emails.mjs";
@@ -33,11 +35,12 @@ export async function sendConfirmations(context, { all, applicationIds }) {
   await checkDeadline(sql, semester);
 
   const ids = all ? await confirmations.listUnsent(sql, semester.id) : [...new Set(applicationIds)];
+  const settings = await loadEmailSettings(sql); // once, so everyone gets the same text
   const results = [];
   const counts = {};
   for (const applicationId of ids) {
     // An error here comes from the claim, so before anything was sent.
-    const outcome = await confirmOne(context, applicationId).catch(() => "failed");
+    const outcome = await confirmOne(context, settings, applicationId).catch(() => "failed");
     results.push({ applicationId, outcome });
     counts[outcome] = (counts[outcome] ?? 0) + 1;
   }
@@ -49,20 +52,17 @@ async function checkDeadline(sql, { slotDeadlineAt }) {
   if (slotDeadlineAt > (await findNow(sql))) reject("Applicants can still change their slot. Send the confirmations after the sign-up deadline.", 409);
 }
 
-async function confirmOne(context, applicationId) {
+async function confirmOne(context, settings, applicationId) {
   const { sql, send = sendMail } = context;
   const { outcome, booking, person } = await claim(context, applicationId);
   if (outcome) return outcome;
 
   try {
-    await send({
-      to: booking.email,
-      key: `interview-${booking.id}-${booking.version}`,
-      ...composeConfirmation({
-        fullName: person.name ?? "", departments: person.departments,
-        startsAt: booking.startsAt, endsAt: booking.endsAt, room: booking.room, isUpdate: booking.sentVersion !== null,
-      }),
-    });
+    const email = composeConfirmation({
+      fullName: person.name ?? "", departments: person.departments,
+      startsAt: booking.startsAt, endsAt: booking.endsAt, room: booking.room, isUpdate: booking.sentVersion !== null,
+    }, settings);
+    await send({ to: booking.email, key: contentKey(`interview-${booking.id}-${booking.version}`, email), ...email });
   } catch {
     return confirmations.freeVersion(sql, booking.id, booking.version).then(() => "failed", () => "unconfirmed");
   }

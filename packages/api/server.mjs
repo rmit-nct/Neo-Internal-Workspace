@@ -20,6 +20,7 @@ import { securityHeaders } from "./src/middleware/security-headers.mjs";
 import { recruitmentRoutes } from "./recruitment.mjs";
 import { semesterRoutes } from "./src/modules/semesters/semesters.routes.mjs";
 import { interviewRoutes } from "./src/modules/interviews/interviews.routes.mjs";
+import { emailRoutes } from "./src/modules/emails/emails.routes.mjs";
 
 const { sql, withTransaction, sign } = await connect();
 export const app = express();
@@ -246,6 +247,7 @@ api.get("/staff/me", (req, res) => res.json(req.staff));
 recruitmentRoutes(api, { sql, withTransaction, depts, sign });
 semesterRoutes(api, { sql, withTransaction });
 interviewRoutes(api, { sql, withTransaction, depts, sign });
+emailRoutes(api, { sql });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;

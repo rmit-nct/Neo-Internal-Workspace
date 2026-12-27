@@ -15,8 +15,14 @@ const resolve = (person, sent, who = "admin") => call("PUT", `/staff/interviews/
 const outcomes = async (body) => Object.fromEntries((await confirm(body)).json().results.map((r) => [r.applicationId, r.outcome]));
 const bookingOf = async (person) => (await schedule()).slots.find((s) => s.booking?.applicationId === person.id).booking;
 const idOf = async (person) => (await sql("SELECT id FROM niw_private.interview_booking WHERE application_id=$1", [person.id]))[0].id;
-const mail = async (person, version) => readFile(path.join(localDir, `interview-${await idOf(person)}-${version}.mail`), "utf8");
-const mailCount = async () => (await readdir(localDir)).filter((name) => name.startsWith("interview-")).length;
+/** The name of the file ends with a hash of the content. */
+const mail = async (person, version) => {
+  const start = `interview-${await idOf(person)}-${version}-`;
+  const names = (await readdir(localDir)).filter((name) => name.startsWith(start) && name.endsWith(".mail"));
+  assert.equal(names.length, 1);
+  return readFile(path.join(localDir, names[0]), "utf8");
+};
+const mailCount = async () => (await readdir(localDir)).filter((name) => /^interview-.*\.mail$/.test(name)).length;
 const claim = (person, age) =>
   sql("UPDATE niw_private.interview_booking SET claimed_version=version, claimed_at=now() - $2::interval WHERE application_id=$1", [person.id, age]);
 
@@ -75,7 +81,8 @@ describe("interview confirmations", () => {
     assert.equal((await bookingOf(people.both)).mailNeedsUpdate, true);
     assert.deepEqual(await outcomes({ all: true }), { [people.both.id]: "sent" });
     const text = await mail(people.both, 2);
-    assert.match(text, /replaces/);
+    assert.match(text, /^\[Updated \/ Cập nhật\] /); // the subject
+    assert.match(text, /\n\nYour interview has changed\. This message replaces the earlier one\.\n.*thay thế email trước\.\n\nHi /);
     assert.match(text, /9\.9\.99/);
     assert.equal((await bookingOf(people.both)).mailNeedsUpdate, false);
   });

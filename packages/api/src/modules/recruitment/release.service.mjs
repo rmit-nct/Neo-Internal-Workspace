@@ -6,13 +6,18 @@
 //  2. Send the email, with no transaction open, because a slow provider must not block the database.
 //  3. Save the time it was sent.
 //
-// If step 2 fails, the claim is removed and the next run tries again.
+// If step 2 fails, the claim is removed and the next run tries again. The key of an email belongs to its
+// content, so the provider does not send the same email twice within 24 hours. When Admin changes the
+// template, the signature or the deadline before the retry, it is another email: someone whose first
+// email did arrive (although the provider never answered) then gets both.
 // If step 3 fails, or the server stops after step 1, the email may already be out. The claim stays and
 // nothing is sent again by itself. Every run reports it as `unconfirmed`, until a person has looked in
 // the email provider's log and either filled in sent_at (it was sent) or deleted the row (it was not).
 
 import { appUrl } from "../../config/app-url.mjs";
 import { send as sendMail } from "../../shared/mailer.mjs";
+import { contentKey } from "../emails/emails.compose.mjs";
+import { loadEmailSettings } from "../emails/emails.repository.mjs";
 import { interviewToken } from "../interviews/interview-token.mjs";
 import { findCurrentSemester } from "../semesters/semesters.repository.mjs";
 import { lockChoices } from "./applicants.repository.mjs";
@@ -39,9 +44,11 @@ export async function releaseRound(context, round, now = new Date()) {
   const hold = holdReason(round, standings, semester, now, await checkSlots(sql, standings, semester.id));
   if (hold) return { round, ...hold };
 
+  // Once for the whole run: everyone gets the same text, also when Admin saves another one meanwhile.
+  const settings = await loadEmailSettings(sql);
   const count = { sent: 0, skipped: 0, failed: 0, unconfirmed: 0, deferred: 0 };
   for (const applicant of participantsOf(round, standings)) {
-    const result = applicant.sent.has(round) ? "skipped" : await releaseOne(context, round, applicant, now);
+    const result = applicant.sent.has(round) ? "skipped" : await releaseOne(context, settings, round, applicant, now);
     count[result]++;
   }
   const { sent, skipped, failed, unconfirmed, deferred } = count;
@@ -55,34 +62,22 @@ export async function releaseRound(context, round, now = new Date()) {
 }
 
 /** Claims, sends and records one email. Returns the name of the count it belongs to. */
-async function releaseOne(context, round, applicant, now) {
+async function releaseOne(context, settings, round, applicant, now) {
   const { sql, sign, send = sendMail } = context;
   const claim = await claimEmail(context, round, applicant.id, now);
   if (!claim.email) return claim.result;
 
   try {
-    await send({
-      to: applicant.email,
-      key: emailKey(round, applicant.id, claim.email),
-      ...composeResultEmail({
-        round, fullName: applicant.fullName ?? "", ...claim.email,
-        interviewLink: `${appUrl()}/interview#${interviewToken(sign, applicant.id)}`,
-      }),
-    });
+    const email = composeResultEmail({
+      round, fullName: applicant.fullName ?? "", ...claim.email,
+      interviewLink: `${appUrl()}/interview#${interviewToken(sign, applicant.id)}`,
+    }, settings);
+    await send({ to: applicant.email, key: contentKey(`result-${round}-${applicant.id}`, email), ...email });
   } catch {
     // Not accepted by the provider. If the claim cannot be removed either, it stays and is reported.
     return freeClaim(sql, applicant.id, round).then(() => "failed", () => "unconfirmed");
   }
   return markSent(sql, applicant.id, round).then(() => "sent", () => "unconfirmed");
-}
-
-/**
- * The same email always has the same key. The provider refuses another text with a key it knows, so the
- * deadline, which Admin can change before a retry, is part of the key when it is part of the text.
- */
-function emailKey(round, applicationId, { slotDeadlineAt }) {
-  const key = `result-${round}-${applicationId}`;
-  return slotDeadlineAt ? `${key}-${new Date(slotDeadlineAt).getTime()}` : key;
 }
 
 /** Step 1. Returns {email} with what to write, or {result} when this email must not be sent now. */
