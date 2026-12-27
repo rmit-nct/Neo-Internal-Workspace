@@ -11,14 +11,16 @@
 // nothing is sent again by itself. Every run reports it as `unconfirmed`, until a person has looked in
 // the email provider's log and either filled in sent_at (it was sent) or deleted the row (it was not).
 
+import { appUrl } from "../../config/app-url.mjs";
 import { send as sendMail } from "../../shared/mailer.mjs";
+import { interviewToken } from "../interviews/interview-token.mjs";
 import { findCurrentSemester } from "../semesters/semesters.repository.mjs";
 import { lockChoices } from "./applicants.repository.mjs";
 import { listDecisions } from "./decisions.repository.mjs";
 import { composeResultEmail } from "./results.emails.mjs";
 import { freeClaim, insertClaim, listDeliveries, markSent } from "./results.repository.mjs";
 import { chosenDepartments, standing } from "./rounds.mjs";
-import { holdReason, loadStandings, missingLinks, participantsOf } from "./standings.service.mjs";
+import { checkSlots, holdReason, loadStandings, participantsOf, signUpOpen } from "./standings.service.mjs";
 
 // The job may open every application.
 const EVERY_APPLICATION = { all: true, choices: [] };
@@ -34,12 +36,12 @@ export async function releaseRound(context, round, now = new Date()) {
   const semester = await findCurrentSemester(sql);
   if (!semester) return { round, state: "notScheduled" };
   const standings = await loadStandings(sql, depts, semester.id);
-  const hold = holdReason(round, standings, semester, now);
+  const hold = holdReason(round, standings, semester, now, await checkSlots(sql, standings, semester.id));
   if (hold) return { round, ...hold };
 
   const count = { sent: 0, skipped: 0, failed: 0, unconfirmed: 0, deferred: 0 };
   for (const applicant of participantsOf(round, standings)) {
-    const result = applicant.sent.has(round) ? "skipped" : await releaseOne(context, round, applicant, semester);
+    const result = applicant.sent.has(round) ? "skipped" : await releaseOne(context, round, applicant, now);
     count[result]++;
   }
   const { sent, skipped, failed, unconfirmed, deferred } = count;
@@ -53,17 +55,18 @@ export async function releaseRound(context, round, now = new Date()) {
 }
 
 /** Claims, sends and records one email. Returns the name of the count it belongs to. */
-async function releaseOne(context, round, applicant, semester) {
-  const { sql, send = sendMail } = context;
-  const claim = await claimEmail(context, round, applicant.id, semester);
+async function releaseOne(context, round, applicant, now) {
+  const { sql, sign, send = sendMail } = context;
+  const claim = await claimEmail(context, round, applicant.id, now);
   if (!claim.email) return claim.result;
 
   try {
     await send({
       to: applicant.email,
-      key: `result-${round}-${applicant.id}`,
+      key: emailKey(round, applicant.id, claim.email),
       ...composeResultEmail({
-        round, fullName: applicant.fullName ?? "", bookingLinks: semester.bookingLinks, ...claim.email,
+        round, fullName: applicant.fullName ?? "", ...claim.email,
+        interviewLink: `${appUrl()}/interview#${interviewToken(sign, applicant.id)}`,
       }),
     });
   } catch {
@@ -73,8 +76,17 @@ async function releaseOne(context, round, applicant, semester) {
   return markSent(sql, applicant.id, round).then(() => "sent", () => "unconfirmed");
 }
 
+/**
+ * The same email always has the same key. The provider refuses another text with a key it knows, so the
+ * deadline, which Admin can change before a retry, is part of the key when it is part of the text.
+ */
+function emailKey(round, applicationId, { slotDeadlineAt }) {
+  const key = `result-${round}-${applicationId}`;
+  return slotDeadlineAt ? `${key}-${new Date(slotDeadlineAt).getTime()}` : key;
+}
+
 /** Step 1. Returns {email} with what to write, or {result} when this email must not be sent now. */
-function claimEmail({ withTransaction, depts }, round, applicationId, semester) {
+function claimEmail({ withTransaction, depts }, round, applicationId, now) {
   return withTransaction(async (sql) => {
     const application = await lockChoices(sql, applicationId, EVERY_APPLICATION);
     if (!application) return { result: "skipped" }; // deleted since the job started
@@ -82,17 +94,24 @@ function claimEmail({ withTransaction, depts }, round, applicationId, semester) 
     const delivery = (await listDeliveries(sql, [applicationId])).find((d) => d.round === round);
     if (delivery) return { result: delivery.sentAt ? "skipped" : "unconfirmed" };
 
-    // The decisions may have changed since the job read them, so use what is true now.
+    // The decisions and the deadline may have changed since the job read them, so use what is true now.
     const stand = standing(chosenDepartments(application, depts), await listDecisions(sql, [applicationId]));
     const decided = ["passed", "rejected"].includes(stand[round].state);
-    if (!decided || (round === "cv" && missingLinks([{ stand }], semester.bookingLinks).length))
-      return { result: "deferred" };
-
     const passed = stand[round].state === "passed";
+    const semester = await findCurrentSemester(sql);
+    const choosesSlot = round === "cv" && passed;
+    if (!decided || (choosesSlot && !signUpOpen(semester, now))) return { result: "deferred" };
+
     const outcome = !passed ? "reject" : round === "cv" ? "pass" : "accept";
     const accepted = round === "interview" ? stand.acceptedDepartment : null;
     await insertClaim(sql, { applicationId, round, outcome, department: accepted });
-    return { email: { outcome, accepted, departments: round === "cv" ? stand.cv.approved : [] } };
+    return {
+      email: {
+        outcome, accepted,
+        departments: round === "cv" ? stand.cv.approved : [],
+        slotDeadlineAt: choosesSlot ? semester.slotDeadlineAt : null,
+      },
+    };
   });
 }
 

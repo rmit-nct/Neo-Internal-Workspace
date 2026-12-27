@@ -112,6 +112,19 @@ export function attendanceBody(body) {
   return { attendance };
 }
 
+/** Who gets a confirmation email: {all: true} or some people. */
+export function confirmationsBody(body) {
+  const { all, applicationIds } = fields({ all: yesOrNo, applicationIds: (name, value) => value }, body);
+  const isList = Array.isArray(applicationIds) && applicationIds.length > 0 && applicationIds.length <= 200;
+  if (all === true && applicationIds === undefined) return { all };
+  if (all !== undefined || !isList || !applicationIds.every((id) => typeof id === "string" && UUID.test(id)))
+    reject("Send either all: true, or applicationIds with 1 to 200 application ids.");
+  return { applicationIds: applicationIds.map((id) => id.toLowerCase()) };
+}
+
+/** Was the unconfirmed email sent? */
+export const resolveBody = (body) => fieldsWith(["sent"], { sent: yesOrNo }, body);
+
 /** The :applicationId in the address. */
 export function personParams(params) {
   if (!UUID.test(params.applicationId)) reject("Unknown application.", 404);

@@ -45,13 +45,13 @@ function countRound(round, standings) {
  * exact moment, or null for a whole day. The last day of registration stays in the list until it is over.
  */
 function nextDates(semester, now) {
-  const { starts, ends, semesterStart, cvResultAt, interviewResultAt, milestones, firstMeeting } = semester;
+  const { starts, ends, semesterStart, cvResultAt, slotDeadlineAt, interviewResultAt, milestones, firstMeeting } = semester;
   const days = [
     { key: "starts", date: starts, moment: startOfDay(starts) },
     { key: "ends", date: ends, moment: endOfDay(ends) },
     ...(semesterStart ? [{ key: "semesterStart", date: semesterStart, moment: startOfDay(semesterStart) }] : []),
   ];
-  const moments = Object.entries({ cvResultAt, interviewResultAt, ...milestones, firstMeetingAt: firstMeeting.at })
+  const moments = Object.entries({ cvResultAt, slotDeadlineAt, interviewResultAt, ...milestones, firstMeetingAt: firstMeeting.at })
     .filter(([, at]) => at)
     .map(([key, at]) => ({ key, date: dayOf(at), at: new Date(at).toISOString(), moment: new Date(at) }));
   return [...days, ...moments]

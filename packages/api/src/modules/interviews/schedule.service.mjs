@@ -39,6 +39,8 @@ function slotView({ id, startsAt, endsAt, room, note, extra, unavailable, ...boo
           bookedBy: booking.bookedBy ? "staff" : "applicant",
           mailSentAt: booking.sentAt,
           mailNeedsUpdate: booking.sentAt !== null && booking.sentVersion < booking.version,
+          // Being sent right now, or nobody knows whether it went out. See confirmations.service.mjs.
+          mailUnconfirmed: booking.claimedAt !== null,
         }
       : null,
   };

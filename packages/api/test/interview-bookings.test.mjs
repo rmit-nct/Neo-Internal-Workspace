@@ -46,7 +46,7 @@ describe("interview bookings by staff", () => {
       id: slot, startsAt: at("09:00"), endsAt: at("09:30"), room: "2.4.11", note: null, extra: false, unavailable: [],
       booking: {
         applicationId: people.both.id, name: "Demo Both", sid: people.both.email.slice(0, 8), departments: ["tech", "hr"],
-        canOpen: false, attendance: "unknown", bookedBy: "staff", mailSentAt: null, mailNeedsUpdate: false,
+        canOpen: false, attendance: "unknown", bookedBy: "staff", mailSentAt: null, mailNeedsUpdate: false, mailUnconfirmed: false,
       },
     });
     const canOpen = async (who) => (await schedule(who)).slots[0].booking.canOpen;

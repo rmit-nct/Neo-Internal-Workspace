@@ -15,10 +15,10 @@ const { seedDevelopment } = await import("../seed-dev.mjs");
 await migrate();
 await seedDevelopment();
 const { connect } = await import("../src/config/database.mjs");
-const { sql, withTransaction, close } = await connect();
+const { sql, withTransaction, sign, close } = await connect();
 
 export { sql, withTransaction };
-export const context = { sql, withTransaction, depts: { technology: "tech", hr: "hr", contentWriter: "marcom" } };
+export const context = { sql, withTransaction, sign, depts: { technology: "tech", hr: "hr", contentWriter: "marcom" } };
 
 const studentEmail = () => "s" + randomInt(1000000, 10000000) + "@rmit.edu.vn";
 
@@ -36,9 +36,28 @@ export const techManager = await addStaff("manager", "tech");
 export async function reset() {
   await sql("DELETE FROM niw_private.applications");
   await sql(
-    `UPDATE niw_private.semester SET cv_result_at = now() - interval '2 hours', interview_result_at = now() - interval '1 hour',
-            booking_links = '{"tech": "https://example.org/t", "hr": "https://example.org/h"}' WHERE is_current`,
+    `UPDATE niw_private.semester SET cv_result_at = now() - interval '2 hours', interview_result_at = now() - interval '1 hour' WHERE is_current`,
   );
+  await sql("DELETE FROM niw_private.interview_slot");
+  await addInterviewSlot();
+  await openSignUp();
+}
+
+/** People who passed may choose a slot for this many more hours. */
+export const openSignUp = (hours = 24) =>
+  sql("UPDATE niw_private.semester SET slot_deadline_at = now() + $1 * interval '1 hour' WHERE is_current", [hours]);
+
+/** One slot of 30 minutes, `day` days from now. */
+export async function addInterviewSlot({ day = 5, extra = false, unavailable = [] } = {}) {
+  const [{ id }] = await sql(
+    `INSERT INTO niw_private.interview_slot(term, starts_at, ends_at, extra)
+     SELECT id, now() + $1 * interval '1 day', now() + $1 * interval '1 day' + interval '30 minutes', $2
+       FROM niw_private.semester WHERE is_current RETURNING id`,
+    [day, extra],
+  );
+  for (const department of unavailable)
+    await sql("INSERT INTO niw_private.interview_slot_unavailable VALUES ($1, $2)", [id, department]);
+  return id;
 }
 
 export async function addApplication(choice1, choice2 = null) {

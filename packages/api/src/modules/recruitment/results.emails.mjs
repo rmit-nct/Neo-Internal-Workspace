@@ -1,20 +1,23 @@
 // The wording of the result emails. Only text: sending is in src/shared/mailer.mjs.
 
+import { clockOf, dayInWords } from "../../shared/vietnam-time.mjs";
+
 const NAMES = { tech: "Tech", hr: "HR", marcom: "Marcom" };
-const departmentName = (id) => NAMES[id] ?? id;
+export const departmentName = (id) => NAMES[id] ?? id;
 
 /**
  * The text of one result email, English first and Vietnamese below. The language of these emails is
- * still an open question for the team, and the Vietnamese needs a native reader.
+ * still an open question for the team, and the Vietnamese needs a native reader. Someone who passed the
+ * CV round also needs `interviewLink` (personal) and `slotDeadlineAt`.
  */
-export function composeResultEmail({ round, outcome, fullName, departments = [], bookingLinks = {}, accepted = null }) {
+export function composeResultEmail({ round, outcome, fullName, departments = [], interviewLink, slotDeadlineAt, accepted = null }) {
   const names = departments.map(departmentName).join(" / ");
-  const links = departments.map((d) => `- ${departmentName(d)}: ${bookingLinks[d]}`).join("\n");
+  const deadline = (language) => slotDeadlineAt && `${dayInWords(slotDeadlineAt, language)}, ${clockOf(slotDeadlineAt)}`;
   const email = {
     "cv:pass": {
       subject: "NEO Culture Tech: your CV passed / CV của bạn đã được duyệt",
-      en: `Hi ${fullName},\n\nYour CV passed for ${names}. Book your interview here:\n${links}\n`,
-      vi: `Chào ${fullName},\n\nCV của bạn đã được duyệt cho ${names}. Hãy đặt lịch phỏng vấn tại:\n${links}\n`,
+      en: `Hi ${fullName},\n\nYour CV passed for ${names}. Choose your interview time here:\n${interviewLink}\n\nYou can choose or change it until ${deadline("en")} (Vietnam time). This link is only for you, so please do not share it.\n`,
+      vi: `Chào ${fullName},\n\nCV của bạn đã được duyệt cho ${names}. Hãy chọn giờ phỏng vấn tại:\n${interviewLink}\n\nBạn có thể chọn hoặc đổi giờ đến ${deadline("vi")} (giờ Việt Nam). Đường dẫn này chỉ dành riêng cho bạn, vui lòng không chia sẻ.\n`,
     },
     "cv:reject": {
       subject: "NEO Culture Tech: your application result / Kết quả đơn ứng tuyển",

@@ -3,6 +3,7 @@
 
 import { chooseSlot, getInterview } from "./applicant.service.mjs";
 import * as bookings from "./bookings.service.mjs";
+import { resolveConfirmation, sendConfirmations } from "./confirmations.service.mjs";
 import { getSchedule } from "./schedule.service.mjs";
 import * as slots from "./slots.service.mjs";
 
@@ -37,6 +38,12 @@ export function interviewsController(context) {
     },
     async setAttendance(req, res) {
       res.json(await bookings.setAttendance(context, req.staff, req.params.applicationId, req.body.attendance));
+    },
+    async sendConfirmations(req, res) {
+      res.json(await sendConfirmations(context, req.body));
+    },
+    async resolveConfirmation(req, res) {
+      res.json(await resolveConfirmation(context, req.staff, req.params.applicationId, req.body.sent));
     },
     async getInterview(req, res) {
       res.json(await getInterview(context, req.get("x-interview-token")));

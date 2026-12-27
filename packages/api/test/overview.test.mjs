@@ -89,7 +89,7 @@ describe("Admin overview", () => {
   it("lists the dates that are still to come, soonest first", async () => {
     const at = (offset) => `${day(offset)}T09:00:00+07:00`;
     const r = await patchSemester({
-      starts: day(-3), ends: day(0), semesterStart: day(5), cvResultAt: at(2), interviewResultAt: at(4),
+      starts: day(-3), ends: day(0), semesterStart: day(5), cvResultAt: at(2), slotDeadlineAt: at(3), interviewResultAt: at(4),
       milestones: { kickstartAt: at(-1), demoDayAt: at(9) }, firstMeeting: { at: at(3) },
     });
     assert.equal(r.statusCode, 200, r.body);
@@ -97,12 +97,13 @@ describe("Admin overview", () => {
     assert.deepEqual((await overview()).nextDates, [
       { key: "ends", date: day(0), at: null }, // the last day is not over yet
       exact("cvResultAt", 2),
+      exact("slotDeadlineAt", 3),
       exact("firstMeetingAt", 3),
       exact("interviewResultAt", 4),
       { key: "semesterStart", date: day(5), at: null },
       exact("demoDayAt", 9),
     ]);
-    await patchSemester({ semesterStart: null, cvResultAt: null, interviewResultAt: null, milestones: null, firstMeeting: null, ends: day(-1) });
+    await patchSemester({ semesterStart: null, cvResultAt: null, slotDeadlineAt: null, interviewResultAt: null, milestones: null, firstMeeting: null, ends: day(-1) });
     assert.deepEqual((await overview()).nextDates, []);
   });
 

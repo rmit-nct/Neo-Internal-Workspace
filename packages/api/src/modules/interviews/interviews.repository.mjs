@@ -24,7 +24,7 @@ export function listSlots(sql, semesterId, slotId = null) {
                    WHERE u.slot_id = s.id ORDER BY 1) AS unavailable,
             s.starts_at > clock_timestamp() AS future,
             b.application_id AS "applicationId", b.attendance, b.booked_by AS "bookedBy", b.version,
-            b.sent_version AS "sentVersion", b.sent_at AS "sentAt"
+            b.sent_version AS "sentVersion", b.sent_at AS "sentAt", b.claimed_at AS "claimedAt"
        FROM niw_private.interview_slot s
        LEFT JOIN niw_private.interview_booking b ON b.slot_id = s.id
       WHERE s.term=$1 AND ($2::uuid IS NULL OR s.id=$2)

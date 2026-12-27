@@ -5,9 +5,12 @@ import { limiter } from "../../middleware/rate-limit.mjs";
 import { requireRole } from "../../middleware/require-role.mjs";
 import { validate } from "../../middleware/validate.mjs";
 import { interviewsController } from "./interviews.controller.mjs";
-import { attendanceBody, bookingBody, bulkBody, personParams, slotBody, slotChanges, slotParams, unavailableBody } from "./interviews.dto.mjs";
+import {
+  attendanceBody, bookingBody, bulkBody, confirmationsBody, personParams, resolveBody, slotBody, slotChanges, slotParams, unavailableBody,
+} from "./interviews.dto.mjs";
 
 const reviewer = requireRole(["admin", "manager"], "Reviewer access required.");
+const admin = requireRole(["admin"], "Admin access required.");
 const validSlot = validate(slotParams, "params");
 const validPerson = validate(personParams, "params");
 
@@ -29,6 +32,13 @@ export function interviewRoutes(api, context) {
   api.put("/staff/interviews/bookings/:applicationId", reviewer, validPerson, validate(bookingBody), controller.book);
   api.patch("/staff/interviews/bookings/:applicationId", reviewer, validPerson, validate(attendanceBody), controller.setAttendance);
   api.delete("/staff/interviews/bookings/:applicationId", reviewer, validPerson, controller.removeBooking);
+
+  // The emails with the time and the room. Admin says what happened to one that is unconfirmed.
+  api.post("/staff/interviews/confirmations", reviewer, validate(confirmationsBody), controller.sendConfirmations);
+  api.put(
+    "/staff/interviews/bookings/:applicationId/confirmation",
+    admin, validPerson, validate(resolveBody), controller.resolveConfirmation,
+  );
 
   // The applicant's own page. No account: the X-Interview-Token header says who it is, and the body is
   // checked in the service, after the token. Counted per network address, which a campus shares.

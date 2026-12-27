@@ -40,8 +40,24 @@ export async function decide(id, round, department, status) {
   if (r.statusCode !== 200) throw Error("Could not decide: " + r.body);
 }
 
+/** Runs the job. The CV round needs a deadline and a slot, so a test that has none gets them for this run only. */
 export async function release(round) {
+  const [semester] = await sql("SELECT id FROM niw_private.semester WHERE is_current AND slot_deadline_at IS NULL");
+  const id = semester?.id;
+  let slot;
+  if (id && round === "cv") {
+    await sql("UPDATE niw_private.semester SET slot_deadline_at=now() + interval '1 day' WHERE id=$1", [id]);
+    [slot] = await sql(
+      `INSERT INTO niw_private.interview_slot(term, starts_at, ends_at)
+       VALUES ($1, now() + interval '5 days', now() + interval '5 days 30 minutes') RETURNING id`,
+      [id],
+    );
+  }
   const r = await request("POST", "/jobs/release-results", JSON.stringify({ round }), { ...json, "x-cron-secret": process.env.CRON_SECRET });
+  if (slot) {
+    await sql("DELETE FROM niw_private.interview_slot WHERE id=$1", [slot.id]);
+    await sql("UPDATE niw_private.semester SET slot_deadline_at=NULL WHERE id=$1", [id]);
+  }
   return r.json().results[0];
 }
 
@@ -53,8 +69,7 @@ export const hours = (offset) => new Date(Date.now() + offset * 3600_000).toISOS
 export const endRegistration = () =>
   sql(
     `UPDATE niw_private.semester SET starts=$1, ends=$2, cv_result_at=now() - interval '10 minutes',
-            interview_result_at=now() - interval '5 minutes',
-            booking_links='{"tech": "https://example.org/t", "hr": "https://example.org/h", "marcom": "https://example.org/m"}'
+            interview_result_at=now() - interval '5 minutes'
       WHERE is_current`,
     [day(-10), day(-2)],
   );

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { as, cleanup, createApplication, openSemester, request } from "./helpers.mjs";
+import { sql } from "./admin-desk.mjs";
 // Loaded after the helper has pointed the store at its throwaway folder (a static import would run first).
 const { localDir } = await import("../database.mjs");
 
@@ -20,7 +21,16 @@ const mails = async () => (await readdir(localDir, { withFileTypes: true })).fil
 const mailFor = async (round, id) => readFile(path.join(localDir, `result-${round}-${id}.mail`), "utf8");
 const past = () => new Date(Date.now() - 3600_000).toISOString();
 const future = () => new Date(Date.now() + 86400_000).toISOString();
-const LINKS = { tech: "https://example.org/book/tech", hr: "https://example.org/book/hr" };
+const DEADLINE = future();
+/** A pass email has the deadline in its key, and so in the name of its file. */
+const passKey = (id) => `${id}-${new Date(DEADLINE).getTime()}`;
+const linkFor = (id) => `http://localhost:3000/interview#${id}.`;
+const addSlot = () =>
+  sql(`INSERT INTO niw_private.interview_slot(term, starts_at, ends_at)
+       SELECT id, now() + interval '5 days', now() + interval '5 days 30 minutes' FROM niw_private.semester WHERE is_current`);
+const marcomBusy = (busy) =>
+  sql(busy ? "INSERT INTO niw_private.interview_slot_unavailable SELECT id, 'marcom' FROM niw_private.interview_slot"
+    : "DELETE FROM niw_private.interview_slot_unavailable");
 
 describe("result release", () => {
   let A, B, C, D, E, F;
@@ -65,7 +75,7 @@ describe("result release", () => {
   });
 
   it("holds the whole round while any application is undecided, and warns Admin and the right manager", async () => {
-    await settings({ cvResultAt: past(), bookingLinks: LINKS });
+    await settings({ cvResultAt: past() });
     const result = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([result.state, result.reason, result.undecided], ["held", "undecided", 1]);
     assert.deepEqual(await mails(), []); // not even for the applications that are decided
@@ -80,16 +90,18 @@ describe("result release", () => {
 
   it("sends each applicant one result once everything is decided, and never repeats", async () => {
     await put("marcom-manager", D, "cv", "marcom", { status: "rejected" });
+    await sql("UPDATE niw_private.semester SET slot_deadline_at=$1 WHERE is_current", [DEADLINE]);
+    await addSlot();
     const first = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([first.state, first.sent, first.skipped, first.failed], ["sent", 4, 0, 0]);
     assert.equal((await mails()).length, 4);
 
-    const pass = await mailFor("cv", A);
+    const pass = await mailFor("cv", passKey(A));
     assert.match(pass, /Nguyễn Văn A/);
-    assert.ok(pass.includes(LINKS.tech) && pass.includes(LINKS.hr)); // both approving departments' links
+    assert.ok(pass.includes(linkFor(A)) && pass.includes("Tech / HR")); // their own link, both approving departments
     assert.match(await mailFor("cv", C), /ends here/); // rejection
-    const forD = await mailFor("cv", D); // D passed through Tech only: Tech's link, not HR's
-    assert.ok(forD.includes(LINKS.tech) && !forD.includes(LINKS.hr));
+    const forD = await mailFor("cv", passKey(D)); // D passed through Tech only
+    assert.ok(forD.includes(linkFor(D)) && !forD.includes(linkFor(A)) && forD.includes("for Tech.") && !forD.includes("Marcom"));
 
     const again = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([again.state, again.sent, again.skipped], ["sent", 0, 4]);
@@ -101,37 +113,39 @@ describe("result release", () => {
     assert.equal((await put("tech-manager", A, "cv", "tech", { status: "rejected" })).statusCode, 409);
   });
 
-  it("holds the round when an approving department has no booking link", async () => {
+  it("holds the round when no slot suits someone who passed", async () => {
     E = (await createApplication({ choice1: "graphicDesigner", portfolioUrl: "https://example.org/p" })).id;
     await put("marcom-manager", E, "cv", "marcom", { status: "approved" });
+    await marcomBusy(true);
     const held = (await cron({ round: "cv" })).json().results[0];
-    assert.deepEqual([held.state, held.reason, held.missing], ["held", "missingBookingLinks", ["marcom"]]);
+    assert.deepEqual([held.state, held.reason, held.withoutSlots], ["held", "noSuitableSlots", 1]);
     assert.equal((await mails()).length, 4); // nothing for E
-    assert.deepEqual((await rounds("admin")).find((r) => r.round === "cv").missingBookingLinks, ["marcom"]);
-    assert.equal((await rounds("tech-manager")).find((r) => r.round === "cv").missingBookingLinks, undefined);
+    assert.equal((await rounds("admin")).find((r) => r.round === "cv").withoutSlots, 1);
+    assert.equal((await rounds("tech-manager")).find((r) => r.round === "cv").withoutSlots, undefined);
 
-    await settings({ bookingLinks: { marcom: "https://example.org/book/marcom" } });
+    await marcomBusy(false);
     const sent = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([sent.state, sent.sent, sent.skipped], ["sent", 1, 4]);
-    assert.ok((await mailFor("cv", E)).includes("book/marcom"));
+    assert.ok((await mailFor("cv", passKey(E))).includes(linkFor(E)));
   });
 
   it("retries a failed send instead of losing or repeating it", async () => {
     F = (await createApplication({ choice1: "hr" })).id;
     await put("hr-manager", F, "cv", "hr", { status: "approved" });
     // Make the mail file impossible to write: a directory sits where it would go.
-    await mkdir(path.join(localDir, `result-cv-${F}.mail`));
+    await mkdir(path.join(localDir, `result-cv-${passKey(F)}.mail`));
     const failed = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([failed.state, failed.sent, failed.failed], ["partial", 0, 1]);
-    await rm(path.join(localDir, `result-cv-${F}.mail`), { recursive: true });
+    await rm(path.join(localDir, `result-cv-${passKey(F)}.mail`), { recursive: true });
     const retry = (await cron({ round: "cv" })).json().results[0];
     assert.deepEqual([retry.state, retry.sent, retry.failed], ["sent", 1, 0]);
-    assert.ok((await mailFor("cv", F)).includes(LINKS.hr));
+    assert.ok((await mailFor("cv", passKey(F))).includes(linkFor(F)));
     await put("hr-manager", F, "interview", "hr", { status: "rejected" }); // F leaves the interview round decided
   });
 
   it("runs the interview round: waits for decisions, then accepts into the right department", async () => {
-    await settings({ interviewResultAt: past() });
+    await sql("DELETE FROM niw_private.interview_slot"); // the result date must be after the last slot
+    assert.equal((await settings({ interviewResultAt: past() })).statusCode, 200);
     // A, B, D (Tech) and E (Marcom) interview; F already decided. Tech has not decided yet.
     const open = (await cron({ round: "interview" })).json().results[0];
     assert.deepEqual([open.state, open.reason], ["held", "undecided"]);
