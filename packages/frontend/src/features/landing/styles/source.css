@@ -1,0 +1,617 @@
+/* Copied from design/landing-page/index-v5.html by script: every rule is inside .landing, every keyframe starts with landing-. */
+/* Browser defaults that the app's reset removes and the source relies on. No specificity: every rule below wins. */
+:where(.landing) :where(h1, h2, h3, b) { font-weight: 700; }
+:where(.landing) :where(button) { font-size: 13.3333px; line-height: normal; letter-spacing: normal; }
+/* Design variables. Every colour, radius and duration below comes from here (theme.md will document them).
+   Palette: the official logo (navy #202944, teal #5095AA, yellow #F7B73A). Page surfaces are cool blue-greys derived from the navy. */
+.landing {
+  --bg: #E3EDF9;
+  --surface: #F5F9FD;
+  --band: #CFDFF1;
+  --ink: #202944;                 /* navy: text and primary buttons. 12.14:1 on --bg */
+  --ink-soft: #434D6B;            /* 7.06:1 on --bg, 6.16:1 on --band */
+  --line: rgba(32, 41, 68, 0.16);
+  --btn-bg: #202944;
+  --btn-fg: #F5F9FD;
+  --btn-hover-fill: #386876;      /* primary button hover fill and its text: 5.82:1 */
+  --btn-hover-fg: #F5F9FD;
+  --accent: #386876;              /* teal darkened for text and focus: 5.20:1 on --bg, 4.54:1 on --band. Never on --tint-teal-solid (4.31:1) */
+  --teal: #5095AA;                /* brand teal: shapes and tints only, never text */
+  --yellow: #F7B73A;              /* brand yellow: the logo's extrusion. Decorative; text on it is always navy (8.06:1) */
+  --tile: #202944;                /* dark tiles keep the navy in both modes */
+  --on-tile: #E3EDF9;
+  --on-tile-soft: #B4BFD6;
+  --tile-accent: #8CC6D6;
+  --tint-teal: rgba(80, 149, 170, 0.2);
+  --tint-teal-solid: #C6DBE9;     /* the same tint, opaque */
+  --plate-face: #F5F9FD;          /* the pale plate the logo sits on (navy parts stay visible in dark mode) */
+  --duo-from: rgba(80, 149, 170, 0.55);
+  --duo-to: rgba(32, 41, 68, 0.72);
+  --shadow: 0 24px 48px -28px rgba(32, 41, 68, 0.5);
+  /* Page atmosphere: a grid and film grain. */
+    --grid: rgba(32, 41, 68, 0.06);       /* grid lines (0.10 dropped the accent link below 4.5:1, 0.07 only just passed) */
+  --grain: 0.05;
+
+  --radius-control: 10px;         /* buttons, inputs, small tiles */
+  --radius-box: 16px;             /* cards, strips, panels */
+  --radius-pill: 999px;           /* status chips and position chips only */
+  --offset: 5px;                  /* the logo's yellow extrusion */
+
+  /* shadcn/ui token contract, aliased to the variables above so ported shadcn parts and the later Next.js app share one vocabulary.
+     shadcn's own --accent (a hover surface) would collide with our --accent (teal text), so it is not aliased: use --band for it here. */
+  --background: var(--bg);        --foreground: var(--ink);
+  --card: var(--surface);         --card-foreground: var(--ink);
+  --popover: var(--btn-bg);       --popover-foreground: var(--btn-fg);   /* tooltips and toasts are inverted, as in shadcn */
+  --primary: var(--btn-bg);       --primary-foreground: var(--btn-fg);
+  --secondary: var(--band);       --secondary-foreground: var(--ink);
+  --muted: var(--tint-teal-solid); --muted-foreground: var(--ink-soft);
+  --border: var(--line);          --input: var(--line);          --ring: var(--accent);
+  --radius: var(--radius-control);
+
+  --dur: 0.22s;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --header-h: 68px;
+  --maxw: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --section-y: clamp(4.5rem, 14vh, 9rem);   /* more space between sections: more scrolling before the next one shows */
+
+  /* z-index scale: page content 1, header 50, phone menu 49, toast 60. */
+  --z-after: 1;
+  --z-header: 50;
+  --z-menu: 49;
+  --z-toast: 60;
+
+  color-scheme: light;
+}
+
+/* Manual theme switch (v4): data-theme on <html> overrides the system setting. */
+.dark .landing {
+    --bg: #101528;
+    --surface: #181F3A;
+    --band: #1D2644;
+    --ink: #E3EDF9;
+    --ink-soft: #B4BFD6;
+    --line: rgba(227, 237, 249, 0.16);
+    --btn-bg: #E3EDF9;
+    --btn-fg: #202944;
+    --btn-hover-fill: #8CC6D6;      /* navy text on it: 7.64:1 */
+    --btn-hover-fg: #202944;
+    --accent: #8CC6D6;
+    --tint-teal: rgba(80, 149, 170, 0.24);
+    --tint-teal-solid: #1B3647;
+    --plate-face: #E3EDF9;
+    --duo-from: rgba(80, 149, 170, 0.6);
+    --duo-to: rgba(16, 21, 40, 0.6);
+    --shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+    --grid: rgba(227, 237, 249, 0.14);    /* light lines: the earlier 0.07 was too dark to see on the navy */
+    --grain: 0.09;
+  color-scheme: dark;
+}
+
+.landing *, .landing *::before, .landing *::after { box-sizing: border-box; }
+   /* Lenis (lenis.css) turns this off while it runs; it stays as the fallback if Lenis fails to load */
+.landing {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-landing), system-ui, sans-serif; font-size: 1rem; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.landing img { display: block; max-width: 100%; }
+.landing a, .landing button, .landing summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.landing h1, .landing h2, .landing h3 { margin: 0; line-height: 1.14; letter-spacing: -0.015em; text-wrap: balance; }
+.landing p { margin: 0; text-wrap: pretty; }
+.landing ul, .landing ol { margin: 0; padding: 0; list-style: none; }
+.landing a { color: inherit; }
+.landing :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.landing .on-tile :focus-visible { outline-color: var(--tile-accent); }
+
+.landing .wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
+.landing .section { padding-block: var(--section-y); }
+.landing .section-flush-top { padding-top: 0; }
+.landing .section-head { max-width: 40rem; margin-bottom: clamp(1.5rem, 4vh, 2.5rem); }
+.landing .section-head h2, .landing .h2 { font-size: clamp(1.9rem, 1.1rem + 2.6vw, 3.1rem); font-weight: 700; }
+.landing .section-head p { margin-top: 0.75rem; color: var(--ink-soft); font-size: 1.0625rem; max-width: 36rem; }
+.landing .icon { font-size: 1.375rem; line-height: 1; flex: none; }
+.landing .icon-tile { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--radius-control); background: var(--tint-teal); }
+.landing .visually-hidden, .landing .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Line-masked headlines (component 1). The script wraps each measured line; text stays readable without it. */
+.landing.motion-pending [data-in], .landing.motion-pending [data-split] { opacity: 0; }
+.landing .ln { display: block; overflow: hidden; padding: 0.16em 0.3em 0.14em; margin: -0.16em -0.3em -0.14em; }
+.landing .ln-in { display: block; }
+/* Text field: words answer the pointer like the dot grid does. --k (0 to 1) is how strongly, --field the colour they move toward. */
+.landing .tw { display: inline-block; }
+.landing .tw.is-hot { color: color-mix(in srgb, var(--field, var(--accent)) calc(var(--k, 0) * 100%), currentcolor); }
+.landing .tw.hd.is-hot { text-shadow: calc(var(--k, 0) * 2px) calc(var(--k, 0) * 3px) 0 color-mix(in srgb, var(--yellow) calc(var(--k, 0) * 100%), transparent); }
+.landing .lines { display: flex; flex-direction: column; }
+
+.landing .skip {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--btn-bg); color: var(--btn-fg); padding: 0.6rem 1rem;
+  border-radius: var(--radius-control); text-decoration: none; font-weight: 600;
+}
+.landing .skip:focus { top: 0.75rem; }
+
+/* Buttons. The fill (::before) enters from the side the pointer came from (component 5). */
+.landing .btn {
+  --fill: var(--accent); --ox: 0%; --oy: 50%; --rx: 0; --ry: 1;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 48px; padding: 0 1.3rem;
+  border-radius: var(--radius-control); border: 0;
+  font: inherit; font-weight: 600; font-size: 1rem; line-height: 1;
+  white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: box-shadow var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.landing .btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--fill);
+  transform-origin: var(--ox) var(--oy); transform: scale(var(--rx), var(--ry));
+  transition: transform 0.38s var(--ease);
+}
+.landing .btn-primary { --fill: var(--btn-hover-fill); background: var(--btn-bg); color: var(--btn-fg); box-shadow: var(--offset) var(--offset) 0 var(--yellow); }
+.landing .btn-secondary { --fill: var(--ink); background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.landing .btn-on-tile { --fill: var(--tile-accent); background: var(--on-tile); color: var(--tile); box-shadow: var(--offset) var(--offset) 0 var(--yellow); }
+.landing .btn-sm { min-height: 40px; padding: 0 1rem; font-size: 0.9375rem; }
+@media (hover: hover) {
+  .landing .btn:hover::before { transform: scale(1, 1); }
+  .landing .btn-primary:hover { color: var(--btn-hover-fg); box-shadow: calc(var(--offset) + 2px) calc(var(--offset) + 2px) 0 var(--yellow); }
+  .landing .btn-secondary:hover { color: var(--bg); }
+}
+.landing .btn:active { box-shadow: 0 0 0 var(--yellow); }
+.landing .btn-secondary:active { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.landing .text-link {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px;
+  color: var(--accent); font-weight: 600; text-decoration: underline;
+  text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+@media (hover: hover) { .landing .text-link:hover { color: var(--ink); } }
+
+/* Registration state: Admin opens and closes registration (FR-11, FR-17). */
+.landing[data-registration="open"] .when-closed,
+.landing[data-registration="closed"] .when-open { display: none !important; }
+
+/* Logo. The file has about 26.6% empty space above and below and 23.7% left and right.
+   The wrapper clips it without editing the file: the image is 189.97% wide and shifted by the padding. */
+.landing .mark { position: relative; display: block; overflow: hidden; width: var(--w, 34px); aspect-ratio: 4387 / 3895; flex: none; }
+.landing .mark img { position: absolute; left: 0; top: 0; width: 189.97%; max-width: none; height: auto; transform: translate(-23.67%, -26.63%); }
+.landing .logo-tile { display: grid; place-items: center; background: #E3EDF9; border-radius: var(--radius-control); padding: 5px; flex: none; }
+
+.landing #scroll-sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+/* Header. The header is a fixed 68px slot (so scroll offsets and pins never change); the visible bar floats inside it.
+   At the top of the page the bar is full width and flush. After the first scroll it morphs into a rounded navy bar anchored to the
+   left edge of the content column, with the logo's yellow extrusion behind it. The logo then toggles a collapsed state (logo only). */
+.landing .header { position: sticky; top: 0; z-index: var(--z-header); height: var(--header-h); --collapsed-w: 56px; }
+.landing .bar {
+  position: absolute; top: 0; left: 0; width: 100%; height: var(--header-h); overflow: hidden; border-radius: 0;
+  background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--line);
+  transition: top 0.55s var(--ease), left 0.55s var(--ease), width 0.55s var(--ease), height 0.55s var(--ease), border-radius 0.55s var(--ease), background-color 0.55s var(--ease), box-shadow 0.55s var(--ease);
+}
+.landing .bar-in {
+  display: flex; align-items: center; gap: 1.5rem; height: 100%; width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter);
+  transition: max-width 0.55s var(--ease), padding 0.55s var(--ease), gap 0.55s var(--ease);
+}
+.landing .bar-body { display: flex; align-items: center; flex: 1; min-width: 0; gap: 1.5rem; transition: opacity 0.3s var(--ease) 0.15s; }
+.landing .header.is-floating {
+  /* the floating bar is a navy tile, so everything inside re-themes through the same variables */
+  --bg: var(--tile); --ink: var(--on-tile); --ink-soft: var(--on-tile-soft); --line: rgba(227, 237, 249, 0.2);
+  --btn-bg: var(--on-tile); --btn-fg: var(--tile); --btn-hover-fill: var(--tile-accent); --btn-hover-fg: var(--tile);
+  --accent: var(--tile-accent); --tint-teal: rgba(80, 149, 170, 0.3);
+  color: var(--on-tile);
+}
+.landing .header.is-floating .bar {
+  top: 12px; height: 56px; border-radius: var(--radius-box); background: var(--tile);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  left: calc(max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter))) - 6px);
+  width: var(--float-w, 46rem);
+  box-shadow: var(--offset) var(--offset) 0 var(--yellow), 0 22px 36px -22px rgba(0, 0, 0, 0.55);
+}
+.landing .header.is-floating .bar-in { max-width: 100%; padding-inline: 6px 10px; gap: 0.75rem; }
+.landing .header.is-floating .brand-text { max-width: 0; opacity: 0; margin-left: 0; }
+.landing .header.is-floating .brand { cursor: pointer; }
+.landing .header.is-floating.is-collapsed .bar { width: var(--collapsed-w); }
+.landing .header.is-collapsed .bar-body { opacity: 0; visibility: hidden; transition: opacity 0.2s var(--ease), visibility 0s linear 0.2s; }
+.landing .header.is-measuring *, .landing .header.is-measuring .bar { transition: none !important; }
+.landing .header.is-measuring .bar, .landing .header.is-measuring .bar-in { width: max-content; }
+.landing .logo-tile { transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+@media (hover: hover) {
+  .landing .header.is-floating .brand:hover .logo-tile { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--yellow); }
+}
+.landing .progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; z-index: 1; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+.landing .brand { display: inline-flex; align-items: center; text-decoration: none; min-width: 0; flex: none; }
+.landing .brand-text { display: flex; flex-direction: column; line-height: 1.15; margin-left: 0.65rem; max-width: 14rem; overflow: hidden; transition: max-width 0.55s var(--ease), opacity 0.3s var(--ease), margin 0.55s var(--ease); }
+.landing .brand-name { font-weight: 800; font-size: 1rem; letter-spacing: -0.01em; white-space: nowrap; }
+.landing .brand-sub { font-size: 0.78rem; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+.landing .nav { margin-inline: auto; }
+.landing .bar-body > .header-actions { flex: none; }
+.landing .nav ul { display: flex; gap: 0.25rem; }
+.landing .nav a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 0.8rem;
+  border-radius: var(--radius-control); text-decoration: none;
+  font-weight: 500; font-size: 0.95rem; color: var(--ink-soft); white-space: nowrap;
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+@media (hover: hover) { .landing .nav a:hover { color: var(--ink); background: var(--tint-teal); } }
+.landing .header-actions { display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
+.landing .nav + .header-actions { margin-left: 0; }
+.landing .lang { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1.5px var(--line); }
+.landing .lang button {
+  min-width: 40px; min-height: 34px; padding: 0 0.55rem; border: 0; cursor: pointer;
+  border-radius: 7px; background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: 0.85rem; font-weight: 600;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.landing .lang button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-fg); }
+@media (hover: hover) {
+  .landing .lang button[aria-pressed="false"]:hover { background: var(--tint-teal); color: var(--ink); }
+  .landing .menu-btn:hover { background: var(--tint-teal); }
+  .landing .footer a:hover { color: var(--accent); }
+}
+.landing .menu-btn {
+  display: none; width: 44px; height: 44px; border: 0; cursor: pointer;
+  border-radius: var(--radius-control); background: transparent; color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line); align-items: center; justify-content: center;
+}
+.landing .menu-btn .ph-x { display: none; }
+.landing .menu-btn[aria-expanded="true"] .ph-x { display: block; }
+.landing .menu-btn[aria-expanded="true"] .ph-list { display: none; }
+.landing .mobile-menu {
+  display: none; position: fixed; inset: var(--header-h) 0 auto 0; z-index: var(--z-menu);
+  background: var(--bg); box-shadow: 0 1px 0 var(--line), var(--shadow);
+  padding: 0.5rem var(--gutter) 1.25rem;
+  max-height: calc(100dvh - var(--header-h)); overflow-y: auto; overscroll-behavior: contain;
+}
+.landing .mobile-menu.is-open { display: block; }
+.landing .header.is-floating .mobile-menu {
+  inset: calc(var(--header-h) + 4px) 8px auto 8px; border-radius: var(--radius-box); background: var(--tile);
+  padding: 0.25rem 1rem 0.75rem; max-height: calc(100dvh - var(--header-h) - 16px);
+  box-shadow: var(--offset) var(--offset) 0 var(--yellow), 0 22px 36px -22px rgba(0, 0, 0, 0.55);
+}
+.landing .mobile-menu a {
+  display: flex; align-items: center; min-height: 52px; text-decoration: none;
+  font-weight: 600; font-size: 1.05rem; border-bottom: 1px solid var(--line);
+}
+.landing .mobile-menu li:last-child a { border-bottom: 0; }
+@media (max-width: 960px) {
+  .landing .nav { display: none; }
+  .landing .menu-btn { display: inline-flex; }
+  .landing .header-actions { margin-left: auto; }
+  .landing .header.is-floating .bar { left: 8px; width: calc(100% - 16px); }
+  .landing .header.is-floating.is-collapsed .bar { width: var(--collapsed-w); }
+}
+@media (min-width: 961px) { .landing .mobile-menu { display: none !important; } }
+@media (max-width: 520px) {
+  .landing .bar-in, .landing .bar-body { gap: 0.6rem; }
+  .landing .header-actions { gap: 0.5rem; }
+  .landing .header-signin { display: none; }
+}
+@media (max-width: 400px) { .landing .brand-sub { display: none; } }
+@media (max-width: 379px) { .landing .brand-text { display: none; } }   /* v3 used 359px, which left the menu button 4px past the edge at 360px */
+
+/* Hero: text left, the logo on a stack of plates right (asymmetric split). It fills the first screen, so nothing of the next
+   section shows on load. It scrolls away normally and dissolves as it goes (component 7). */
+.landing .hero-wrap { position: relative; overflow-x: clip; min-height: calc(100dvh - var(--header-h)); display: grid; align-content: center; }
+.landing .hero-inner { transform-origin: 50% 0; }
+.landing .hero {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 4vw, 4rem); align-items: center;
+  padding-block: clamp(1.25rem, 6vh, 4.5rem) clamp(2.5rem, 7vh, 4.5rem);
+}
+.landing .pill-wrap { position: relative; z-index: 6; display: inline-block; }   /* explicit: GSAP leaves a transform on it, which makes its own stacking context; without a z-index the headline painted over the dropdown */
+.landing .pill {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px;
+  padding: 0.4rem 0.95rem 0.4rem 0.8rem; border: 0; border-radius: var(--radius-pill);
+  background: var(--tint-teal); color: var(--ink);
+  font: inherit; font-size: 0.92rem; font-weight: 600; text-align: left;
+}
+.landing button.pill { cursor: pointer; }
+.landing .pill .icon { font-size: 1.15rem; }
+.landing .pill-caret { transition: transform var(--dur) var(--ease); }
+.landing .pill[aria-expanded="true"] .pill-caret { transform: rotate(180deg); }
+@media (hover: hover) { .landing button.pill:hover { background: var(--band); } }
+.landing .pill-panel {
+  position: absolute; z-index: 5; top: calc(100% + 0.5rem); left: 0;
+  width: min(25rem, calc(100vw - 2 * var(--gutter)));
+  padding: 1.1rem 1.2rem; border-radius: var(--radius-box); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow);
+  transform-origin: 0 0; transform: scale(0.92) translateY(-6px); opacity: 0; visibility: hidden;
+  transition: transform 0.3s var(--ease), opacity 0.2s var(--ease), visibility 0s linear 0.3s;
+}
+.landing .pill-panel.is-open { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
+.landing .pill-panel li { display: grid; grid-template-columns: 24px 1fr; column-gap: 0.75rem; align-items: start; font-size: 0.95rem; }
+.landing .pill-panel li + li { margin-top: 0.85rem; }
+.landing .pill-panel .icon { color: var(--accent); margin-top: 0.1rem; }
+.landing .hero h1 { margin-top: 1.25rem; font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+.landing .hero-sub, .landing .hero-closed-note { margin-top: 1.25rem; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.2rem); color: var(--ink-soft); max-width: 31rem; }
+.landing .hero-closed-note { color: var(--ink); font-weight: 500; }
+.landing .hero-actions { margin-top: 2.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; }
+.landing[data-registration="closed"] .hero-actions { margin-top: 1rem; }
+
+/* The mark stage: the logo on a pale plate, with a navy and a yellow plate behind it (the extruded N). Tilts toward the pointer. */
+.landing .stage-intro { width: min(100%, 30rem); margin-inline: auto; }
+.landing .stage { position: relative; aspect-ratio: 1; transform-style: preserve-3d; }
+.landing .layer { position: absolute; inset: 0; transform-style: preserve-3d; }
+.landing .plate { position: absolute; left: 3%; top: 3%; width: 78%; height: 78%; border-radius: var(--radius-box); }
+.landing .plate-back { background: var(--yellow); transform: translate3d(19%, 19%, -60px); }
+.landing .plate-mid { background: var(--tile); transform: translate3d(9.5%, 9.5%, 0); box-shadow: 0 0 0 1px rgba(227, 237, 249, 0.12); }
+.landing .plate-face { background: var(--plate-face); transform: translate3d(0, 0, 60px); display: grid; place-items: center; box-shadow: var(--shadow); }
+.landing .plate-face .mark { --w: 74%; }
+@media (max-width: 860px) {
+  .landing .hero { grid-template-columns: 1fr; }
+  .landing .stage-intro { width: min(86%, 19rem); margin-top: 0.5rem; }
+}
+
+/* Page background (decorative, pointer-transparent): one layer behind the whole page, so the hero and every section share the same grid
+   and there is no seam between them. A grid plus one tiled SVG film grain. */
+.landing { position: relative; isolation: isolate; }
+.landing .page-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.landing .grid-lines {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 64px 64px;
+  /* full strength in the side margins, softer behind the text column */
+  -webkit-mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.5) 24%, rgba(0, 0, 0, 0.5) 76%, #000);
+  mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.5) 24%, rgba(0, 0, 0, 0.5) 76%, #000);
+}
+.landing .page-bg::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.6 0 0 0 0 0.75 0 0 0 1.2 -0.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* The sections after the hero have no edge of their own: they appear through the scroll-bound reveals. */
+.landing .after { position: relative; }
+
+/* Departments: three strips, one open at a time (component 3). */
+.landing .strips { --open-w: 36rem; --bar: 88px; display: flex; gap: 0.75rem; height: clamp(440px, 62vh, 580px); }
+.landing .strip {
+  position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: var(--radius-box);
+  background: var(--tile); color: var(--on-tile);
+  transition: flex-grow 0.55s var(--ease);
+}
+.landing .strip[data-open="true"] { flex-grow: 3.4; }
+.landing .strip-photo { position: absolute; inset: 0; }
+.landing .strip-photo img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
+.landing .strip-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, var(--duo-from), var(--duo-to)); mix-blend-mode: multiply; pointer-events: none; }
+.landing .strip-panel {
+  /* One fixed-size panel per strip. Closed: pushed down so only the 88px title bar shows. Open: slides up over the photo.
+     A single transform, with the same duration and easing as the strip's width, so opening and closing panels move together. */
+  position: absolute; left: 0; right: 0; bottom: 0; background: var(--tile); padding: 0.5rem 1.5rem 1.5rem;
+  transform: translateY(calc(100% - var(--bar))); transition: transform 0.55s var(--ease);
+}
+.landing .strip[data-open="true"] .strip-panel { transform: none; }
+.landing .strip-title { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.landing .strip-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; min-height: 56px;
+  padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer;
+}
+.landing .strip-btn .icon { transition: transform var(--dur) var(--ease); }
+.landing .strip[data-open="true"] .strip-btn .icon { transform: rotate(45deg); }
+.landing .strip-body {
+  width: var(--open-w); display: flex; flex-direction: column; gap: 0.7rem;
+  visibility: hidden; opacity: 0;
+  transition: opacity 0.2s var(--ease), visibility 0s linear 0.55s;   /* closing: fade first, leave the accessibility tree after the slide */
+}
+.landing .strip[data-open="true"] .strip-body { visibility: visible; opacity: 1; transition: opacity 0.35s var(--ease) 0.15s, visibility 0s; }
+.landing .strip-body p { color: var(--on-tile-soft); }
+.landing .strip-body .meta { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--on-tile); }
+.landing .points { display: grid; gap: 0.6rem; }
+.landing .points li { display: grid; grid-template-columns: 28px 1fr; column-gap: 0.6rem; align-items: start; font-weight: 600; color: var(--on-tile); }
+.landing .points .icon { color: var(--tile-accent); margin-top: 0.1rem; }
+.landing .positions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.landing .positions li { padding: 0.3rem 0.8rem; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px rgba(227, 237, 249, 0.4); font-size: 0.9rem; font-weight: 600; color: var(--on-tile); }
+.landing .note { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.92rem; color: var(--on-tile-soft); }
+.landing .note .icon { font-size: 1.15rem; margin-top: 0.1rem; color: var(--tile-accent); }
+@media (max-width: 860px) {
+  .landing .strips { display: grid; height: auto; gap: 0.75rem; }
+  .landing .strip { transition: none; }
+  .landing .strip-photo { position: relative; aspect-ratio: 16 / 7; }
+  .landing .strip-panel { position: static; transform: none; transition: none; }
+  .landing .strip-body { width: auto; display: none; visibility: visible; opacity: 1; transition: none; }
+  .landing .strip[data-open="true"] .strip-body { display: flex; }
+}
+
+/* How it works: pinned scrollytelling on wide screens (component 2). Without the script, or on phones, it is four stacked panels. */
+.landing .how-pin { padding-block: 0.5rem; }
+.landing .how-grid { display: grid; gap: 2rem; }
+.landing .rail { display: none; }
+.landing .how-stage { display: grid; gap: 1rem; }
+.landing .how-panel {
+  --p-bg: var(--tile); --p-ink: var(--on-tile); --p-soft: var(--on-tile-soft);
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 0.75rem; min-height: 220px;
+  padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius-box); background: var(--p-bg); color: var(--p-ink);
+}
+.landing .how-panel h3 { font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem); font-weight: 800; letter-spacing: -0.03em; }
+.landing .how-panel p { color: var(--p-soft); max-width: 28rem; font-size: 1.0625rem; }
+.landing .how-panel .icon-tile { width: 76px; height: 76px; background: rgba(255, 255, 255, 0.14); color: inherit; margin-bottom: auto; }
+.landing .how-panel .icon-tile .icon { font-size: 2.6rem; }
+.landing .how-p2 { --p-bg: var(--tint-teal-solid); --p-ink: var(--ink); --p-soft: var(--ink-soft); }
+.landing .how-p2 .icon-tile, .landing .how-p4 .icon-tile { background: rgba(32, 41, 68, 0.1); }
+.landing .how-p3 { --p-bg: var(--yellow); --p-ink: #202944; --p-soft: #3F4967; }
+.landing .how-p3 .icon-tile { background: rgba(32, 41, 68, 0.12); }
+.landing .how-p4 { --p-bg: var(--band); --p-ink: var(--ink); --p-soft: var(--ink-soft); }
+.landing .how-note { margin-top: 1.5rem; display: flex; gap: 0.6rem; align-items: center; font-weight: 500; }
+.landing .how--pinned .how-pin { min-height: calc(100dvh - var(--header-h) - 1rem); display: grid; align-items: center; }
+.landing .how--pinned .how-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.landing .how--pinned .how-stage { display: block; position: relative; height: min(33rem, calc(100dvh - var(--header-h) - 9rem)); }
+.landing .how--pinned .how-panel { position: absolute; inset: 0; }
+.landing .how--pinned .rail { display: block; margin-top: 1.5rem; }
+.landing .how--pinned .how-panel .icon-tile { margin-bottom: auto; }
+.landing .rail li { position: relative; padding-left: 2.25rem; }
+.landing .rail li + li { margin-top: 0.4rem; }
+.landing .rail li:not(:last-child)::after { content: ""; position: absolute; left: 8px; top: 30px; bottom: -12px; width: 2px; background: var(--line); }
+.landing .rail li.is-done:not(:last-child)::after { background: var(--accent); }
+.landing .rail-btn {
+  display: flex; align-items: center; min-height: 48px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: 1.2rem; font-weight: 600; color: var(--ink-soft); text-align: left; transition: color var(--dur) var(--ease);
+}
+.landing .rail-dot { position: absolute; left: 0; top: 16px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line); transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.landing .rail li.is-done .rail-dot { box-shadow: inset 0 0 0 2px var(--accent); }
+.landing .rail li.is-active .rail-dot { background: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.landing .rail li.is-active .rail-btn { color: var(--ink); }
+@media (hover: hover) { .landing .rail-btn:hover { color: var(--ink); } }
+
+/* A semester in Tech: an asymmetric bento with 5 cells (4 columns: 2x2, 2x1, 1x1, 1x1, 4x1). */
+.landing .sem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(180px, auto); gap: 0.85rem; }
+.landing .sem-tile {
+  --spot: var(--accent); --mx: 50%; --my: 50%;
+  position: relative; overflow: hidden; isolation: isolate; border-radius: var(--radius-box);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem); display: flex; flex-direction: column; gap: 0.5rem; color: var(--ink);
+}
+.landing .sem-tile h3 { font-size: 1.25rem; font-weight: 700; margin-top: auto; }
+.landing .sem-tile p { color: var(--ink-soft); }
+.landing .sem-tile .deco { position: absolute; right: 1rem; bottom: 0.5rem; z-index: -1; font-size: clamp(5rem, 9vw, 8rem); line-height: 1; opacity: 0.1; }
+.landing .sem-first { grid-column: span 2; grid-row: span 2; background: var(--tile); color: var(--on-tile); --spot: var(--tile-accent); }
+.landing .sem-first::after { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(70% 60% at 85% 10%, rgba(80, 149, 170, 0.45), transparent 70%); }
+.landing .sem-first h3 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.6rem); }
+.landing .sem-first p { color: var(--on-tile-soft); max-width: 24rem; }
+.landing .sem-first .icon-tile { background: rgba(227, 237, 249, 0.14); }
+.landing .sem-kick { grid-column: span 2; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.landing .sem-work { background: var(--tint-teal-solid); }
+.landing .sem-work p { color: var(--ink-soft); }
+.landing .sem-mid { background: var(--band); }
+.landing .sem-demo { grid-column: span 4; background: var(--yellow); color: #202944; --spot: #202944; }
+.landing .sem-demo p { color: #3F4967; }
+.landing .sem-demo h3 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.6rem); }
+.landing .sem-demo .icon-tile { background: rgba(32, 41, 68, 0.12); }
+@media (hover: hover) and (pointer: fine) {
+  /* Pointer-lit border (component 4): a ring and a faint glow that follow the pointer inside the tile. */
+  .landing .sem-tile::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: radial-gradient(220px circle at var(--mx) var(--my), var(--spot), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude;
+    opacity: 0; transition: opacity 0.3s var(--ease);
+  }
+  .landing .sem-tile:hover::before { opacity: 1; }
+}
+@media (max-width: 860px) {
+  .landing .sem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing .sem-first, .landing .sem-kick, .landing .sem-demo { grid-column: span 2; grid-row: auto; }
+  .landing .sem-first { min-height: 260px; }
+}
+@media (max-width: 560px) {
+  .landing .sem-grid { grid-template-columns: 1fr; }
+  .landing .sem-first, .landing .sem-kick, .landing .sem-demo, .landing .sem-work, .landing .sem-mid { grid-column: span 1; }
+}
+
+/* Before you apply: one ticket with a perforated divider and the yellow offset edge. */
+.landing .ticket {
+  position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  max-width: 62rem; margin-left: clamp(0px, 7vw, 6rem); margin-right: 10px;
+  background: var(--surface); border-radius: var(--radius-box); box-shadow: 10px 10px 0 var(--yellow);
+}
+.landing .ticket-stub { padding: clamp(1.5rem, 4vw, 2.75rem); align-self: center; }
+.landing .ticket-stub h2 { font-size: clamp(1.9rem, 1.1rem + 2.2vw, 2.8rem); font-weight: 700; }
+.landing .ticket-stub p { margin-top: 0.75rem; color: var(--ink-soft); }
+.landing .ticket-main { position: relative; padding: clamp(1.5rem, 4vw, 2.75rem); border-left: 2px dashed var(--line); display: grid; gap: 1.5rem; }
+.landing .ticket-main::before, .landing .ticket-main::after {
+  content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg);
+}
+.landing .ticket-main::before { top: -11px; }
+.landing .ticket-main::after { bottom: -11px; }
+.landing .ticket-main li { display: grid; grid-template-columns: 44px 1fr; column-gap: 1rem; }
+.landing .ticket-main .icon-tile { grid-row: span 2; background: var(--tint-teal); }
+.landing .ticket-main h3 { font-size: 1.08rem; font-weight: 700; padding-top: 0.15rem; }
+.landing .ticket-main p { color: var(--ink-soft); margin-top: 0.2rem; }
+@media (max-width: 860px) {
+  .landing .ticket { grid-template-columns: 1fr; margin-left: 0; }
+  .landing .ticket-main { border-left: 0; border-top: 2px dashed var(--line); }
+  .landing .ticket-main::before { left: -11px; top: -12px; }
+  .landing .ticket-main::after { left: auto; right: -11px; top: -12px; bottom: auto; }
+}
+
+/* For members: a large sign-in block beside three stacked rows. */
+.landing .console { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+.landing .signin-card {
+  position: relative; overflow: hidden; border-radius: var(--radius-box); background: var(--tile); color: var(--on-tile);
+  padding: clamp(1.75rem, 4vw, 3rem); margin-top: 2.5rem; min-height: 24rem; display: flex; flex-direction: column; gap: 1rem; justify-content: flex-end;
+}
+.landing .signin-card h2 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); font-weight: 800; letter-spacing: -0.025em; }
+.landing .signin-card p { color: var(--on-tile-soft); max-width: 30rem; }
+.landing .signin-card .btn { align-self: flex-start; margin-top: 0.75rem; }
+.landing .signin-card .deco { position: absolute; right: -0.5rem; top: -0.5rem; font-size: 9rem; line-height: 1; color: var(--tile-accent); opacity: 0.16; }
+.landing .features { display: grid; gap: 0; }
+.landing .features li { display: grid; grid-template-columns: 52px 1fr; column-gap: 1.25rem; padding-block: 1.5rem; }
+.landing .features li + li { border-top: 1px solid var(--line); }
+.landing .features .icon-tile { grid-row: span 2; width: 52px; height: 52px; }
+.landing .features h3 { font-size: 1.3rem; font-weight: 700; padding-top: 0.1rem; }
+.landing .features p { color: var(--ink-soft); margin-top: 0.2rem; }
+@media (max-width: 860px) { .landing .console { grid-template-columns: 1fr; } .landing .signin-card { margin-top: 0; min-height: 0; } }
+
+/* Your data: a big statement, off centre, with an empty zone on the left. */
+.landing .manifesto { max-width: 52rem; margin-left: clamp(0px, 13vw, 11rem); }
+.landing .manifesto .icon-tile { width: 56px; height: 56px; border-radius: 50%; margin-bottom: 1.5rem; background: var(--yellow); color: #202944; font-size: 1.6rem; }
+.landing .manifesto-text { font-size: clamp(1.6rem, 1rem + 2.2vw, 2.8rem); font-weight: 700; line-height: 1.28; letter-spacing: -0.02em; }
+.landing .manifesto .text-link { margin-top: 1rem; }
+
+/* FAQ: master-detail. Questions on the left, the open answer on the right. On phones each answer sits under its question. */
+.landing .faq-list { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+.landing .faq-item { display: contents; }
+.landing .faq-q { grid-column: 1; margin: 0; }
+.landing .faq-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 64px; padding: 0.75rem 0;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink-soft); cursor: pointer;
+  font: inherit; font-size: 1.1rem; font-weight: 600; text-align: left; transition: color var(--dur) var(--ease);
+}
+.landing .faq-btn .icon { transition: transform var(--dur) var(--ease); color: var(--accent); }
+.landing .faq-btn[aria-expanded="true"] { color: var(--ink); }
+.landing .faq-btn[aria-expanded="true"] .icon { transform: translateX(4px); }
+@media (hover: hover) { .landing .faq-btn:hover { color: var(--ink); } }
+.landing .faq-a {
+  grid-column: 2; grid-row: 1 / span 6; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--radius-box);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); align-self: start;
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s;
+}
+.landing .faq-a.is-open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.landing .faq-a p { font-size: 1.2rem; line-height: 1.55; max-width: 34rem; }
+@media (max-width: 860px) {
+  .landing .faq-list { grid-template-columns: 1fr; }
+  .landing .faq-a { grid-column: 1; grid-row: auto; display: none; opacity: 1; visibility: visible; transform: none; margin: 0.75rem 0 0.5rem; }
+  .landing .faq-a.is-open { display: block; }
+}
+
+/* Closing call to action: a full-width navy band. */
+.landing .closing { position: relative; border-radius: var(--radius-box); background: var(--tile); color: var(--on-tile); padding: clamp(2rem, 6vw, 4.5rem); display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; overflow: hidden; }
+.landing .closing h2 { font-size: clamp(2.2rem, 1.2rem + 4vw, 4.5rem); font-weight: 800; letter-spacing: -0.03em; max-width: 14ch; }
+.landing .closing p { color: var(--on-tile-soft); }
+.landing .closing .logo-tile { position: absolute; right: clamp(1.25rem, 4vw, 3.5rem); bottom: clamp(1.25rem, 4vw, 3.5rem); padding: 10px; box-shadow: 8px 8px 0 var(--yellow); }
+@media (max-width: 760px) { .landing .closing .logo-tile { display: none; } }
+
+/* Footer */
+.landing .footer { border-top: 1px solid var(--line); padding-block: 2rem 2.5rem; }
+.landing .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; }
+.landing .footer ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.landing .footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-underline-offset: 4px; }
+.landing .footer .brand { min-height: 44px; }
+.landing .footer-note { margin-top: 1rem; font-size: 0.875rem; color: var(--ink-soft); }
+
+/* shadcn/ui parts, ported to plain CSS with the same anatomy (data-slot, data-variant, data-state): Badge, Sonner (Toaster, Toast), Tooltip.
+   The real components need React, Tailwind and Radix; they arrive with the Next.js build. Motion drives their enter and exit. */
+.landing [data-slot="badge"] {
+  display: inline-flex; align-items: center; gap: 0.3rem; flex: none; width: fit-content;
+  padding: 0.2rem 0.6rem; border-radius: var(--radius-pill);
+  font-size: 0.75rem; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  background: var(--primary); color: var(--primary-foreground);
+}
+.landing [data-slot="badge"][data-variant="secondary"] { background: var(--secondary); color: var(--secondary-foreground); }
+.landing [data-slot="badge"][data-variant="outline"] { background: transparent; color: var(--foreground); box-shadow: inset 0 0 0 1px var(--border); }
+.landing [data-slot="badge"][data-variant="brand"] { background: var(--yellow); color: #202944; }   /* navy on yellow: 8.06:1 */
+
+.landing .tooltip {
+  position: fixed; z-index: var(--z-toast); left: 0; top: 0; pointer-events: none; visibility: hidden; opacity: 0;
+  padding: 0.4rem 0.7rem; border-radius: 8px; background: var(--popover); color: var(--popover-foreground);
+  font-size: 0.8125rem; font-weight: 500; line-height: 1.3; white-space: nowrap; box-shadow: var(--shadow);
+}
+.landing .tooltip.is-open { visibility: visible; opacity: 1; }
+.landing .tooltip[data-side="top"]::before { top: auto; bottom: -4px; }
+.landing .tooltip::before {   /* the arrow */
+  content: ""; position: absolute; top: -4px; left: var(--arrow-x, 50%); width: 8px; height: 8px; margin-left: -4px;
+  background: inherit; transform: rotate(45deg); border-radius: 2px;
+}
+
+/* When Motion is running it owns these enter and exit animations, so their CSS transitions step aside. */
+.landing .has-motion .pill-panel, .landing .has-motion .faq-a { transition: none; }
+
+/* Reduced motion is deliberately not honoured in this version (see RESPECT_REDUCED_MOTION in the head). */

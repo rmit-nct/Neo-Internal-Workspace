@@ -979,5 +979,182 @@
     },
     "room": "Phòng: <b>{room}</b>",
     "confirmed": "Đã xác nhận. Câu lạc bộ đã gửi email cho bạn với giờ và phòng này."
+  },
+  "landing": {
+    "skip": "Chuyển đến nội dung",
+    "nav": {
+      "label": "Điều hướng chính",
+      "departments": "Các ban",
+      "how": "Quy trình",
+      "members": "Thành viên",
+      "faq": "Hỏi đáp",
+      "hide": "Ẩn thanh điều hướng",
+      "show": "Hiện thanh điều hướng",
+      "prepare": "Trước khi ứng tuyển"
+    },
+    "lang": {
+      "label": "Ngôn ngữ"
+    },
+    "cmd": {
+      "open": "Mở menu lệnh",
+      "label": "Menu lệnh",
+      "placeholder": "Tìm phần hoặc thao tác",
+      "empty": "Không tìm thấy.",
+      "nav": "di chuyển",
+      "select": "mở",
+      "gGo": "Đi tới",
+      "gAct": "Thao tác",
+      "lang": "Chuyển sang tiếng Anh"
+    },
+    "cta": {
+      "signin": "Đăng nhập",
+      "apply": "Ứng tuyển ngay",
+      "home": "Về trang chủ"
+    },
+    "menu": {
+      "open": "Mở menu",
+      "close": "Đóng menu"
+    },
+    "hero": {
+      "open": "Đang mở đơn ứng tuyển cho học kỳ này",
+      "closed": "Hiện đã đóng đơn ứng tuyển",
+      "title": "Tìm chỗ đứng của bạn tại NCT.",
+      "sub": "Ứng tuyển vào ban Tech, HR hoặc Marcom chỉ với một biểu mẫu. Kết quả mỗi vòng được gửi qua email."
+    },
+    "how": {
+      "s1P": "Điền một biểu mẫu và xác nhận email sinh viên bằng mã.",
+      "s2P": "Mỗi ban bạn chọn sẽ xét CV của bạn một cách độc lập.",
+      "note": "Kết quả được gửi qua email vào ngày công bố của mỗi vòng.",
+      "title": "Từ biểu mẫu đến buổi gặp đầu tiên.",
+      "rail": "Các bước",
+      "s1T": "Ứng tuyển",
+      "s2T": "Xét CV",
+      "s3T": "Phỏng vấn",
+      "s4T": "Chào mừng",
+      "s3P": "Qua vòng CV, bạn nhận được đường dẫn để đặt lịch phỏng vấn trực tiếp.",
+      "s4P": "Tài khoản của bạn được tạo và thông tin buổi gặp đầu tiên được gửi qua email."
+    },
+    "closed": {
+      "note": "Hãy quay lại khi vòng tuyển thành viên tiếp theo mở."
+    },
+    "stat": {
+      "label": "Tóm tắt nhanh",
+      "depts": "ban",
+      "pos": "vị trí",
+      "cv": "dung lượng CV tối đa",
+      "days": "ngày giữ đăng nhập"
+    },
+    "vm": {
+      "aria": "Xây dựng, thiết kế, ra mắt, học hỏi, dẫn dắt, cùng nhau",
+      "w1": "Xây dựng",
+      "w2": "Thiết kế",
+      "w3": "Ra mắt",
+      "w4": "Học hỏi",
+      "w5": "Dẫn dắt",
+      "w6": "Cùng nhau"
+    },
+    "dept": {
+      "title": "Ba ban. Sáu vị trí.",
+      "marcom": "Kể câu chuyện của CLB bằng chữ, hình ảnh và video.",
+      "marcomPositions": "Các vị trí của ban Marcom",
+      "portfolio": "Ứng viên Graphic Designer nộp thêm portfolio.",
+      "tech": "Làm dự án theo nhóm cùng Project Lead, tổ chức workshop và đưa code lên GitHub.",
+      "techB1": "Một dự án có Project Lead và một nhóm",
+      "techB2": "Nhiệm vụ có hạn chót và bước duyệt",
+      "techB3": "Hoạt động GitHub hiển thị trên trang dự án",
+      "position": "Vị trí:",
+      "hr": "Chăm lo cho thành viên và giữ CLB vận hành qua từng học kỳ."
+    },
+    "alt": {
+      "marcom": "Ảnh tạm cho công việc của ban Marcom",
+      "tech": "Ảnh tạm cho nhóm ban Tech",
+      "hr": "Ảnh tạm cho ban HR"
+    },
+    "sem": {
+      "title": "Một học kỳ ở ban Tech.",
+      "t1": "Buổi gặp đầu tiên",
+      "p1": "Thành viên mới nhận ngày, giờ, phòng và chương trình buổi họp qua email.",
+      "t2": "Kick-start meeting",
+      "p2": "Các dự án của học kỳ bắt đầu chạy.",
+      "t3": "Workshop",
+      "p3": "Tham gia workshop hoặc đề xuất workshop của riêng bạn.",
+      "t4": "Midterm showcase",
+      "p4": "Trình bày tiến độ và gặp mentor của bạn.",
+      "t5": "Demo day",
+      "p5": "Giới thiệu sản phẩm nhóm bạn đã làm."
+    },
+    "prep": {
+      "title": "Chuẩn bị sẵn những thứ sau.",
+      "sub": "Có sẵn những thứ này, bạn sẽ điền biểu mẫu nhanh hơn.",
+      "emailT": "Email sinh viên RMIT",
+      "emailP": "Một mã dùng một lần sẽ xác nhận email này là của bạn.",
+      "cvT": "CV dạng PDF",
+      "cvP": "Một tệp, tối đa 10 MB.",
+      "choiceT": "Hai lựa chọn của bạn",
+      "choiceP": "Một vị trí ưu tiên và, nếu muốn, thêm một vị trí thứ hai.",
+      "portfolioT": "Portfolio",
+      "portfolioP": "Chỉ dành cho ứng viên Graphic Designer."
+    },
+    "members": {
+      "title": "Một nơi cho thành viên.",
+      "sub": "Đăng nhập bằng email RMIT và mã một lần.",
+      "feeT": "Phí thành viên",
+      "feeP": "Đóng phí bằng cách quét mã QR sau khi đăng nhập.",
+      "tasksT": "Dự án và nhiệm vụ",
+      "tasksP": "Xem nhiệm vụ và hạn chót của nhóm bạn.",
+      "workshopsT": "Workshop",
+      "workshopsP": "Xem các workshop sắp tới và đề xuất workshop của riêng bạn."
+    },
+    "data": {
+      "title": "Dữ liệu của bạn",
+      "p": "Chỉ các trưởng ban xét hồ sơ của bạn và ban điều hành CLB mới xem được hồ sơ. Nếu bạn không được chọn, CLB sẽ xóa hồ sơ."
+    },
+    "footer": {
+      "privacy": "Chính sách bảo mật",
+      "top": "NEO Culture Tech, về đầu trang",
+      "note": "Ảnh chỉ là ảnh minh họa tạm thời."
+    },
+    "shd": {
+      "kicker": "Một workspace",
+      "title": "Mọi hoạt động của câu lạc bộ, ở cùng một nơi."
+    },
+    "faq": {
+      "title": "Câu hỏi thường gặp.",
+      "q1": "Tôi có thể ứng tuyển vào hai ban không?",
+      "a1": "Có. Chọn một vị trí ưu tiên và, nếu muốn, thêm một vị trí thứ hai. Mỗi ban quyết định độc lập, và bạn chỉ tiếp tục với các ban đã duyệt bạn.",
+      "q2": "CV của tôi cần ở định dạng nào?",
+      "a2": "Một tệp PDF, tối đa 10 MB.",
+      "q3": "Tôi đặt lịch phỏng vấn thế nào?",
+      "a3": "Nếu bạn qua vòng CV, email kết quả sẽ có đường dẫn để đặt lịch với ban đó.",
+      "q4": "Khi nào tôi nhận được kết quả?",
+      "a4": "Qua email, vào ngày công bố kết quả của mỗi vòng.",
+      "q5": "Vì sao tôi cần mã để ứng tuyển?",
+      "a5": "Mã xác nhận email là của bạn và giúp loại thư rác khỏi quá trình xét duyệt.",
+      "q6": "Tôi là thành viên. Đăng nhập thế nào?",
+      "a6": "Dùng email RMIT và mã một lần được gửi đến email đó. Bạn giữ đăng nhập trong 3 ngày."
+    },
+    "closing": {
+      "open": "Bước đầu tiên chỉ là một biểu mẫu.",
+      "closed": "Hiện chưa mở đơn ứng tuyển."
+    },
+    "dots": {
+      "label": "Các phần của trang",
+      "top": "Đầu trang"
+    },
+    "theme": {
+      "toDark": "Chuyển sang giao diện tối",
+      "toLight": "Chuyển sang giao diện sáng"
+    },
+    "pages": {
+      "title": "NEO Culture Tech | Internal Workspace",
+      "description": "Ứng tuyển vào NEO Culture Tech hoặc đăng nhập vào Internal Workspace của câu lạc bộ.",
+      "signInTitle": "Đăng nhập | NEO Culture Tech",
+      "signInDescription": "Đăng nhập vào Internal Workspace bằng email sinh viên RMIT và mã dùng một lần.",
+      "signInNote": "Chỉ thành viên, trưởng ban và Admin hiện tại có tài khoản.",
+      "privacyTitle": "Chính sách bảo mật | NEO Culture Tech",
+      "privacyDescription": "Chính sách bảo mật của Internal Workspace NEO Culture Tech đang được soạn.",
+      "privacyHeading": "Chính sách bảo mật",
+      "privacyBody": "Câu lạc bộ đang soạn thông báo này. Nội dung sẽ được đăng trên trang này."
+    }
   }
 }

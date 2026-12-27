@@ -1,0 +1,92 @@
+/* What the app needs on top of the source's rules. */
+
+/* Jumps leave room for the header. The page scrolls on <html>, which only the landing page itself may change. */
+html:has(.landing[data-page="home"]) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing[data-page="home"]) {
+    scroll-behavior: auto;
+  }
+}
+
+/* Icons are inline SVG here and a web font in the source: the same box, one em square. */
+:where(.landing i.ph) {
+  display: inline-block;
+  font-style: normal;
+  line-height: 1;
+}
+:where(.landing i.ph) svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+/* Registration not known yet, or the request failed: no "open", no "closed", and the way to the form stays. */
+.landing[data-registration="unknown"] .when-closed {
+  display: none !important;
+}
+.landing[data-registration="unknown"] .pill-wrap {
+  visibility: hidden;
+}
+
+/* The open strip's text keeps one width while the strip grows (the source measures this with a script). */
+@media (min-width: 861px) {
+  .landing .strips {
+    container-type: inline-size;
+    --open-w: calc((100cqw - 1.5rem) * 3.4 / 5.4 - 3rem);
+  }
+}
+
+/* Sign-in and privacy: one short page between the header and the footer. */
+.landing .single-page {
+  min-height: 70vh;
+  padding-block: calc(var(--header-h) + 4rem) 5rem;
+}
+.landing .single-page h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.landing .single-page p + p {
+  margin-top: 1.5rem;
+}
+.landing .sign-in {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+}
+.landing .sign-in form {
+  width: min(100%, 28rem);
+  padding: 2rem;
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.landing .sign-in form h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.landing .sign-in form label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.landing .sign-in form [role="alert"] {
+  color: var(--destructive);
+}
+.landing .sign-in > p {
+  max-width: 28rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* The section names are longer than the source's page names: on small laptops the logo stands without its text. */
+@media (min-width: 961px) and (max-width: 1099px) {
+  .landing .bar .brand-text { display: none; }
+}

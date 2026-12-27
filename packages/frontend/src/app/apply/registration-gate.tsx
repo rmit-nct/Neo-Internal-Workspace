@@ -2,18 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { z } from "zod";
-import { ApiError, apiGet } from "@/shared/lib/api";
-import { formatDate, toVietnamDay } from "@/shared/lib/format";
+import { ApiError } from "@/shared/lib/api";
+import { formatDate } from "@/shared/lib/format";
+import { getRegistration, type Registration } from "@/shared/lib/registration";
 import styles from "./form.module.css";
 
-const semesterSchema = z.object({
-  starts: z.string().nullable(),
-  ends: z.string().nullable(),
-  opened: z.boolean(),
-  accepting: z.boolean(),
-});
-type State = "checking" | "failed" | "busy" | z.output<typeof semesterSchema>;
+type State = "checking" | "failed" | "busy" | Registration;
 
 /**
  * Shows the form only while registration is open. It asks once, when the page opens: if registration closes while
@@ -25,7 +19,7 @@ export function RegistrationGate({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>("checking");
 
   const check = useCallback((signal?: AbortSignal) => {
-    apiGet("/semester", semesterSchema, signal).then(setState, (error: unknown) => {
+    getRegistration(signal).then(setState, (error: unknown) => {
       if (!signal?.aborted) setState(error instanceof ApiError && error.failure === "rateLimited" ? "busy" : "failed");
     });
   }, []);
@@ -56,21 +50,17 @@ export function RegistrationGate({ children }: { children: React.ReactNode }) {
         </button>
       </Notice>
     );
-  if (state.accepting) return children;
-
-  const { starts, ends, opened } = state;
-  const today = toVietnamDay(new Date().toISOString());
-  // "Not open yet" only when it opens by itself on that day. A semester that is switched off is closed.
-  if (opened && starts && ends && today < starts)
+  if (state.phase === "open") return children;
+  if (state.phase === "upcoming")
     return (
       <Notice title={t("upcomingTitle")}>
-        <p>{t("upcoming", { starts: formatDate(starts, locale), ends: formatDate(ends, locale) })}</p>
+        <p>{t("upcoming", { starts: formatDate(state.starts, locale), ends: formatDate(state.ends, locale) })}</p>
       </Notice>
     );
   return (
     <Notice title={t("closedTitle")}>
       <p>
-        {t("closed")} {ends && today > ends && t("ended", { ends: formatDate(ends, locale) })}
+        {t("closed")} {state.ended && t("ended", { ends: formatDate(state.ended, locale) })}
       </p>
     </Notice>
   );

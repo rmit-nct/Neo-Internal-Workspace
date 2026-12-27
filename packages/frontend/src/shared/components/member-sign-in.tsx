@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
-export function MemberSignIn() {
+/** `onSignedIn` runs after the code is accepted. Without it the page reloads and shows its own content. */
+export function MemberSignIn({ onSignedIn }: { onSignedIn?: () => void } = {}) {
   const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -23,7 +24,7 @@ export function MemberSignIn() {
         body: JSON.stringify(sent ? { email, code } : { email }),
       });
       if (!response.ok) setError(t(response.status === 429 ? "limited" : "error"));
-      else if (sent) window.location.reload();
+      else if (sent) { if (onSignedIn) onSignedIn(); else window.location.reload(); }
       else setSent(true);
     } catch { setError(t("error")); }
     finally { setBusy(false); }

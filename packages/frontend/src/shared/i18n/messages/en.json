@@ -979,5 +979,182 @@
     },
     "room": "Room: <b>{room}</b>",
     "confirmed": "Confirmed. We sent you an email with this time and this room."
+  },
+  "landing": {
+    "skip": "Skip to content",
+    "nav": {
+      "label": "Main",
+      "departments": "Departments",
+      "how": "How it works",
+      "members": "For members",
+      "faq": "FAQ",
+      "hide": "Hide navigation",
+      "show": "Show navigation",
+      "prepare": "Before you apply"
+    },
+    "lang": {
+      "label": "Language"
+    },
+    "cmd": {
+      "open": "Open command menu",
+      "label": "Command menu",
+      "placeholder": "Search sections and actions",
+      "empty": "Nothing found.",
+      "nav": "move",
+      "select": "open",
+      "gGo": "Go to",
+      "gAct": "Actions",
+      "lang": "Switch to Vietnamese (Tiếng Việt)"
+    },
+    "cta": {
+      "signin": "Sign in",
+      "apply": "Apply now",
+      "home": "Back to the home page"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "hero": {
+      "open": "Applications are open this semester",
+      "closed": "Applications are closed",
+      "title": "Find your place at NCT.",
+      "sub": "Apply to Tech, HR or Marcom in one form. You get the result by email after every round."
+    },
+    "how": {
+      "s1P": "Fill in one form and confirm your student email with a code.",
+      "s2P": "Each department you chose reviews your CV on its own.",
+      "note": "Results go out by email on the result date of each round.",
+      "title": "From form to first meeting.",
+      "rail": "Steps",
+      "s1T": "Apply",
+      "s2T": "CV review",
+      "s3T": "Interview",
+      "s4T": "Welcome",
+      "s3P": "Pass the CV round and you get a link to book a face-to-face interview.",
+      "s4P": "Your account is created and the first-meeting details arrive by email."
+    },
+    "closed": {
+      "note": "Check back when the next recruitment round opens."
+    },
+    "stat": {
+      "label": "At a glance",
+      "depts": "departments",
+      "pos": "positions",
+      "cv": "largest CV file",
+      "days": "days you stay signed in"
+    },
+    "vm": {
+      "aria": "Build, design, ship, learn, lead, together",
+      "w1": "Build",
+      "w2": "Design",
+      "w3": "Ship",
+      "w4": "Learn",
+      "w5": "Lead",
+      "w6": "Together"
+    },
+    "dept": {
+      "title": "Three departments. Six positions.",
+      "marcom": "Tell the club’s story in words, images and video.",
+      "marcomPositions": "Marcom positions",
+      "portfolio": "Graphic Designer applicants also add a portfolio.",
+      "tech": "Build projects in teams with a Project Lead, run workshops and ship your code on GitHub.",
+      "techB1": "A project with a Project Lead and a team",
+      "techB2": "Tasks with deadlines and a review step",
+      "techB3": "Your GitHub activity on the project page",
+      "position": "Position:",
+      "hr": "Look after members and keep the club running from one semester to the next."
+    },
+    "alt": {
+      "marcom": "Placeholder photo for Marcom work",
+      "tech": "Placeholder photo for the Tech team",
+      "hr": "Placeholder photo for HR"
+    },
+    "sem": {
+      "title": "A semester in Tech.",
+      "t1": "First meeting",
+      "p1": "New members get the date, time, room and agenda by email.",
+      "t2": "Kick-start meeting",
+      "p2": "The semester’s projects get going.",
+      "t3": "Workshops",
+      "p3": "Join workshops, or propose your own.",
+      "t4": "Midterm showcase",
+      "p4": "Show your progress and meet your mentor.",
+      "t5": "Demo day",
+      "p5": "Present what your team built."
+    },
+    "prep": {
+      "title": "Have these ready.",
+      "sub": "The form goes quicker with these at hand.",
+      "emailT": "Your RMIT student email",
+      "emailP": "A one-time code confirms it is yours.",
+      "cvT": "Your CV as a PDF",
+      "cvP": "One file, up to 10 MB.",
+      "choiceT": "Your two choices",
+      "choiceP": "A first position and, if you like, a second one.",
+      "portfolioT": "A portfolio",
+      "portfolioP": "Only for Graphic Designer applicants."
+    },
+    "members": {
+      "title": "One place for members.",
+      "sub": "Sign in with your RMIT email and a one-time code.",
+      "feeT": "Member fee",
+      "feeP": "Pay by scanning a QR code after you sign in.",
+      "tasksT": "Projects and tasks",
+      "tasksP": "See your team’s tasks and deadlines.",
+      "workshopsT": "Workshops",
+      "workshopsP": "Find upcoming workshops and propose your own."
+    },
+    "data": {
+      "title": "Your data",
+      "p": "Only the managers who review your application and the club’s executive team can see it. If you are not selected, the club deletes it."
+    },
+    "footer": {
+      "privacy": "Privacy notice",
+      "top": "NEO Culture Tech, back to top",
+      "note": "Photos are placeholders."
+    },
+    "shd": {
+      "kicker": "One workspace",
+      "title": "Everything the club does, in one place."
+    },
+    "faq": {
+      "title": "Common questions.",
+      "q1": "Can I apply to two departments?",
+      "a1": "Yes. Pick a first choice and, if you like, a second one. Each department decides on its own, and you continue only with the departments that approve you.",
+      "q2": "What file should my CV be?",
+      "a2": "A PDF of up to 10 MB.",
+      "q3": "How do I book my interview?",
+      "a3": "If you pass the CV round, the result email includes a link to book a slot with that department.",
+      "q4": "When will I hear back?",
+      "a4": "By email, on the result date set for each round.",
+      "q5": "Why do I need a code to apply?",
+      "a5": "The code confirms the email is yours and keeps spam out of the review.",
+      "q6": "I am a member. How do I sign in?",
+      "a6": "Use your RMIT email and the one-time code sent to that inbox. You stay signed in for 3 days."
+    },
+    "closing": {
+      "open": "Your first step is one form.",
+      "closed": "Applications are closed for now."
+    },
+    "dots": {
+      "label": "Page sections",
+      "top": "Top"
+    },
+    "theme": {
+      "toDark": "Switch to dark theme",
+      "toLight": "Switch to light theme"
+    },
+    "pages": {
+      "title": "NEO Culture Tech | Internal Workspace",
+      "description": "Apply to NEO Culture Tech or sign in to the club’s Internal Workspace.",
+      "signInTitle": "Sign in | NEO Culture Tech",
+      "signInDescription": "Sign in to the Internal Workspace with your RMIT student email and a one-time code.",
+      "signInNote": "Only existing members, department heads and Admin have an account.",
+      "privacyTitle": "Privacy notice | NEO Culture Tech",
+      "privacyDescription": "The privacy notice of the NEO Culture Tech Internal Workspace is being written.",
+      "privacyHeading": "Privacy notice",
+      "privacyBody": "The club is still writing this notice. It will be published on this page."
+    }
   }
 }
