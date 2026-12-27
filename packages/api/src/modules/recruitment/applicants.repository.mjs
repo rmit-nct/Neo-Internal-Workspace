@@ -81,7 +81,7 @@ export function lockApplications(sql, semesterId) {
   return sql("SELECT id FROM niw_private.applications WHERE term=$1 ORDER BY id FOR UPDATE", [semesterId]);
 }
 
-/** Deletes these applications for good, and returns their ids. Their decisions and result emails go too (ON DELETE CASCADE). */
+/** Deletes these applications for good, and returns their ids. Their decisions, result emails and interview bookings go too (ON DELETE CASCADE). */
 export function deleteApplications(sql, semesterId, ids) {
   return sql("DELETE FROM niw_private.applications WHERE term=$1 AND id = ANY($2::uuid[]) RETURNING id", [semesterId, ids]);
 }

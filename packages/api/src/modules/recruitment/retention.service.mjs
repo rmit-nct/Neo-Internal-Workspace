@@ -7,8 +7,12 @@
 //  - undecided             every application is decided in each round it takes part in
 //  - resultsNotSent        every result email of both rounds was started ...
 //  - emailsUnconfirmed     ... and is confirmed as sent (see release.service.mjs)
+//
+// Their interview bookings are deleted with them. The slot stays in the schedule and is free again, without
+// its note, because a note can be about the person.
 
 import { reject } from "../../shared/http-error.mjs";
+import { clearNotesOf } from "../interviews/interviews.repository.mjs";
 import { findCurrentSemester, findToday, lockCurrentSemester } from "../semesters/semesters.repository.mjs";
 import { deleteApplications, deleteCodes, lockApplications } from "./applicants.repository.mjs";
 import { ROUNDS } from "./rounds.mjs";
@@ -35,6 +39,7 @@ export function deleteRejected({ withTransaction, depts }, expected) {
     if (eligible.length !== expected)
       reject(`The number of applicants to delete is now ${eligible.length}, not ${expected}. Nothing was deleted.`, 409);
 
+    await clearNotesOf(sql, eligible.map((p) => p.id)); // first, while their bookings still exist
     const deleted = await deleteApplications(sql, semester.id, eligible.map((p) => p.id));
     if (deleted.length !== expected) throw Error("Deleted another number of applications than expected."); // undoes it
     await deleteCodes(sql, eligible.map((p) => p.email));

@@ -1,9 +1,10 @@
 // Reading and changing the settings of the current semester.
 
 import { reject } from "../../shared/http-error.mjs";
+import { findSlotRange } from "../interviews/interviews.repository.mjs";
 import { listStartedRounds } from "../recruitment/results.repository.mjs";
 import { findCurrentSemester, lockCurrentSemester, updateSemester } from "./semesters.repository.mjs";
-import { checkResultOrder, checkSemester } from "./semesters.rules.mjs";
+import { checkResultOrder, checkSemester, checkSlotDates } from "./semesters.rules.mjs";
 
 const NO_SEMESTER = "No current semester.";
 
@@ -18,7 +19,7 @@ export function changeSemester(context, changes) {
 
 /**
  * The older results address. It never compared the CV result date with the registration dates, and its
- * clients rely on that, so it checks only the order of the two results. Use changeSemester in new code.
+ * clients rely on that, so of the settings it checks only the order of the two results. Use changeSemester in new code.
  */
 export function changeResultSettings(context, changes) {
   return change(context, changes, checkResultOrder);
@@ -31,6 +32,7 @@ function change({ withTransaction }, changes, check) {
     const next = merge(current, changes);
     await checkStartedRounds(sql, current, next);
     check(next);
+    checkSlotDates(next, await findSlotRange(sql, current.id));
     return updateSemester(sql, next);
   });
 }

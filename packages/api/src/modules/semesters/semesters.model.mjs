@@ -12,6 +12,7 @@
  * @property {string} ends        the last day of registration, which still counts
  * @property {boolean} opened     Admin's switch: registration needs this and a day from starts to ends
  * @property {Date | null} cvResultAt
+ * @property {Date | null} slotDeadlineAt     until then applicants choose and change their interview slot
  * @property {Date | null} interviewResultAt
  * @property {Partial<Record<Department, string>>} bookingLinks
  * @property {{kickstartAt: Date | null, midtermShowcaseAt: Date | null, demoDayAt: Date | null}} milestones

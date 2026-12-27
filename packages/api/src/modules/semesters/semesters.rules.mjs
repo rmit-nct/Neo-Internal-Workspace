@@ -12,7 +12,20 @@ export function checkResultOrder({ cvResultAt, interviewResultAt }) {
     reject("The interview result date (interviewResultAt) cannot be before the CV result date (cvResultAt).");
 }
 
-/** Every rule, for a whole semester as it would be saved. */
+/**
+ * The interviews: CV results, then the sign-up deadline, then the first slot, and the interview results
+ * after the last slot. `firstStart` and `lastEnd` come from findSlotRange, and are null without slots.
+ */
+export function checkSlotDates({ cvResultAt, slotDeadlineAt, interviewResultAt }, { firstStart, lastEnd }) {
+  if (slotDeadlineAt && cvResultAt && time(slotDeadlineAt) <= time(cvResultAt))
+    reject("The slot sign-up deadline (slotDeadlineAt) must be after the CV result date (cvResultAt).");
+  if (slotDeadlineAt && firstStart && time(slotDeadlineAt) >= time(firstStart))
+    reject("The slot sign-up deadline (slotDeadlineAt) must be before the first interview slot.");
+  if (interviewResultAt && lastEnd && time(interviewResultAt) < time(lastEnd))
+    reject("The interview result date (interviewResultAt) cannot be before the last interview slot is over.");
+}
+
+/** Every rule between the settings themselves, for a whole semester as it would be saved. */
 export function checkSemester(semester) {
   const { starts, ends, cvResultAt, milestones } = semester;
   // Days are written year first, so comparing the text compares the days.

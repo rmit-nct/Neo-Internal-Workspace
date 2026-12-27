@@ -49,7 +49,7 @@ test("migration 007 keeps the data of a database at 006", async () => {
     const now = await openDatabase();
     const later = await read(now.db);
     await now.close();
-    const added = { kickstart_at: null, midterm_showcase_at: null, demo_day_at: null, first_meeting: {} };
+    const added = { kickstart_at: null, midterm_showcase_at: null, demo_day_at: null, first_meeting: {}, slot_deadline_at: null };
     assert.deepEqual(later, { ...earlier, semester: [{ ...earlier.semester[0], ...added }] });
   } finally {
     await rm(dir, { recursive: true, force: true, maxRetries: 3 });

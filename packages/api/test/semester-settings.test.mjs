@@ -26,6 +26,7 @@ const SAVED = {
   ends: "2027-01-10",
   opened: true,
   cvResultAt: "2027-01-15T02:00:00.000Z",
+  slotDeadlineAt: null,
   interviewResultAt: "2027-01-25T02:00:00.000Z",
   bookingLinks: { tech: "https://example.org/tech", hr: "https://example.org/hr" },
   milestones: {

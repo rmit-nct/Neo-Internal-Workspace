@@ -11,3 +11,6 @@ export const endOfDay = (day) => new Date(startOfDay(day).getTime() + 24 * HOUR)
 
 /** The day on the calendar in Vietnam at this moment, such as "2027-01-05". */
 export const dayOf = (instant) => new Date(new Date(instant).getTime() + 7 * HOUR).toISOString().slice(0, 10);
+
+/** The time on the clock in Vietnam at this moment, such as "09:30". */
+export const clockOf = (instant) => new Date(new Date(instant).getTime() + 7 * HOUR).toISOString().slice(11, 16);

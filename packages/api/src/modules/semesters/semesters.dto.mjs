@@ -84,6 +84,7 @@ const SETTINGS = {
   opened: yesOrNo,
   semesterStart: (name, value) => (value === null ? null : day(name, value)),
   cvResultAt: instant,
+  slotDeadlineAt: instant,
   interviewResultAt: instant,
   bookingLinks: (name, value) =>
     value === null ? Object.fromEntries(DEPARTMENTS.map((d) => [d, null])) : bookingLinks(name, value),
