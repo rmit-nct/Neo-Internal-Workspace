@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ApiError } from "@/shared/lib/api";
 import {
-  fieldsNamedIn, sectionOf, sections, type Errors, type FieldError, type SectionName, type Values,
+  fieldsNamedIn, refusalCode, sectionOf, sections, type Errors, type FieldError, type SectionName, type Values,
 } from "../models/settings-form";
 import type { Semester } from "../models/semester";
 import { saveSemester } from "../services/admin-service";
@@ -115,7 +115,7 @@ export function useSectionForm(
       // exactly what does not fit; `refused` covers a rule that only the server knows.
       const elsewhere = named.map((field) => sectionOf(field, semester)).find((other) => other && other !== name);
       if (mine.length) {
-        setRefused(Object.fromEntries(mine.slice(0, 1).map((field) => [field, { code: "refused" as const }])));
+        setRefused(Object.fromEntries(mine.slice(0, 1).map((field) => [field, { code: refusalCode(error.serverMessage) }])));
         setMessage({ code: "checkFields", count: 1 });
         focusField(name, mine[0]);
       } else setMessage(elsewhere ? { code: "otherSection", section: elsewhere } : { code: "refused" });

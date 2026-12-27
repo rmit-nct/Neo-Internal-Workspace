@@ -18,6 +18,7 @@
   margin: 1rem 0;
 }
 .wrap fieldset {
+  min-width: 0;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -33,6 +34,7 @@
 }
 .wrap label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.4rem;
 }

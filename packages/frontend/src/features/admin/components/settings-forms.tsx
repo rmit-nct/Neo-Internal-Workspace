@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useSectionForm, type SectionForm } from "../hooks/use-section-form";
-import { departments } from "../models/department";
 import type { ResultDate } from "../models/locked-dates";
 import type { SectionName } from "../models/settings-form";
 import type { Semester } from "../models/semester";
-import { DayField, LockedMoment, LongTextField, MomentField, SwitchField, TextField } from "./fields";
+import { DayField, LockedMoment, MomentField, SwitchField } from "./fields";
 import { SettingsSection } from "./settings-section";
 
-// The five sections of the settings page that have fields, in order.
+// The two sections of the settings page that have fields, in order.
 
 export type SettingsFormsProps = {
   semester: Semester;
@@ -34,9 +34,6 @@ export function SettingsForms(props: SettingsFormsProps) {
     <>
       <RegistrationForm {...props} />
       <ResultsForm {...props} />
-      <LinksForm {...props} />
-      <MilestonesForm {...props} />
-      <MeetingForm {...props} />
     </>
   );
 }
@@ -50,55 +47,30 @@ function RegistrationForm(props: SettingsFormsProps) {
       <SwitchField form={form} field="opened" help={t(switchedOff ? "openedOff" : "opened")} />
       <DayField form={form} field="starts" />
       <DayField form={form} field="ends" help={t("ends")} />
-      <DayField form={form} field="semesterStart" />
     </SettingsSection>
   );
 }
 
+/** In the order they happen: CV results, choosing a slot, interview results. */
 function ResultsForm(props: SettingsFormsProps) {
+  const t = useTranslations("admin.settings");
   const form = useForm("results", props);
+  const locked = (field: string) => props.locked.some((name) => name === field);
   return (
     <SettingsSection form={form}>
-      {(["cvResultAt", "interviewResultAt"] as const).map((field) =>
-        props.locked.includes(field) ? (
+      {["cvResultAt", "slotDeadlineAt", "interviewResultAt"].map((field) =>
+        locked(field) ? (
           <LockedMoment key={field} form={form} field={field} />
         ) : (
-          <MomentField key={field} form={form} field={field} />
+          <MomentField key={field} form={form} field={field} help={t(`help.${field}`)} />
         ),
       )}
-    </SettingsSection>
-  );
-}
-
-function LinksForm(props: SettingsFormsProps) {
-  const form = useForm("links", props);
-  return (
-    <SettingsSection form={form}>
-      {departments.map((department) => (
-        <TextField key={department} form={form} field={department} type="url" />
-      ))}
-    </SettingsSection>
-  );
-}
-
-function MilestonesForm(props: SettingsFormsProps) {
-  const form = useForm("milestones", props);
-  return (
-    <SettingsSection form={form}>
-      <MomentField form={form} field="kickstartAt" />
-      <MomentField form={form} field="midtermShowcaseAt" />
-      <MomentField form={form} field="demoDayAt" />
-    </SettingsSection>
-  );
-}
-
-function MeetingForm(props: SettingsFormsProps) {
-  const form = useForm("meeting", props);
-  return (
-    <SettingsSection form={form}>
-      <MomentField form={form} field="at" />
-      <TextField form={form} field="room" />
-      <LongTextField form={form} field="agenda" />
+      <p>
+        {t("emailTexts")}{" "}
+        <Link href="/admin/emails" className="font-medium text-link underline underline-offset-4">
+          {t("emailTextsLink")}
+        </Link>
+      </p>
     </SettingsSection>
   );
 }

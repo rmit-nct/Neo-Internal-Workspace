@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { SectionName } from "../models/settings-form";
 
-const names = ["registration", "results", "links", "milestones", "meeting", "retention"] as const;
+const names = ["registration", "results", "retention"] as const;
 
 /** Jumps to a section, from 1024px up. It also says which sections still have to be saved. */
 export function SectionList({ unsaved }: { unsaved: SectionName[] }) {

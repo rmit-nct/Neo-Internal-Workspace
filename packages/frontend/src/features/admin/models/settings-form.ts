@@ -1,8 +1,7 @@
 import { endOfVietnamDay, fromVietnamInput, toVietnamInput } from "@/shared/lib/vietnam-time";
-import { departments } from "./department";
 import type { Semester, SemesterChange } from "./semester";
 
-// The five sections of the settings page, as pure functions: what the fields show, what is wrong with them,
+// The two sections of the settings page that have dates, as pure functions: what the fields show, what is wrong with them,
 // and what a save sends. The checks repeat the server's rules (packages/api/src/modules/semesters) so a mistake
 // shows before saving. The server checks everything again.
 //
@@ -10,13 +9,14 @@ import type { Semester, SemesterChange } from "./semester";
 // time, the registration switch is "true" or "false", and an empty field is "".
 
 export type Values = Record<string, string>;
-export type SectionName = "registration" | "results" | "links" | "milestones" | "meeting";
+export type SectionName = "registration" | "results";
 
 export type FieldErrorCode =
-  | "required" | "incomplete" | "dateMissing" | "timeMissing" | "year" | "notBefore" | "notAfter"
-  | "endsAfterCvResult" | "cvBeforeRegistrationEnds" | "link" | "tooLong" | "refused";
-/** `other` is the field this one does not fit with, `date` is that field's day or moment, `max` a length. */
-export type FieldError = { code: FieldErrorCode; other?: string; date?: string; max?: number };
+  | "required" | "incomplete" | "dateMissing" | "timeMissing" | "year" | "notBefore" | "notAfter" | "mustBeAfter"
+  | "mustBeBefore" | "endsAfterCvResult" | "cvBeforeRegistrationEnds" | "deadlineAfterFirstSlot" | "resultBeforeLastSlot"
+  | "refused";
+/** `other` is the field this one does not fit with, and `date` is that field's day or moment. */
+export type FieldError = { code: FieldErrorCode; other?: string; date?: string };
 export type Errors = Record<string, FieldError>;
 
 type Section = {
@@ -64,31 +64,26 @@ function checkMoments(values: Values): Errors {
 }
 
 /**
- * Moments that must follow each other. Empty and wrong ones are skipped. The error goes to the field that was
- * just changed, because that is where the person is looking.
+ * Two moments where the second follows the first. The same moment is fine, unless `strict`. Empty and wrong ones are
+ * skipped. The error goes to the field that was just changed, because that is where the person is looking.
  */
-function checkOrder(keys: string[], values: Values, saved: Values, errors: Errors) {
-  const inOrder = keys.filter((key) => values[key] && !errors[key]);
-  for (let i = 1; i < inOrder.length; i++) {
-    const [first, second] = [inOrder[i - 1], inOrder[i]];
-    if (milliseconds(values[first]) <= milliseconds(values[second])) continue;
-    const onlyFirstChanged = values[first] !== saved[first] && values[second] === saved[second];
-    if (onlyFirstChanged) errors[first] = { code: "notAfter", other: second, date: fromVietnamInput(values[second]) };
-    else errors[second] = { code: "notBefore", other: first, date: fromVietnamInput(values[first]) };
-  }
-}
-
-function isBookingLink(value: string): boolean {
-  return URL.canParse(value) && new URL(value).protocol === "https:" && value.length <= 500;
+function checkOrder([first, second]: [string, string], strict: boolean, values: Values, saved: Values, errors: Errors) {
+  if (!values[first] || !values[second] || errors[first] || errors[second]) return;
+  const gap = milliseconds(values[second]) - milliseconds(values[first]);
+  if (gap > 0 || (gap === 0 && !strict)) return;
+  const onlyFirstChanged = values[first] !== saved[first] && values[second] === saved[second];
+  if (onlyFirstChanged)
+    errors[first] = { code: strict ? "mustBeBefore" : "notAfter", other: second, date: fromVietnamInput(values[second]) };
+  else errors[second] = { code: strict ? "mustBeAfter" : "notBefore", other: first, date: fromVietnamInput(values[first]) };
 }
 
 export const sections: Record<SectionName, Section> = {
   registration: {
-    read: (s) => ({ starts: s.starts, ends: s.ends, opened: String(s.opened), semesterStart: s.semesterStart ?? "" }),
+    read: (s) => ({ starts: s.starts, ends: s.ends, opened: String(s.opened) }),
     check(values, semester) {
       const errors: Errors = {};
-      for (const key of ["starts", "ends", "semesterStart"]) {
-        const error = !values[key] && key !== "semesterStart" ? { code: "required" as const } : checkDay(values[key]);
+      for (const key of ["starts", "ends"]) {
+        const error = !values[key] ? { code: "required" as const } : checkDay(values[key]);
         if (error) errors[key] = error;
       }
       if (errors.starts || errors.ends) return errors;
@@ -101,71 +96,39 @@ export const sections: Record<SectionName, Section> = {
       }
       return errors;
     },
-    toChange: ({ opened, semesterStart, ...days }) => ({
-      ...days,
-      ...(opened !== undefined && { opened: opened === "true" }),
-      ...(semesterStart !== undefined && { semesterStart: semesterStart || null }),
-    }),
+    toChange: ({ opened, ...days }) => ({ ...days, ...(opened !== undefined && { opened: opened === "true" }) }),
   },
 
   results: {
-    read: (s) => ({ cvResultAt: toVietnamInput(s.cvResultAt), interviewResultAt: toVietnamInput(s.interviewResultAt) }),
+    read: (s) => ({
+      cvResultAt: toVietnamInput(s.cvResultAt),
+      slotDeadlineAt: toVietnamInput(s.slotDeadlineAt),
+      interviewResultAt: toVietnamInput(s.interviewResultAt),
+    }),
     check(values, semester) {
       const errors = checkMoments(values);
       if (values.cvResultAt && !errors.cvResultAt && milliseconds(values.cvResultAt) < endOfVietnamDay(semester.ends).getTime())
         errors.cvResultAt = { code: "cvBeforeRegistrationEnds", date: semester.ends };
-      checkOrder(["cvResultAt", "interviewResultAt"], values, sections.results.read(semester), errors);
+      const saved = sections.results.read(semester);
+      checkOrder(["cvResultAt", "slotDeadlineAt"], true, values, saved, errors);
+      checkOrder(["cvResultAt", "interviewResultAt"], false, values, saved, errors);
       return errors;
     },
     toChange: (changed) => mapValues(changed, momentOrNull),
   },
 
-  links: {
-    read: (s) => Object.fromEntries(departments.map((d) => [d, s.bookingLinks[d] ?? ""])),
-    check: (values) =>
-      Object.fromEntries(
-        Object.entries(values)
-          .filter(([, value]) => value.trim() && !isBookingLink(value.trim()))
-          .map(([key]) => [key, { code: "link" }]),
-      ),
-    toChange: (changed) => ({ bookingLinks: mapValues(changed, (value) => value.trim() || null) }),
-  },
-
-  milestones: {
-    read: (s) => ({
-      kickstartAt: toVietnamInput(s.milestones.kickstartAt),
-      midtermShowcaseAt: toVietnamInput(s.milestones.midtermShowcaseAt),
-      demoDayAt: toVietnamInput(s.milestones.demoDayAt),
-    }),
-    check(values, semester) {
-      const errors = checkMoments(values);
-      checkOrder(["kickstartAt", "midtermShowcaseAt", "demoDayAt"], values, sections.milestones.read(semester), errors);
-      return errors;
-    },
-    toChange: (changed) => ({ milestones: mapValues(changed, momentOrNull) }),
-  },
-
-  meeting: {
-    read: ({ firstMeeting }) => ({
-      at: toVietnamInput(firstMeeting.at),
-      room: firstMeeting.room ?? "",
-      agenda: firstMeeting.agenda ?? "",
-    }),
-    check(values) {
-      const errors = checkMoments({ at: values.at });
-      if (values.room.length > 200) errors.room = { code: "tooLong", max: 200 };
-      if (values.agenda.length > 2000) errors.agenda = { code: "tooLong", max: 2000 };
-      return errors;
-    },
-    toChange: ({ at, ...texts }) => ({
-      firstMeeting: { ...mapValues(texts, (value) => value.trim() || null), ...(at !== undefined && { at: momentOrNull(at) }) },
-    }),
-  },
 };
 
 /** Fields the server names in brackets, for example "The CV result date (cvResultAt) cannot be before ...". */
 export function fieldsNamedIn(serverMessage: string): string[] {
   return Array.from(serverMessage.matchAll(/\((\w+)\)/g), (match) => match[1]);
+}
+
+/** The rules about the interview slots are known to the server only. What it says about them, as an error for the field. */
+export function refusalCode(serverMessage: string): FieldErrorCode {
+  if (serverMessage.includes("before the first interview slot")) return "deadlineAfterFirstSlot";
+  if (serverMessage.includes("before the last interview slot")) return "resultBeforeLastSlot";
+  return "refused";
 }
 
 /** The section that holds a field, to say where a problem has to be fixed. */

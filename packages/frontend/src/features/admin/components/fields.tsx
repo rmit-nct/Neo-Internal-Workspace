@@ -7,7 +7,6 @@ import { cn } from "@/shared/lib/utils";
 import { fromVietnamInput } from "@/shared/lib/vietnam-time";
 import { Input } from "@/shared/ui/input";
 import { Switch } from "@/shared/ui/switch";
-import { Textarea } from "@/shared/ui/textarea";
 import { fieldId, type SectionForm } from "../hooks/use-section-form";
 import { INCOMPLETE, joinMoment, splitMoment, type FieldError } from "../models/settings-form";
 
@@ -75,7 +74,7 @@ function ErrorText({ id, error }: { id: string; error: FieldError }) {
   return (
     <p id={id} className="flex max-w-[70ch] items-start gap-1.5 text-sm text-destructive">
       <WarningCircle className="mt-0.5 size-4 shrink-0" weight="fill" aria-hidden />
-      <span>{t(`errors.${error.code}`, { date, other: error.other ? t(`fields.${error.other}`) : "", max: error.max ?? 0 })}</span>
+      <span>{t(`errors.${error.code}`, { date, other: error.other ? t(`fields.${error.other}`) : "" })}</span>
     </p>
   );
 }
@@ -152,38 +151,6 @@ export function MomentField(props: FieldProps) {
           <WrittenDate id={id} date={date} time={time} />
         </div>
       </div>
-    </Field>
-  );
-}
-
-export function TextField({ type = "text", ...props }: FieldProps & { type?: "text" | "url" }) {
-  const { form, field } = props;
-  return (
-    <Field {...props}>
-      <Input
-        {...describe(props)}
-        type={type}
-        spellCheck={type === "url" ? false : undefined}
-        value={form.values[field]}
-        onChange={(event) => form.change(field, event.target.value)}
-        onBlur={() => form.leave(field)}
-        className={control}
-      />
-    </Field>
-  );
-}
-
-export function LongTextField(props: FieldProps) {
-  const { form, field } = props;
-  return (
-    <Field {...props}>
-      <Textarea
-        {...describe(props)}
-        value={form.values[field]}
-        onChange={(event) => form.change(field, event.target.value)}
-        onBlur={() => form.leave(field)}
-        className="text-md md:text-base"
-      />
     </Field>
   );
 }

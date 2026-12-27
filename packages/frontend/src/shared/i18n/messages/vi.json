@@ -14,7 +14,8 @@
     "title": "NCT Workspace",
     "applicantsTitle": "Ứng viên | NCT Workspace",
     "overviewTitle": "Tổng quan | NCT Workspace",
-    "settingsTitle": "Cài đặt | NCT Workspace"
+    "settingsTitle": "Cài đặt | NCT Workspace",
+    "emailsTitle": "Email | NCT Workspace"
   },
   "ui": {
     "close": "Đóng",
@@ -34,7 +35,8 @@
     "roleManager": "Quản lý {department}",
     "roleMember": "Thành viên",
     "overview": "Tổng quan",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "emails": "Email"
   },
   "status": {
     "pending": "Chờ duyệt",
@@ -207,12 +209,18 @@
     "notice": {
       "heldUndecided": "Còn {count} hồ sơ chưa có quyết định. Sẽ không có email kết quả nào được gửi cho đến khi mọi hồ sơ của vòng này có quyết định.",
       "heldUndecidedMine": "Còn {count} hồ sơ đang chờ ban của bạn quyết định. Sẽ không có email kết quả nào được gửi cho đến khi mọi hồ sơ của vòng này có quyết định.",
-      "heldLinks": "Email kết quả đang được giữ lại. Hãy thêm liên kết đặt lịch cho {departments} trong phần cài đặt học kỳ.",
-      "heldLinksMine": "Email kết quả được giữ lại cho đến khi Admin thêm liên kết đặt lịch cho ban của bạn.",
       "heldCvNotSent": "Kết quả phỏng vấn chờ đến khi kết quả vòng CV được gửi.",
       "scheduled": "Kết quả được gửi vào {date}. Sẽ không gửi gì nếu còn hồ sơ chưa có quyết định.",
       "ready": "Mọi hồ sơ đã có quyết định. Kết quả sẽ được gửi ở lượt chạy theo lịch tiếp theo.",
-      "sent": "Kết quả của vòng này đã được gửi."
+      "sent": "Kết quả của vòng này đã được gửi.",
+      "heldNoDeadline": "Email kết quả đang được giữ lại. Hãy đặt hạn chọn lịch phỏng vấn mới trong phần Cài đặt.",
+      "heldNoDeadlineMine": "Email kết quả được giữ lại cho đến khi Admin đặt hạn chọn lịch phỏng vấn mới.",
+      "heldNoSlots": "Email kết quả được giữ lại cho đến khi mọi người qua vòng CV đều có lịch phỏng vấn phù hợp.",
+      "heldNoAddress": "Email kết quả đang được giữ lại. Ứng dụng chưa biết địa chỉ web của mình nên không tạo được đường dẫn cá nhân cho email. Hãy nhờ ban Tech đặt APP_URL.",
+      "heldNoAddressMine": "Email kết quả được giữ lại cho đến khi Admin hoàn tất thiết lập ứng dụng.",
+      "withoutSlots": "{count} người qua vòng CV chưa có lịch phỏng vấn nào phù hợp với mọi ban của họ. Hãy thêm lịch để họ có thể chọn.",
+      "withoutSlotsMine": "{count} người được ban của bạn duyệt chưa có lịch phỏng vấn phù hợp.",
+      "slotShortage": "Số lịch phỏng vấn trống ít hơn số người cần. Cần thêm {count} lịch."
     }
   },
   "admin": {
@@ -238,7 +246,7 @@
     },
     "settings": {
       "title": "Cài đặt",
-      "description": "Các ngày của học kỳ hiện tại. Mọi giờ đều theo giờ Việt Nam (UTC+7).",
+      "description": "Khi nào ứng viên nộp hồ sơ, khi nào họ nhận kết quả, và dữ liệu của họ được xử lý ra sao. Mọi giờ đều theo giờ Việt Nam (UTC+7).",
       "loading": "Đang tải phần cài đặt",
       "sectionList": "Các phần của trang này",
       "notSaved": "Chưa lưu",
@@ -254,23 +262,11 @@
       "sections": {
         "registration": {
           "title": "Đăng ký",
-          "description": "Khoảng thời gian ứng viên có thể nộp hồ sơ trên trang công khai."
+          "description": "Thời gian mở đơn ứng tuyển công khai. Ngoài thời gian này, trang ứng tuyển sẽ báo đã đóng đăng ký."
         },
         "results": {
-          "title": "Ngày công bố kết quả",
-          "description": "Email được gửi ở lượt chạy theo lịch đầu tiên sau thời điểm này, và chỉ khi mọi hồ sơ của vòng đã có quyết định."
-        },
-        "links": {
-          "title": "Liên kết đặt lịch phỏng vấn",
-          "description": "Ứng viên qua vòng CV nhận liên kết của ban sẽ phỏng vấn mình. Kết quả chưa được gửi khi còn thiếu liên kết đó."
-        },
-        "milestones": {
-          "title": "Các mốc trong học kỳ",
-          "description": "Ba sự kiện của câu lạc bộ trong học kỳ, theo đúng thứ tự này."
-        },
-        "meeting": {
-          "title": "Buổi họp đầu tiên",
-          "description": "Buổi gặp đầu tiên với các thành viên mới."
+          "title": "Kết quả và phỏng vấn",
+          "description": "Khi nào email kết quả được gửi, và ứng viên có thể chọn lịch phỏng vấn đến khi nào. Các ngày này cũng hiện ở trang Tổng quan."
         },
         "retention": {
           "title": "Xóa dữ liệu bị từ chối",
@@ -281,23 +277,17 @@
         "opened": "Nhận hồ sơ",
         "starts": "Ngày bắt đầu đăng ký",
         "ends": "Ngày cuối nhận đăng ký",
-        "semesterStart": "Ngày đầu tiên của học kỳ",
         "cvResultAt": "Kết quả vòng CV",
-        "interviewResultAt": "Kết quả phỏng vấn",
-        "tech": "Tech",
-        "hr": "HR",
-        "marcom": "Marcom",
-        "kickstartAt": "Kick-start",
-        "midtermShowcaseAt": "Midterm showcase",
-        "demoDayAt": "Demo day",
-        "at": "Ngày và giờ",
-        "room": "Phòng",
-        "agenda": "Nội dung buổi họp"
+        "slotDeadlineAt": "Hạn chọn lịch phỏng vấn",
+        "interviewResultAt": "Kết quả phỏng vấn"
       },
       "help": {
         "opened": "Khi bật, ứng viên có thể nộp hồ sơ từ ngày bắt đầu đến ngày cuối bên dưới.",
         "openedOff": "Sau khi bạn lưu, không ai nộp được hồ sơ cho đến khi bạn bật lại.",
-        "ends": "Ngày này vẫn được tính trọn, đến hết 24:00 giờ Việt Nam."
+        "ends": "Ngày này vẫn được tính trọn, đến hết 24:00 giờ Việt Nam.",
+        "cvResultAt": "Email được gửi ngay sau thời điểm này, khi mọi hồ sơ đã có quyết định. Người qua vòng CV nhận đường dẫn để chọn lịch phỏng vấn.",
+        "slotDeadlineAt": "Trước hạn này, ứng viên có thể chọn hoặc đổi lịch. Sau đó chỉ quản lý và Admin đổi được. Email gửi người qua vòng CV có ghi hạn này.",
+        "interviewResultAt": "Email kết quả cuối cùng được gửi ngay sau thời điểm này, khi mọi người đã phỏng vấn đều có quyết định."
       },
       "errors": {
         "required": "Hãy chọn một ngày.",
@@ -307,10 +297,12 @@
         "year": "Hãy kiểm tra lại năm. Năm phải từ 2000 trở đi.",
         "notBefore": "Mốc này không được trước “{other}” ({date}).",
         "notAfter": "Mốc này không được sau “{other}” ({date}).",
-        "endsAfterCvResult": "Đợt đăng ký phải kết thúc trước khi gửi kết quả vòng CV ({date}). Hãy chọn ngày sớm hơn, hoặc đổi “Kết quả vòng CV” trong phần “Ngày công bố kết quả” trước.",
+        "endsAfterCvResult": "Đợt đăng ký phải kết thúc trước khi gửi kết quả vòng CV ({date}). Hãy chọn ngày sớm hơn, hoặc đổi “Kết quả vòng CV” trong phần “Kết quả và phỏng vấn” trước.",
         "cvBeforeRegistrationEnds": "Không thể gửi kết quả vòng CV khi đợt đăng ký chưa kết thúc (hết ngày {date}). Hãy chọn thời điểm muộn hơn, hoặc đổi “Ngày cuối nhận đăng ký” trong phần “Đăng ký” trước.",
-        "link": "Hãy dùng địa chỉ web đầy đủ, bắt đầu bằng https://",
-        "tooLong": "Chỉ nhập tối đa {max} ký tự.",
+        "mustBeAfter": "Thời điểm này phải sau “{other}” ({date}).",
+        "mustBeBefore": "Thời điểm này phải trước “{other}” ({date}).",
+        "deadlineAfterFirstSlot": "Hạn này phải trước giờ bắt đầu của lịch phỏng vấn đầu tiên. Hãy chọn thời điểm sớm hơn, hoặc dời lịch đó trước.",
+        "resultBeforeLastSlot": "Không thể gửi kết quả trước khi lịch phỏng vấn cuối cùng kết thúc. Hãy chọn thời điểm muộn hơn, hoặc dời lịch đó trước.",
         "refused": "Giá trị này không được chấp nhận. Hãy kiểm tra rồi lưu lại."
       },
       "messages": {
@@ -329,7 +321,9 @@
         "description": "Một số thay đổi trên trang này chưa được lưu. Nếu rời trang bây giờ, bạn sẽ mất các thay đổi đó.",
         "stay": "Ở lại trang",
         "leave": "Rời trang, không lưu"
-      }
+      },
+      "emailTexts": "Bạn có thể thay đổi nội dung của các email này.",
+      "emailTextsLink": "Sửa nội dung email"
     },
     "retention": {
       "loading": "Đang kiểm tra đợt tuyển đã kết thúc chưa",
@@ -372,8 +366,11 @@
       "alerts": {
         "label": "Cần chú ý",
         "unconfirmedEmails": "{count} email kết quả chưa được xác nhận là đã gửi. Hãy xem nhật ký của dịch vụ email trước khi gửi lại, để không ai nhận cùng một email hai lần.",
-        "missingLinks": "Chưa có liên kết đặt lịch cho {departments}, dù đã duyệt ứng viên ở vòng CV. Kết quả vòng CV chỉ được gửi khi đã thêm liên kết.",
-        "addLink": "Thêm liên kết đặt lịch"
+        "noDeadline": "Đã có người qua vòng CV nhưng chưa có hạn chọn lịch phỏng vấn, hoặc hạn đã qua. Kết quả vòng CV chỉ được gửi khi bạn đặt hạn mới.",
+        "setDeadline": "Đặt hạn chọn lịch",
+        "withoutSlots": "{count} người qua vòng CV chưa có lịch phỏng vấn nào phù hợp với mọi ban của họ. Hãy thêm lịch để họ có thể chọn.",
+        "slotShortage": "Số lịch phỏng vấn trống ít hơn số người cần. Cần thêm {count} lịch.",
+        "noAddress": "Ứng dụng chưa biết địa chỉ web của mình nên không tạo được đường dẫn cá nhân cho email. Hãy nhờ ban Tech đặt APP_URL."
       },
       "rounds": {
         "cv": "Vòng CV",
@@ -392,8 +389,10 @@
         "scheduled": "Kết quả được gửi vào {date}.",
         "held": {
           "undecided": "Đã qua ngày công bố kết quả ({date}). Email chờ đến khi mọi người đều có quyết định.",
-          "missingBookingLinks": "Đã qua ngày công bố kết quả ({date}). Email đang chờ liên kết đặt lịch.",
-          "cvNotSent": "Đã qua ngày công bố kết quả ({date}). Email chờ đến khi kết quả vòng CV được gửi."
+          "cvNotSent": "Đã qua ngày công bố kết quả ({date}). Email chờ đến khi kết quả vòng CV được gửi.",
+          "noSlotDeadline": "Đã qua ngày công bố kết quả ({date}). Email đang chờ hạn chọn lịch phỏng vấn mới.",
+          "noSuitableSlots": "Đã qua ngày công bố kết quả ({date}). Email đang chờ thêm lịch phỏng vấn.",
+          "appUrlMissing": "Đã qua ngày công bố kết quả ({date}). Email đang chờ địa chỉ web của ứng dụng."
         },
         "ready": "Kết quả được gửi ở lượt chạy theo lịch tiếp theo.",
         "sent": "Kết quả đã được gửi."
@@ -406,15 +405,189 @@
         "names": {
           "starts": "Mở đăng ký",
           "ends": "Ngày cuối nhận đăng ký",
-          "semesterStart": "Học kỳ bắt đầu",
           "cvResultAt": "Kết quả vòng CV",
-          "interviewResultAt": "Kết quả phỏng vấn",
-          "kickstartAt": "Kick-start",
-          "midtermShowcaseAt": "Midterm showcase",
-          "demoDayAt": "Demo day",
-          "firstMeetingAt": "Buổi họp đầu tiên"
+          "slotDeadlineAt": "Hạn chọn lịch phỏng vấn",
+          "interviewResultAt": "Kết quả phỏng vấn"
         }
+      },
+      "signature": {
+        "text": "Cuối email chưa có tên người liên hệ. Hãy thêm các thành viên ban điều hành mà ứng viên có thể liên hệ.",
+        "link": "Thêm người liên hệ"
       }
+    },
+    "emails": {
+      "title": "Email",
+      "description": "Nội dung câu lạc bộ gửi cho ứng viên và thời điểm gửi từng email.",
+      "loading": "Đang tải các email",
+      "list": "Chọn phần cần sửa",
+      "notSaved": "Chưa lưu",
+      "names": {
+        "cvPassed": "Qua vòng CV",
+        "cvNotPassed": "Không qua vòng CV",
+        "interviewConfirmation": "Xác nhận phỏng vấn",
+        "accepted": "Được nhận",
+        "notAccepted": "Không được nhận",
+        "signature": "Phần cuối mọi email"
+      },
+      "when": {
+        "cvPassed": "Gửi cùng kết quả vòng CV, cho người được ít nhất một ban duyệt. Họ chọn lịch phỏng vấn từ email này.",
+        "cvNotPassed": "Gửi cùng kết quả vòng CV, cho người không được ban nào duyệt.",
+        "interviewConfirmation": "Gửi trước buổi phỏng vấn, khi quản lý hoặc Admin xác nhận lịch và phòng.",
+        "accepted": "Gửi cùng kết quả phỏng vấn, cho người được nhận vào câu lạc bộ.",
+        "notAccepted": "Gửi cùng kết quả phỏng vấn, cho người không được nhận.",
+        "signature": "Logo, thông tin câu lạc bộ và người liên hệ. Phần này giống nhau trong cả năm email, nên bạn chỉ cần lưu một lần."
+      },
+      "original": "Đây là nội dung gốc.",
+      "changedOn": "Đã sửa ngày {date}.",
+      "or": "hoặc",
+      "fields": {
+        "subject": "Tiêu đề",
+        "message": "Nội dung",
+        "clubName": "Tên câu lạc bộ",
+        "campus": "Cơ sở",
+        "address": "Địa chỉ"
+      },
+      "format": {
+        "label": "Định dạng nội dung",
+        "bold": "In đậm",
+        "link": "Liên kết",
+        "list": "Danh sách",
+        "example": "chữ",
+        "helpTitle": "Cách định dạng khi gõ",
+        "helpBold": "Chữ in đậm",
+        "helpLink": "Liên kết. Địa chỉ bắt đầu bằng https:// hoặc mailto:",
+        "helpList": "Một mục trong danh sách",
+        "helpLine": "Đường kẻ ngang trong email",
+        "emptyLine": "Dòng trống",
+        "helpParagraph": "Bắt đầu đoạn mới"
+      },
+      "fillIn": {
+        "title": "Thêm thông tin ứng dụng tự điền",
+        "help": "Chúng có dạng '{name}' trong nội dung, và mỗi người nhận thông tin của riêng mình.",
+        "needed": "Email bắt buộc phải có những mục ghi “cần có”.",
+        "twoForms": "Với ngày giờ, chỉ cần có một ngôn ngữ là đủ.",
+        "neededMark": "cần có"
+      },
+      "placeholders": {
+        "name": "Tên ứng viên",
+        "departments": "Các ban của họ",
+        "department": "Ban của họ",
+        "link": "Đường dẫn chọn lịch",
+        "deadline": "Hạn chọn lịch, tiếng Anh",
+        "deadlineVi": "Hạn chọn lịch, tiếng Việt",
+        "date": "Ngày phỏng vấn, tiếng Anh",
+        "dateVi": "Ngày phỏng vấn, tiếng Việt",
+        "time": "Giờ phỏng vấn, tiếng Anh",
+        "timeVi": "Giờ phỏng vấn, tiếng Việt",
+        "room": "Phòng"
+      },
+      "errors": {
+        "required": "Hãy điền ô này.",
+        "oneLine": "Chỉ viết trên một dòng.",
+        "tooLong": "Viết tối đa {max} ký tự.",
+        "linkUrl": "Hãy dùng địa chỉ web đầy đủ bắt đầu bằng https://",
+        "email": "Hãy kiểm tra địa chỉ email. Ví dụ đúng: ten@example.org",
+        "phone": "Hãy kiểm tra số điện thoại. Dùng chữ số và dấu cách, ít nhất 6 ký tự.",
+        "brace": "Có dấu '{' hoặc '}' bị thiếu dấu còn lại. Hãy thêm dấu thiếu hoặc xóa đi.",
+        "unknownPlaceholder": "Ứng dụng không điền được {names} ở đây. Hãy kiểm tra chính tả, hoặc dùng các nút thêm thông tin.",
+        "missingPlaceholder": "Nội dung còn thiếu {names}. Hãy thêm bằng các nút bên dưới.",
+        "badLink": "Không dùng được địa chỉ liên kết “{address}”. Địa chỉ phải bắt đầu bằng https:// hoặc mailto:",
+        "refused": "Giá trị này không được chấp nhận. Hãy kiểm tra rồi thử lại."
+      },
+      "messages": {
+        "saved": "Đã lưu. Các email mới sẽ dùng nội dung này.",
+        "checkFields": "Có {count} ô cần sửa. Các ô này được đánh dấu ở trên.",
+        "refused": "Chưa lưu được, vì máy chủ không chấp nhận một giá trị. Hãy kiểm tra phần này rồi lưu lại.",
+        "failed": "Chưa lưu được. Hãy kiểm tra kết nối rồi lưu lại.",
+        "notFound": "Chưa lưu được. Hãy kiểm tra kết nối rồi lưu lại.",
+        "signin": "Chưa lưu được, vì bạn đã bị đăng xuất. Hãy mở ứng dụng ở thẻ khác, đăng nhập, rồi quay lại lưu ở đây.",
+        "forbidden": "Chưa lưu được, vì tài khoản của bạn không còn quyền Admin.",
+        "rateLimited": "Chưa lưu được, vì có quá nhiều yêu cầu. Hãy đợi vài phút rồi lưu lại."
+      },
+      "reset": {
+        "button": "Dùng lại nội dung gốc",
+        "title": "Dùng lại nội dung gốc cho “{name}”?",
+        "description": "Nội dung hiện tại sẽ bị xóa, kể cả những thay đổi chưa lưu. Email trở về nội dung ban đầu.",
+        "cancel": "Giữ nội dung của tôi",
+        "done": "“{name}” đã trở về nội dung gốc.",
+        "failed": "Chưa có gì thay đổi. Hãy kiểm tra kết nối rồi thử lại."
+      },
+      "preview": {
+        "title": "Xem trước",
+        "sample": "Email như một người nhận giả định sẽ thấy. Tên, ngày giờ và đường dẫn chỉ là ví dụ.",
+        "views": "Cách xem email",
+        "asEmail": "Email",
+        "asText": "Văn bản thuần",
+        "subject": "Tiêu đề",
+        "frameTitle": "Bản xem trước của email",
+        "retry": "Thử lại",
+        "state": {
+          "ready": "Hiển thị nội dung bạn vừa gõ, kể cả khi chưa lưu.",
+          "updating": "Sẽ cập nhật sau vài giây.",
+          "paused": "Đang chờ bạn sửa ô được đánh dấu.",
+          "failed": "Không tải được bản xem trước.",
+          "busy": "Xem trước quá nhiều lần. Hãy đợi vài phút."
+        },
+        "notice": "Khi lịch đã xác nhận thay đổi",
+        "noticeHelp": "Ứng viên nhận lại email này. Ứng dụng tự thêm các dòng sau ở đầu:",
+        "test": {
+          "button": "Gửi thử cho tôi",
+          "sending": "Đang gửi thử",
+          "help": "Gửi đúng nội dung trên màn hình, kể cả khi chưa lưu. Bạn có thể gửi thử 5 lần trong 15 phút.",
+          "sent": "Email thử đang được gửi đến {address}.",
+          "rateLimited": "Bạn đã gửi thử 5 lần. Hãy đợi tối đa 15 phút rồi thử lại.",
+          "noService": "Chưa gửi được email thử. Có thể dịch vụ email chưa được thiết lập. Hãy thử lại sau hoặc hỏi ban Tech.",
+          "signin": "Bạn đã bị đăng xuất. Hãy mở ứng dụng ở thẻ khác, đăng nhập, rồi thử lại ở đây.",
+          "forbidden": "Tài khoản của bạn không còn quyền Admin.",
+          "failed": "Chưa gửi được email thử. Hãy kiểm tra kết nối rồi thử lại."
+        },
+        "jump": "Xem bản xem trước"
+      },
+      "rows": {
+        "fields": {
+          "name": "Họ và tên",
+          "title": "Chức vụ",
+          "email": "Email",
+          "phone": "Số điện thoại",
+          "label": "Chữ hiển thị",
+          "url": "Địa chỉ liên kết"
+        },
+        "officers": {
+          "title": "Người liên hệ",
+          "help": "Hiển thị theo thứ tự này.",
+          "empty": "Chưa có ai, nên ứng viên không biết liên hệ với ai.",
+          "one": "Người liên hệ {number}",
+          "add": "Thêm người liên hệ",
+          "full": "Tối đa {max} người liên hệ."
+        },
+        "links": {
+          "title": "Liên kết",
+          "help": "Ví dụ trang Facebook và trang web của câu lạc bộ.",
+          "empty": "Chưa có liên kết. Hãy thêm, ví dụ, trang Facebook và trang web của câu lạc bộ.",
+          "one": "Liên kết {number}",
+          "add": "Thêm liên kết",
+          "full": "Tối đa {max} liên kết."
+        },
+        "up": "Chuyển {name} lên",
+        "down": "Chuyển {name} xuống",
+        "remove": "Xóa {name}",
+        "moved": "{name} hiện ở vị trí {place} trên {count}.",
+        "removed": "Đã xóa {name}."
+      },
+      "standIn": "Chào '{name}',\n\nNội dung của từng email nằm ở đây."
     }
+  },
+  "apply": {
+    "checking": "Đang kiểm tra đợt đăng ký",
+    "label": "Tuyển thành viên",
+    "upcomingTitle": "Chưa mở đăng ký",
+    "upcoming": "Bạn có thể nộp đơn từ {starts} đến {ends}. Hẹn gặp bạn khi đó.",
+    "closedTitle": "Đã đóng đăng ký",
+    "closed": "Hiện tại câu lạc bộ không nhận đơn ứng tuyển.",
+    "ended": "Ngày cuối nhận đơn là {ends}.",
+    "failedTitle": "Không tải được đơn ứng tuyển",
+    "failed": "Chưa kiểm tra được đợt đăng ký có đang mở hay không. Hãy kiểm tra kết nối rồi thử lại.",
+    "busy": "Có quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+    "retry": "Thử lại"
   }
 }

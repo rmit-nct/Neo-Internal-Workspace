@@ -8,9 +8,13 @@ export const roundsSchema = z.object({
       round: z.enum(["cv", "interview"]),
       resultAt: z.string().nullable(),
       state: z.enum(["notScheduled", "scheduled", "held", "ready", "sent"]),
-      reason: z.enum(["undecided", "missingBookingLinks", "cvNotSent"]).optional(),
+      reason: z.enum(["undecided", "cvNotSent", "noSlotDeadline", "noSuitableSlots", "appUrlMissing"]).optional(),
       total: z.number().int().nonnegative(),
       undecided: z.number().int().nonnegative(),
+      /** Passed people no slot suits. A manager gets the number of their own department. */
+      withoutSlots: z.number().int().positive().optional(),
+      /** How many slots are missing to give everyone one. Admin only. */
+      slotShortage: z.number().int().positive().optional(),
     }),
   ),
 });

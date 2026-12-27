@@ -1,11 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
-import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui/button";
 import type { SectionForm } from "../hooks/use-section-form";
+import { FormNote, SaveButtons, useFocusAfterSave } from "./form-footer";
 
 /** The frame of every section on the settings page: its title and purpose on the left, its content on the right. */
 export function SectionFrame({
@@ -38,16 +36,8 @@ export function SectionFrame({
 /** A section with fields. Save and Discard appear once something changed, and save this section only. */
 export function SettingsSection({ form, children }: { form: SectionForm; children: React.ReactNode }) {
   const t = useTranslations("admin.settings");
-  const heading = useRef<HTMLHeadingElement>(null);
-  const { message, dirty, saving } = form;
-
-  // Save and Discard disappear after they did their work. Keyboard focus then goes to the section's title, not to
-  // the top of the page.
-  const hadButtons = useRef(false);
-  useEffect(() => {
-    if (hadButtons.current && !dirty && document.activeElement === document.body) heading.current?.focus({ preventScroll: true });
-    hadButtons.current = dirty;
-  }, [dirty]);
+  const { message, dirty } = form;
+  const heading = useFocusAfterSave(dirty);
 
   return (
     <SectionFrame name={form.name} headingRef={heading}>
@@ -61,39 +51,15 @@ export function SettingsSection({ form, children }: { form: SectionForm; childre
         className="flex flex-col gap-5"
       >
         <Fragment key={form.discards}>{children}</Fragment>
-        {/* Always on the page, so a screen reader hears a new message. Takes no space while it is empty. */}
-        <div aria-live="polite" className={cn(!message && "-mt-5")}>
-          {message && (
-            <p className={cn("flex items-start gap-1.5", message.code === "saved" ? "text-status-approved-fg" : "text-destructive")}>
-              {message.code === "saved" ? (
-                <CheckCircle className="mt-0.5 size-4 shrink-0" weight="fill" aria-hidden />
-              ) : (
-                <WarningCircle className="mt-0.5 size-4 shrink-0" weight="fill" aria-hidden />
-              )}
-              <span>
-                {message.code === "checkFields"
-                  ? t("messages.checkFields", { count: message.count })
-                  : message.code === "otherSection"
-                    ? t("messages.otherSection", { section: t(`sections.${message.section}.title`) })
-                    : t(`messages.${message.code}`)}
-              </span>
-            </p>
-          )}
-        </div>
-        {dirty && (
-          // Pressing a button here must not leave the field first: its error would appear and push the button away
-          // from under the pointer, and the click would be lost.
-          <div className="flex flex-wrap gap-2" onMouseDown={(event) => event.preventDefault()}>
-            <Button type="submit" aria-busy={saving || undefined}>
-              {t(saving ? "saving" : "save")}
-            </Button>
-            {!saving && (
-              <Button type="button" variant="ghost" onClick={form.discard}>
-                {t("discard")}
-              </Button>
-            )}
-          </div>
-        )}
+        <FormNote good={message?.code === "saved"}>
+          {message &&
+            (message.code === "checkFields"
+              ? t("messages.checkFields", { count: message.count })
+              : message.code === "otherSection"
+                ? t("messages.otherSection", { section: t(`sections.${message.section}.title`) })
+                : t(`messages.${message.code}`))}
+        </FormNote>
+        <SaveButtons form={form} />
       </form>
     </SectionFrame>
   );

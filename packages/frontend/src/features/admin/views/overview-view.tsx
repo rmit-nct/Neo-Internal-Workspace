@@ -7,7 +7,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { AdminOnly } from "../components/admin-only";
 import { LoadError } from "../components/load-error";
 import { NextDates } from "../components/next-dates";
-import { OverviewAlerts } from "../components/overview-alerts";
+import { OverviewAlerts, SignatureReminder } from "../components/overview-alerts";
 import { PageBand } from "../components/page-band";
 import { PageMessage } from "../components/page-message";
 import { RoundProgress } from "../components/round-progress";
@@ -63,7 +63,8 @@ function Overview() {
 
         {state.status === "ready" && overview && (
           <>
-            <OverviewAlerts unconfirmedEmails={overview.unconfirmedEmails} missingLinks={state.data.missingLinks} />
+            <OverviewAlerts problems={state.data.problems} />
+            {state.data.noOfficers && <SignatureReminder />}
             <div className="glass-table grid items-start gap-2 rounded-box border p-1.5 md:p-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
               {overview.applications === 0 ? (
                 <PageMessage Icon={Tray} title={t("noApplications.title")} hint={t("noApplications.hint")} />

@@ -1,40 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
-import { Warning } from "@phosphor-icons/react";
-import { formatList } from "@/shared/lib/format";
+import { useTranslations } from "next-intl";
+import { Info, Warning } from "@phosphor-icons/react";
 import { statusTone, toneEdge } from "@/shared/lib/status";
 import { cn } from "@/shared/lib/utils";
-import type { Department } from "../models/department";
+import type { OverviewProblems } from "../hooks/use-overview";
+
+const link = "font-medium text-link underline underline-offset-4";
 
 /** What is wrong and what to do about it. Shows nothing at all while everything is fine. */
-export function OverviewAlerts({ unconfirmedEmails, missingLinks }: { unconfirmedEmails: number; missingLinks: Department[] }) {
+export function OverviewAlerts({ problems }: { problems: OverviewProblems }) {
   const t = useTranslations("admin.overview.alerts");
-  const tDept = useTranslations("department");
-  const locale = useLocale();
-  if (unconfirmedEmails === 0 && missingLinks.length === 0) return null;
+  const { unconfirmedEmails, noDeadline, withoutSlots, slotShortage, noAddress } = problems;
+
+  const lines = [
+    unconfirmedEmails > 0 && t("unconfirmedEmails", { count: unconfirmedEmails }),
+    noDeadline && (
+      <>
+        {t("noDeadline")}{" "}
+        <Link href="/admin/settings#results" className={link}>
+          {t("setDeadline")}
+        </Link>
+      </>
+    ),
+    // Without any suitable slot, "slots are missing" would say the same thing twice.
+    withoutSlots > 0 ? t("withoutSlots", { count: withoutSlots }) : slotShortage > 0 && t("slotShortage", { count: slotShortage }),
+    noAddress && t("noAddress"),
+  ].filter(Boolean);
+  if (lines.length === 0) return null;
 
   return (
     <section aria-label={t("label")} className={cn("flex flex-col gap-3 rounded-box border border-l-4 bg-card px-4 py-3", toneEdge[statusTone.pending])}>
-      {unconfirmedEmails > 0 && <AlertLine>{t("unconfirmedEmails", { count: unconfirmedEmails })}</AlertLine>}
-      {missingLinks.length > 0 && (
-        <AlertLine>
-          {t("missingLinks", { departments: formatList(missingLinks.map((d) => tDept(d)), locale) })}{" "}
-          <Link href="/admin/settings#links" className="font-medium whitespace-nowrap text-link underline underline-offset-4">
-            {t("addLink")}
-          </Link>
-        </AlertLine>
-      )}
+      {lines.map((line, i) => (
+        <p key={i} className="flex items-start gap-2">
+          <Warning className="mt-0.5 size-5 shrink-0" weight="fill" aria-hidden />
+          <span className="max-w-[90ch]">{line}</span>
+        </p>
+      ))}
     </section>
   );
 }
 
-function AlertLine({ children }: { children: React.ReactNode }) {
+/** Not a problem, only something that is easy to forget: nobody is named under the emails yet. */
+export function SignatureReminder() {
+  const t = useTranslations("admin.overview.signature");
   return (
-    <p className="flex items-start gap-2">
-      <Warning className="mt-0.5 size-5 shrink-0" weight="fill" aria-hidden />
-      <span className="max-w-[90ch]">{children}</span>
+    <p className="flex items-start gap-2 rounded-box border bg-card px-4 py-3">
+      <Info className="mt-0.5 size-5 shrink-0" aria-hidden />
+      <span className="max-w-[90ch]">
+        {t("text")}{" "}
+        <Link href="/admin/emails?email=signature" className={link}>
+          {t("link")}
+        </Link>
+      </span>
     </p>
   );
 }

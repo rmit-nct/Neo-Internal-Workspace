@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import styles from "./form.module.css";
+import { RegistrationGate } from "./registration-gate";
 const positions = {
   technology: "Tech · Technology",
   hr: "HR · Human Resources",
@@ -10,6 +11,13 @@ const positions = {
   videoEditor: "Marcom · Video Editor",
 };
 export default function Apply() {
+  return (
+    <RegistrationGate>
+      <ApplyForm />
+    </RegistrationGate>
+  );
+}
+function ApplyForm() {
   const [email, setEmail] = useState(""),
     [sent, setSent] = useState(""),
     [busy, setBusy] = useState(false),

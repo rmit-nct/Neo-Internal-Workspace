@@ -11,42 +11,42 @@ import type { RoundStatus } from "../models/review";
 // above the list. A manager sees counts for their own department only; the server decides what to send.
 export function RoundNotice({ status, asAdmin }: { status: RoundStatus | undefined; asAdmin: boolean }) {
   const t = useTranslations("applicants.notice");
-  const tDept = useTranslations("department");
   const locale = useLocale();
-  if (!status || status.state === "notScheduled") return null;
+  if (!status) return null;
 
-  const date = status.resultAt ? formatDate(toVietnamDay(status.resultAt), locale) : "";
-  const missing = (status.missingBookingLinks ?? []).map((d) => tDept(d)).join(", ");
-  const held = status.state === "held";
+  const state = status.state === "notScheduled" ? "" : stateText(status);
+  const slots = slotWarning(status);
+  if (!state && !slots) return null;
 
-  const text =
-    status.state === "sent"
-      ? t("sent")
-      : status.state === "scheduled"
-        ? t("scheduled", { date })
-        : status.state === "ready"
-          ? t("ready")
-          : status.reason === "missingBookingLinks"
-            ? asAdmin
-              ? t("heldLinks", { departments: missing })
-              : t("heldLinksMine")
-            : status.reason === "cvNotSent"
-              ? t("heldCvNotSent")
-              : asAdmin
-                ? t("heldUndecided", { count: status.undecided })
-                : t("heldUndecidedMine", { count: status.undecided });
-  const Icon = held ? Warning : Info;
+  function stateText({ state, reason, undecided, resultAt }: RoundStatus) {
+    if (state === "scheduled") return t("scheduled", { date: resultAt ? formatDate(toVietnamDay(resultAt), locale) : "" });
+    if (state !== "held") return t(state === "sent" ? "sent" : "ready");
+    if (reason === "cvNotSent") return t("heldCvNotSent");
+    if (reason === "noSlotDeadline") return t(asAdmin ? "heldNoDeadline" : "heldNoDeadlineMine");
+    if (reason === "noSuitableSlots") return t("heldNoSlots");
+    if (reason === "appUrlMissing") return t(asAdmin ? "heldNoAddress" : "heldNoAddressMine");
+    return t(asAdmin ? "heldUndecided" : "heldUndecidedMine", { count: undecided });
+  }
 
+  // Said before the result date as well, while there is still time to add slots. The server sends the shortage to
+  // Admin only, and a manager gets the number for their own department.
+  function slotWarning({ withoutSlots = 0, slotShortage = 0 }: RoundStatus) {
+    if (withoutSlots > 0) return t(asAdmin ? "withoutSlots" : "withoutSlotsMine", { count: withoutSlots });
+    return slotShortage > 0 ? t("slotShortage", { count: slotShortage }) : "";
+  }
+
+  const warns = status.state === "held" || slots !== "";
+  const Icon = warns ? Warning : Info;
   return (
     <p
       role="status"
       className={cn(
         "mt-4 flex items-start gap-2 rounded-box border bg-card px-4 py-3 text-sm",
-        held && ["border-l-4", toneEdge[statusTone.pending]],
+        warns && ["border-l-4", toneEdge[statusTone.pending]],
       )}
     >
-      <Icon className="mt-0.5 size-5 shrink-0" weight={held ? "fill" : "regular"} aria-hidden />
-      <span>{text}</span>
+      <Icon className="mt-0.5 size-5 shrink-0" weight={warns ? "fill" : "regular"} aria-hidden />
+      <span>{[state, slots].filter(Boolean).join(" ")}</span>
     </p>
   );
 }

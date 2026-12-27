@@ -33,7 +33,7 @@ function Settings() {
     setUnsaved((current) => [...current.filter((name) => name !== section), ...(isUnsaved ? [section] : [])]);
   }, []);
 
-  // A link such as /admin/settings#links names a section that exists only after the data arrived, so the browser
+  // A link such as /admin/settings#results names a section that exists only after the data arrived, so the browser
   // cannot jump to it by itself.
   const ready = state.status === "ready";
   useEffect(() => {

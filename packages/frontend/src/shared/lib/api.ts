@@ -23,54 +23,16 @@ export class ApiError extends Error {
   }
 }
 
-/** GET a JSON resource and check its shape. A response that does not match the schema counts as a failed call. */
-export async function apiGet<S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal): Promise<z.output<S>> {
-  const response = await fetch(BASE + path, { cache: "no-store", signal });
-  if (!response.ok) throw new ApiError(response.status);
-  const parsed = schema.safeParse(await response.json());
-  if (!parsed.success) throw new ApiError(502);
-  return parsed.data;
-}
-
-/** POST a JSON body and check the JSON answer, with the same failure handling as `apiGet`. */
-export async function apiPost<S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal): Promise<z.output<S>> {
+/** Every call goes through here. A response that does not match the schema counts as a failed call. */
+async function send<S extends z.ZodType>(method: string, path: string, schema: S, body?: unknown, signal?: AbortSignal): Promise<z.output<S>> {
   const response = await fetch(BASE + path, {
-    method: "POST",
+    method,
     cache: "no-store",
     signal,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) throw new ApiError(response.status);
-  const parsed = schema.safeParse(await response.json());
-  if (!parsed.success) throw new ApiError(502);
-  return parsed.data;
-}
-
-/** PUT a JSON body and check the JSON answer, with the same failure handling as `apiGet`. */
-export async function apiPut<S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal): Promise<z.output<S>> {
-  const response = await fetch(BASE + path, {
-    method: "PUT",
-    cache: "no-store",
-    signal,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) throw new ApiError(response.status);
-  const parsed = schema.safeParse(await response.json());
-  if (!parsed.success) throw new ApiError(502);
-  return parsed.data;
-}
-
-/** PATCH only the fields that changed. A refusal keeps the server's sentence, so a form can find the field it names. */
-export async function apiPatch<S extends z.ZodType>(path: string, body: unknown, schema: S): Promise<z.output<S>> {
-  const response = await fetch(BASE + path, {
-    method: "PATCH",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
   if (!response.ok) {
+    // A refusal keeps the server's sentence, so a form can find the field it names.
     const answer = await response.json().catch(() => null);
     throw new ApiError(response.status, typeof answer?.error === "string" ? answer.error : "");
   }
@@ -78,3 +40,10 @@ export async function apiPatch<S extends z.ZodType>(path: string, body: unknown,
   if (!parsed.success) throw new ApiError(502);
   return parsed.data;
 }
+
+export const apiGet = <S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal) => send("GET", path, schema, undefined, signal);
+export const apiPost = <S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal) => send("POST", path, schema, body, signal);
+export const apiPut = <S extends z.ZodType>(path: string, body: unknown, schema: S, signal?: AbortSignal) => send("PUT", path, schema, body, signal);
+/** Sends only the fields that changed. */
+export const apiPatch = <S extends z.ZodType>(path: string, body: unknown, schema: S) => send("PATCH", path, schema, body);
+export const apiDelete = <S extends z.ZodType>(path: string, schema: S) => send("DELETE", path, schema);
