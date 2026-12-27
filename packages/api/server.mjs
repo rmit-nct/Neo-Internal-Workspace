@@ -13,18 +13,20 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { connect, live, localDir } from "./database.mjs";
-import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
-import { decisionRoutes, reviewViews } from "./decisions.mjs";
-import { releaseRoutes } from "./release.mjs";
-import { handoffRoutes } from "./handoff.mjs";
+import { connect, live, localDir } from "./src/config/database.mjs";
+import { logUnexpectedErrors, requestId } from "./src/middleware/request-id.mjs";
+import { sameOrigin } from "./src/middleware/same-origin.mjs";
+import { securityHeaders } from "./src/middleware/security-headers.mjs";
+import { recruitmentRoutes } from "./recruitment.mjs";
 
-const { sql, sign } = await connect();
+const { sql, withTransaction, sign } = await connect();
 export const app = express();
 app.disable("x-powered-by");
 if (process.env.RENDER === "true") app.set("trust proxy", 1);
 const api = express.Router();
 app.use("/api/phase1", api);
+api.use(requestId, securityHeaders);
+api.use("/staff", sameOrigin);
 api.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
@@ -239,10 +241,7 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
 });
 authRoutes(api, { sql, limiter });
 api.get("/staff/me", (req, res) => res.json(req.staff));
-recruitmentRoutes(api, { sql, reject, depts, sign, limiter });
-decisionRoutes(api, { sql, reject, depts });
-releaseRoutes(api, { sql, reject, depts, limiter });
-handoffRoutes(api, { sql, reject, depts });
+recruitmentRoutes(api, { sql, withTransaction, depts, sign });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;
@@ -264,35 +263,7 @@ api.put("/staff/semester", async (req, res) => {
   );
   res.json(await semester());
 });
-api.get(
-  ["/staff/applications/:id", "/staff/applications/:id/cv"],
-  async (req, res) => {
-    if (req.staff.role === "member") reject("Reviewer access required.", 403);
-    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(req.params.id))
-      reject("Unknown application.", 404);
-    const cv = req.path.endsWith("/cv");
-    const { all, choices } = visibleScope(req.staff, depts);
-    const [row] = await sql(
-      "SELECT " +
-        (cv ? "cv" : "id,term,email,fields,verified") +
-        " FROM niw_private.applications WHERE id=$1 AND ($2 OR fields->>'choice1'=ANY($3::text[]) OR fields->>'choice2'=ANY($3::text[]))",
-      [req.params.id, all, choices],
-    );
-    if (!row) reject("Unknown application.", 404);
-    if (cv)
-      return res
-        .set({
-          "Content-Type": "application/pdf",
-          "Content-Disposition": 'attachment; filename="cv.pdf"',
-          "X-Content-Type-Options": "nosniff",
-        })
-        .send(Buffer.from(row.cv));
-    const review = (
-      await reviewViews(sql, depts, req.staff, [{ id: row.id, choice1: row.fields.choice1, choice2: row.fields.choice2 }], { notes: true })
-    ).get(row.id);
-    res.json({ ...row, status: "Pending review", ...review });
-  },
-);
+api.use(logUnexpectedErrors);
 api.use((err, req, res, next) => {
   const status = err instanceof multer.MulterError ? 413 : err.status || 500;
   res
