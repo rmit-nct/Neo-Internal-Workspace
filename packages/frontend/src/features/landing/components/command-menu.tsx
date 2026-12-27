@@ -67,7 +67,7 @@ function CommandDialog({ onClose }: { onClose: () => void }) {
     { group: "cmd.gAct", Icon: PaperPlaneTiltIcon, label: t("cta.apply"), run: () => router.push("/apply") },
     { group: "cmd.gAct", Icon: SignInIcon, label: t("cta.signin"), run: () => router.push("/sign-in") },
     { group: "cmd.gAct", Icon: TranslateIcon, label: t("cmd.lang"), run: () => choose(current === "vi" ? "en" : "vi") },
-    { group: "cmd.gAct", Icon: isDark ? SunIcon : MoonIcon, label: t(isDark ? "theme.toLight" : "theme.toDark"), run: toggle },
+    { group: "cmd.gAct", Icon: isDark ? SunIcon : MoonIcon, label: t(isDark ? "theme.toLight" : "theme.toDark"), run: () => toggle() },
   ] as const;
   const shown = items
     .map((item) => ({ ...item, match: matchLetters(item.label, query.trim()) }))

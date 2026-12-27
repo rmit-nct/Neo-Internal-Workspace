@@ -9,6 +9,25 @@ html:has(.landing[data-page="home"]) {
   html:has(.landing[data-page="home"]) {
     scroll-behavior: auto;
   }
+  .landing :is(*, ::before, ::after) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Lenis moves the page itself. */
+html:has(.landing).lenis {
+  scroll-behavior: auto;
+}
+
+/* What the opening moves in stays hidden until the effects start, and appears by itself after three seconds. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .landing[data-page="home"]:not(.motion-on) :is([data-in], [data-split]) {
+    animation: landing-wait 3s step-end backwards;
+  }
+}
+@keyframes landing-wait {
+  from { opacity: 0; }
 }
 
 /* Icons are inline SVG here and a web font in the source: the same box, one em square. */

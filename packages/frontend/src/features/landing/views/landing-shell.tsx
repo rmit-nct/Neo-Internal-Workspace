@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Atmosphere } from "../components/atmosphere";
 import { Footer } from "../components/footer";
+import { Tooltip } from "../components/effects/tooltip";
 import { Header } from "../components/header";
 import { LandingRoot } from "../components/landing-root";
 import { landingFont } from "../fonts";
@@ -28,6 +29,7 @@ export function LandingShell({ home = false, children }: { home?: boolean; child
         {children}
       </main>
       <Footer />
+      <Tooltip />
     </LandingRoot>
   );
   return <div className={landingFont.variable}>{home ? <RegistrationProvider>{page}</RegistrationProvider> : page}</div>;

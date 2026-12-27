@@ -11,10 +11,10 @@
   background: radial-gradient(closest-side, color-mix(in srgb, var(--plate-face) 92%, transparent) 0 52%, transparent 100%);
   opacity: 0; transition: opacity 1.2s var(--ease) 0.4s;
 }
-.landing .has-particles .stage-intro::before { opacity: 1; }
+.landing.has-particles .stage-intro::before { opacity: 1; }
 .landing .logo-canvas { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; display: none; }
-.landing .has-particles .logo-canvas { display: block; }
-.landing .has-particles .stage-intro .stage { display: none; }
+.landing.has-particles .logo-canvas { display: block; }
+.landing.has-particles .stage-intro .stage { display: none; }
 
 /* ---------- Live background, sparkles and cursor ---------- */
 .landing .dot-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }

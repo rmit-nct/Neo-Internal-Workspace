@@ -1,10 +1,13 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useOpenMotion } from "../hooks/use-open-motion";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 
 const NUMBERS = [1, 2, 3, 4, 5, 6] as const;
+
+const ANSWER_IN = { keyframes: { opacity: [0, 1], y: [14, 0] } };
 
 /** One question is always open. Arrow keys move between the questions. */
 export function Questions() {
@@ -44,13 +47,23 @@ export function Questions() {
                   </i>
                 </button>
               </h3>
-              <div className={open === n ? "faq-a is-open" : "faq-a"} id={`a${n}`}>
+              <Answer id={`a${n}`} open={open === n}>
                 <p>{t(`faq.a${n}`)}</p>
-              </div>
+              </Answer>
             </div>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function Answer({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
+  const answer = useRef<HTMLDivElement>(null);
+  useOpenMotion(answer, open, ANSWER_IN);
+  return (
+    <div className={open ? "faq-a is-open" : "faq-a"} id={id} ref={answer}>
+      {children}
+    </div>
   );
 }

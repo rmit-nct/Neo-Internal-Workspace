@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={beVietnamPro.variable} suppressHydrationWarning>
+    <html data-scroll-behavior="smooth" lang={locale} className={beVietnamPro.variable} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

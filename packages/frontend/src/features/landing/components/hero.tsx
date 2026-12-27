@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRightIcon, LockSimpleIcon } from "@phosphor-icons/react/dist/ssr";
@@ -52,7 +53,7 @@ export function Hero() {
             <div className="layer">
               <div className="plate plate-face">
                 <span className="mark">
-                  <img src="/brand/nct-mark-2048.png" alt="" width={2048} height={2048} fetchPriority="high" />
+                  <Image src="/brand/nct-mark-2048.png" alt="" width={2048} height={2048} sizes="(min-width: 861px) 40rem, 90vw" priority />
                 </span>
               </div>
             </div>

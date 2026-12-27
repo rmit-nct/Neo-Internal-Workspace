@@ -7,10 +7,13 @@ import { ListIcon, MagnifyingGlassIcon, MoonIcon, SunIcon, XIcon } from "@phosph
 import { localeNames, locales } from "@/shared/i18n/config";
 import { useFloatingHeader } from "../hooks/use-floating-header";
 import { useLanguage } from "../hooks/use-language";
+import { useOpenMotion } from "../hooks/use-open-motion";
 import { useThemeToggle } from "../hooks/use-theme-toggle";
 import { NAV_SECTIONS } from "../models/sections";
 import { Brand } from "./brand";
 import { CommandMenu } from "./command-menu";
+
+const MENU_IN = { keyframes: { opacity: [0, 1], y: [-10, 0] }, options: { duration: 0.3, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } };
 
 /** `home`: the page with the sections. On the other pages the items lead back to it. */
 export function Header({ home = false }: { home?: boolean }) {
@@ -22,6 +25,7 @@ export function Header({ home = false }: { home?: boolean }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  useOpenMotion(menu, menuOpen, MENU_IN);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -110,6 +114,7 @@ export function Header({ home = false }: { home?: boolean }) {
                       lang={locale}
                       aria-pressed={locale === current}
                       aria-label={localeNames[locale]}
+                      data-tooltip={localeNames[locale]}
                       onClick={() => choose(locale)}
                     >
                       {locale.toUpperCase()}
@@ -133,7 +138,7 @@ export function Header({ home = false }: { home?: boolean }) {
                     </kbd>
                   </button>
                 )}
-                <button className="tool-btn theme-btn" type="button" id="theme-btn" aria-label={themeLabel} onClick={toggle}>
+                <button className="tool-btn theme-btn" type="button" id="theme-btn" aria-label={themeLabel} data-tooltip={themeLabel} onClick={(event) => toggle(event.currentTarget)}>
                   {themeIcons}
                 </button>
                 <Link className="btn btn-secondary btn-sm header-signin" href="/sign-in" data-confetti>
@@ -170,7 +175,14 @@ export function Header({ home = false }: { home?: boolean }) {
           <ul>
             {sections}
             <li className="menu-theme">
-              <button type="button" id="theme-btn-m" onClick={toggle}>
+              <button
+                type="button"
+                id="theme-btn-m"
+                onClick={(event) => {
+                  toggle(event.currentTarget);
+                  setMenuOpen(false);
+                }}
+              >
                 {themeIcons}
                 <span>{themeLabel}</span>
               </button>

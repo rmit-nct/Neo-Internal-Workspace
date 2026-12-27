@@ -16,6 +16,7 @@ export function SectionDots() {
           key={id}
           href={`#${id}`}
           data-tip-side="left"
+          data-tooltip={t(label)}
           data-dot={id}
           className={active === id ? "is-active" : undefined}
           aria-current={active === id ? "true" : undefined}

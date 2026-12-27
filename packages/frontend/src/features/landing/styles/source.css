@@ -612,6 +612,6 @@
 }
 
 /* When Motion is running it owns these enter and exit animations, so their CSS transitions step aside. */
-.landing .has-motion .pill-panel, .landing .has-motion .faq-a { transition: none; }
+.landing.has-motion .pill-panel, .landing.has-motion .faq-a { transition: none; }
 
 /* Reduced motion is deliberately not honoured in this version (see RESPECT_REDUCED_MOTION in the head). */

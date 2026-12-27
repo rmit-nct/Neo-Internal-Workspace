@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useOpenMotion } from "../hooks/use-open-motion";
 import { CaretDownIcon, DoorOpenIcon, EnvelopeSimpleIcon, FileTextIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react/dist/ssr";
+
+const PANEL_IN = { keyframes: { opacity: [0, 1], scale: [0.92, 1], y: [-6, 0] } };
+const PANEL_OUT = { keyframes: { opacity: [1, 0], scale: [1, 0.96], y: [0, -4] }, options: { duration: 0.16, ease: "easeIn" as const } };
 
 /** "Applications are open": a button that opens three short facts about the process. */
 export function StatusPill() {
@@ -10,6 +14,8 @@ export function StatusPill() {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const shown = useOpenMotion(panel, open, PANEL_IN, PANEL_OUT);
   useEffect(() => {
     if (!open) return;
     const onClick = (event: MouseEvent) => !wrap.current?.contains(event.target as Node) && setOpen(false);
@@ -44,7 +50,7 @@ export function StatusPill() {
           <CaretDownIcon />
         </i>
       </button>
-      <div className={open ? "pill-panel is-open" : "pill-panel"} id="pill-panel" role="region" aria-labelledby="pill-btn">
+      <div ref={panel} className={shown ? "pill-panel is-open" : "pill-panel"} id="pill-panel" role="region" aria-labelledby="pill-btn">
         <ul>
           <li>
             <i className="ph ph-paper-plane-tilt icon" aria-hidden="true">
