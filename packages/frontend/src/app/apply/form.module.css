@@ -67,3 +67,10 @@
 .wrap code {
   overflow-wrap: anywhere;
 }
+
+.wrap fieldset, .wrap label, .wrap input, .wrap select { min-width: 0; }
+.botCheck { grid-column: 1 / -1; }
+@media (max-width: 400px) {
+  .wrap { padding: .75rem; }
+  .wrap fieldset { padding: .75rem; }
+}

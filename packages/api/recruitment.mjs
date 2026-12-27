@@ -24,6 +24,17 @@ export function visibleScope(staff, depts) {
 }
 
 export function recruitmentRoutes(api, { sql, reject, depts, sign, limiter }) {
+  api.put("/staff/applications/:id/spam", async (req, res) => {
+    if (!["admin", "manager"].includes(req.staff.role)) reject("Reviewer access required.", 403);
+    if (!UUID.test(req.params.id)) reject("Unknown application.", 404);
+    const { all, choices } = visibleScope(req.staff, depts);
+    const [row] = await sql(`UPDATE niw_private.applications SET spam=true
+      WHERE id=$1 AND ($2 OR fields->>'choice1'=ANY($3::text[]) OR fields->>'choice2'=ANY($3::text[]))
+      RETURNING spam`, [req.params.id, all, choices]);
+    if (!row) reject("Unknown application.", 404);
+    res.json(row);
+  });
+
   // The table's columns only. Phone, date of birth, answers and the CV itself come from the
   // single-record routes, so a list response never carries them.
   api.get("/staff/applications", async (req, res) => {

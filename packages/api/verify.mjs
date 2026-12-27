@@ -84,10 +84,19 @@ const update = (opened, user) =>
     JSON.stringify({ starts: term.starts, ends: term.ends, opened }),
     { ...auth(user), ...json },
   );
+const changeWindow = (opens_at, closes_at) => req("PUT", "/staff/semester",
+  JSON.stringify({ starts: term.starts, ends: term.ends, opened: true, opens_at, closes_at }), { ...auth("admin"), ...json });
+const at = delta => new Date(Date.now() + delta).toISOString();
+for (const [start, end] of [[60000,120000],[-120000,-60000]]) {
+  assert.equal(check(await changeWindow(at(start),at(end)),200).json().accepting,false);
+  check(await req("POST","/codes",JSON.stringify({ email, botToken:"fixture-proof" }),json),409);
+}
+check(await changeWindow(at(60000),at(-60000)),400);
+assert.equal(check(await changeWindow(null,null),200).json().accepting,true);
 check(await update(false, "tech-manager"), 403);
 check(await update(false, "admin"), 200);
 try {
-  check(await req("POST", "/codes", JSON.stringify({ email }), json), 409);
+  check(await req("POST", "/codes", JSON.stringify({ email, botToken: "fixture-proof" }), json), 409);
 } finally {
   check(await update(true, "admin"), 200);
 }
@@ -100,7 +109,8 @@ check(
   ),
   400,
 );
-check(await req("POST", "/codes", JSON.stringify({ email }), json), 202);
+check(await req("POST", "/codes", JSON.stringify({ email, botToken: "invalid" }), json), 400);
+check(await req("POST", "/codes", JSON.stringify({ email, botToken: "fixture-proof" }), json), 202);
 fields.code = await readFile(
   path.join(process.env.NIW_LOCAL_DIR, email + ".mail"),
   "utf8",
@@ -119,10 +129,17 @@ check(
 );
 const maxSizeCv = Buffer.alloc(10 * 1024 * 1024, 0x20);
 cv.copy(maxSizeCv);
-const result = check(await submit({}, maxSizeCv), 201).json();
+const simultaneous = await Promise.all([submit({}, maxSizeCv), submit({}, maxSizeCv)]);
+const result = check(simultaneous.find(r => r.statusCode === 201), 201).json();
+assert.equal(simultaneous.filter(r => r.statusCode === 201).length, 1);
+assert.ok(simultaneous.some(r => [401,409].includes(r.statusCode)));
 check(await submit(), 401);
 const detail = "/staff/applications/" + result.id;
+check(await req("PUT", detail + "/spam", null, auth("hr-manager")), 404);
+check(await req("PUT", detail + "/spam", null, auth("tech-member")), 403);
+check(await req("PUT", detail + "/spam", null, auth("marcom-manager")), 200);
 const saved = check(await req("GET", detail, null, auth("admin")), 200).json();
+assert.equal(saved.spam, true);
 assert.equal(saved.email, email);
 assert.equal(saved.fields.facebook, fields.facebook);
 assert.equal(saved.fields.questions, fields.questions);
@@ -134,6 +151,9 @@ for (const who of ["admin", "tech-manager", "marcom-manager"])
 check(await req("GET", detail + "/cv"), 401);
 check(await req("GET", detail + "/cv", null, auth("hr-manager")), 404);
 check(await req("GET", detail + "/cv", null, auth("tech-member")), 403);
+let last;
+for (let i=0; i<26; i++) last = await req("POST","/codes",JSON.stringify({email}),json);
+check(last,429);
 console.log(
   "PASS: seven seeded accounts, semester controls, student email challenge, form and upload validation, OTP replay rejection, application persistence and role-scoped private CV. Local test inbox only.",
 );

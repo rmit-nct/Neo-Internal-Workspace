@@ -61,7 +61,7 @@ const depts = {
 const semester = async () =>
   (
     await sql(
-      "SELECT id, starts::text, ends::text, opened, (opened AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN starts AND ends) AS accepting FROM niw_private.semester WHERE is_current",
+      "SELECT id, starts::text, ends::text, opened, opens_at, closes_at, accepting FROM niw_private.registration_window",
     )
   )[0] ?? { id: null, starts: null, ends: null, opened: false, accepting: false };
 api.get("/health", async (req, res) => {
@@ -72,6 +72,21 @@ api.get("/semester", async (req, res) => res.json(await semester()));
 api.post("/codes", limiter(25), async (req, res) => {
   const email = emailOf(req.body?.email);
   if (!(await semester()).accepting) reject("Registration is closed.", 409);
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) reject("Bot verification is unavailable.", 503);
+  const token = req.body?.botToken;
+  if (typeof token !== "string" || !token || token.length > 2048)
+    reject("Complete the bot check.", 400);
+  let proof;
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", body: new URLSearchParams({ secret, response: token }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw Error();
+    proof = await response.json();
+  } catch { reject("Bot verification is unavailable.", 503); }
+  if (proof?.success !== true || proof.action !== "registration") reject("Repeat the bot check.", 400);
   const code = String(randomInt(0, 1000000)).padStart(6, "0");
   const digest = sign("otp", email + code);
   const rows = await sql(
@@ -226,7 +241,7 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
   const id = randomUUID();
   const saved = await sql(
     `WITH verified AS (DELETE FROM niw_private.codes WHERE email=$1 AND digest=$2 AND expires>now() RETURNING email)
-    INSERT INTO niw_private.applications(id,term,email,fields,cv) SELECT $3,s.id,v.email,$4::jsonb,$5 FROM verified v JOIN niw_private.semester s ON s.id=$6 WHERE is_current AND opened AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN starts AND ends
+    INSERT INTO niw_private.applications(id,term,email,fields,cv) SELECT $3,s.id,v.email,$4::jsonb,$5 FROM verified v JOIN niw_private.registration_window s ON s.id=$6 WHERE s.accepting
     ON CONFLICT(term,email) DO NOTHING RETURNING id`,
     [email, digest, id, JSON.stringify(fields), file.buffer, term.id],
   );
@@ -252,10 +267,21 @@ api.put("/staff/semester", async (req, res) => {
     typeof opened !== "boolean"
   )
     reject("Check semester dates and open status.");
-  await sql(
-    "UPDATE niw_private.semester SET starts=$1,ends=$2,opened=$3 WHERE is_current",
-    [starts, ends, opened],
-  );
+  const { opens_at, closes_at } = req.body;
+  const validInstant = value => value == null || (typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    valid(value.slice(0, 10)) && Number.isFinite(Date.parse(value)));
+  if (![opens_at, closes_at].every(validInstant)) reject("Check registration timestamps and offsets.");
+  try {
+    await sql(`UPDATE niw_private.semester SET starts=$1, ends=$2, opened=$3,
+      registration_opens_at=CASE WHEN $4 THEN $5::timestamptz ELSE registration_opens_at END,
+      registration_closes_at=CASE WHEN $6 THEN $7::timestamptz ELSE registration_closes_at END
+      WHERE is_current`, [starts, ends, opened, opens_at !== undefined, opens_at ?? null,
+      closes_at !== undefined, closes_at ?? null]);
+  } catch (error) {
+    if (["23514","22008","22007"].includes(error.code)) reject("Check the registration window.");
+    throw error;
+  }
   res.json(await semester());
 });
 api.get(
@@ -268,7 +294,7 @@ api.get(
     const { all, choices } = visibleScope(req.staff, depts);
     const [row] = await sql(
       "SELECT " +
-        (cv ? "cv" : "id,term,email,fields,verified") +
+        (cv ? "cv" : "id,term,email,fields,verified,spam") +
         " FROM niw_private.applications WHERE id=$1 AND ($2 OR fields->>'choice1'=ANY($3::text[]) OR fields->>'choice2'=ANY($3::text[]))",
       [req.params.id, all, choices],
     );

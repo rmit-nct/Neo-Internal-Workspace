@@ -99,6 +99,9 @@
       "waitingCount": "{count} chờ duyệt"
     },
     "detail": {
+      "markSpam": "Đánh dấu spam",
+      "spamFlagged": "Đã đánh dấu spam",
+      "spamError": "Không thể đánh dấu spam. Vui lòng thử lại.",
       "decisions": "Quyết định vòng CV",
       "cv": "CV",
       "choices": "Nguyện vọng",

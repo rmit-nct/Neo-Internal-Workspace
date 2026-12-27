@@ -28,8 +28,11 @@ export async function prepareAuthFixture() {
   } finally {await close();}
   process.env.SUPABASE_URL = "https://auth-fixture.invalid";
   process.env.SUPABASE_PUBLISHABLE_KEY = "test-only";
+  process.env.TURNSTILE_SECRET_KEY = "fixture-only";
   const original = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
+    if (String(url) === "https://challenges.cloudflare.com/turnstile/v0/siteverify")
+      return Response.json({ success: options.body.get("response") === "fixture-proof", action: "registration" });
     if (new URL(url).origin !== process.env.SUPABASE_URL) return original(url,options);
     const route = new URL(url).pathname.split("/").at(-1);
     const body = options.body && JSON.parse(options.body);

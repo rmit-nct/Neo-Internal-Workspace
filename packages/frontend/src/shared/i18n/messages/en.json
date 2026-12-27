@@ -99,6 +99,9 @@
       "waitingCount": "{count} waiting"
     },
     "detail": {
+      "markSpam": "Mark as spam",
+      "spamFlagged": "Marked as spam",
+      "spamError": "Could not mark as spam. Try again.",
       "decisions": "CV round decisions",
       "cv": "CV",
       "choices": "Choices",

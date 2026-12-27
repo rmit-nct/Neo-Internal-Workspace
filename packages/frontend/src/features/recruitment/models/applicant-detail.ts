@@ -10,6 +10,7 @@ const optional = <T extends z.ZodType>(schema: T) => schema.nullish().transform(
 export const applicantDetailSchema = z.object({
   id: z.string().min(1),
   term: z.string(),
+  spam: z.boolean().optional(),
   email: z.string(),
   verified: z.string().refine((value) => !Number.isNaN(Date.parse(value))),
   status: z.string(),
@@ -41,6 +42,7 @@ export function toApplicant(dto: ApplicantDetailDto): Applicant {
   for (const department of chosenDepartments(f)) decisions[department] = { status: "pending" };
   return {
     id: dto.id,
+    spam: dto.spam ?? false,
     fullName: f.fullName,
     email: dto.email,
     dateOfBirth: f.dateOfBirth,

@@ -65,7 +65,7 @@ export async function createApplication(overrides = {}, cv) {
     const r = await request(
       "POST",
       "/codes",
-      JSON.stringify({ email }),
+      JSON.stringify({ email, botToken: "fixture-proof" }),
       jsonHeaders,
     );
     if (r.statusCode !== 202) throw Error("Code request failed: " + r.body);

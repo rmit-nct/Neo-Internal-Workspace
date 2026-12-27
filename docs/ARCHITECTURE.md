@@ -28,6 +28,17 @@ Express stores provider tokens in HTTP-only, SameSite=Strict cookies scoped to t
 
 **Minh’s provisioning contract.** Keep `app_user.id` as the internal UUID for the roster, fees and project membership. In migration 003, nullable unique `auth_user_id` references the provider subject by contract. A trusted server-side provisioner should create or resolve the confirmed Supabase identity for the normalized RMIT email and store its UUID on the intended NIW user. On retry, verify email and subject agree before reusing either record. Never transfer an existing binding automatically. Keep incomplete records inactive. Enable access only after provisioning succeeds. Keep admin provisioning credentials outside the sign-in application. Role and department come from NIW records.
 
+## Task 4 registration controls
+
+Migration 004 adds optional registration timestamps to the shared semester. Admin's existing semester update accepts offset-bearing `opens_at` and `closes_at`; omit to preserve, pass null to use the legacy date for that edge. The database view treats opening as inclusive and closing as exclusive. With dates only, closing is midnight after the end date in Asia/Ho_Chi_Minh. Grant the runtime role SELECT on the private registration_window view and column update privileges for the new settings and spam flag.
+
+The public form reads /semester and refreshes at the next boundary and every 15 seconds. The API checks the window before issuing a code and at insertion. OTP requests require a single-use Cloudflare Turnstile proof for the registration action. Configure the widget for the application host, set NEXT_PUBLIC_TURNSTILE_SITE_KEY before build and TURNSTILE_SECRET_KEY on Express. Verification fails closed. Existing IP limits are process-local; the email resend cooldown and unique semester/email constraint are database-backed. Admin or an eligible department manager can mark a record as spam from the detail sheet. Flagging preserves the record.
+
+**Outstanding staging acceptance**
+
+- With the staging hostname and Turnstile keys configured, complete a live challenge on `/apply` and confirm that the API issues an OTP. Confirm that replaying the consumed proof is rejected. Local acceptance used a provider fixture.
+- Confirm the staging API instance count. HTTP 429 was verified on one instance. Each process keeps its own IP counters. If staging uses multiple instances, review and test a shared limit before accepting deployment-wide rate limiting.
+
 ## Shared contracts and remaining implementation
 
 Use the current Next/Express/Bun workspace. Harry coordinates one versioned PostgreSQL migration sequence for the private schema on a dedicated staging Supabase project. Keep the frontend’s same-origin API boundary. Domain owners implement their routes and storage within that backend. Review schema and DTO changes with all consumers in the same PR.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowSquareOut, X } from "@phosphor-icons/react";
 import { formatDate, initials } from "@/shared/lib/format";
@@ -53,7 +53,7 @@ export function ApplicantDetailSheet({
         onCloseAutoFocus={onCloseAutoFocus}
       >
         {state.status === "ready" ? (
-          <SheetBody
+          <SheetBody key={id}
             applicant={scopeToDepartment({ ...state.applicant, cv: { ...state.applicant.cv, sizeBytes: cvBytes } }, scope)}
             titleRef={titleRef}
           />
@@ -109,6 +109,15 @@ function SheetBody({
   const tDept = useTranslations("department");
   const tUi = useTranslations("ui");
   const locale = useLocale();
+  const [flag, setFlag] = useState(applicant.spam ? "flagged" : "idle");
+  async function flagSpam() {
+    setFlag("saving");
+    try {
+      const response = await fetch("/api/phase1/staff/applications/" + applicant.id + "/spam", { method: "PUT" });
+      if (!response.ok) throw Error();
+      setFlag("flagged");
+    } catch { setFlag("error"); }
+  }
   const notProvided = t("notProvided");
   const chosen = chosenDepartments(applicant);
   const bothChoicesOneDepartment =
@@ -160,6 +169,10 @@ function SheetBody({
             {t("oneDecision", { department: tDept(positionDepartment[applicant.choice1]) })}
           </p>
         )}
+        <Button variant="outline" disabled={flag === "saving" || flag === "flagged"} onClick={flagSpam}>
+          {t(flag === "flagged" ? "spamFlagged" : "markSpam")}
+        </Button>
+        {flag === "error" && <p role="alert">{t("spamError")}</p>}
       </SheetHeader>
 
       <div className="flex-1 overflow-y-auto overscroll-contain">

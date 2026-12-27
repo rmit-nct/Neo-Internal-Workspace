@@ -37,6 +37,7 @@ export type Decision = {
 
 export type Applicant = {
   id: string;
+  spam?: boolean;
   fullName: string;
   email: string;
   dateOfBirth: string;
