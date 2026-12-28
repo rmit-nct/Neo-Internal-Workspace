@@ -22,7 +22,7 @@ export function signatureToHtml({ clubName, campus, address, links, officers }, 
     line(`font-weight:bold;color:${COLOURS.blue}`, officerTitle(name, title).map(escapeHtml).join("")) +
     line(`font-style:italic;color:${COLOURS.brown}`, filled(email && anchor(escapeHtml(email), "mailto:" + email), escapeHtml(phone)).join(" - "));
   return filled(
-    `<img src="${logoSource}" width="120" height="120" alt="NCT logo" style="display:block;border:0;width:120px;height:120px">`,
+    `<div style="padding:8px 0 12px"><img src="${logoSource}" width="120" height="107" alt="NCT logo" style="display:block;border:0;width:120px;height:107px"></div>`,
     line(`font-weight:bold;font-size:18px;color:${COLOURS.blue}`, escapeHtml(clubName)),
     line(`color:${COLOURS.brown}`, escapeHtml(campus)),
     line(`color:${COLOURS.brown}`, escapeHtml(address)),
