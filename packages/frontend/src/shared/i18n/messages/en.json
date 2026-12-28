@@ -12,7 +12,8 @@
   },
   "meta": {
     "title": "NCT Workspace",
-    "applicantsTitle": "Applicants | NCT Workspace"
+    "applicantsTitle": "Applicants | NCT Workspace",
+    "membersTitle": "Members | NCT Workspace"
   },
   "ui": {
     "close": "Close",
@@ -21,6 +22,7 @@
   "shell": {
     "clubName": "NEO Culture Tech",
     "applicants": "Applicants",
+    "members": "Members",
     "language": "Language",
     "themeToggle": "Switch between light and dark",
     "mainNav": "Main navigation",
@@ -188,6 +190,91 @@
       "approved": "{count} approved",
       "rejected": "{count} rejected",
       "none": "No applicants yet"
+    }
+  },
+  "roster": {
+    "semester": "Current semester",
+    "title": "Members",
+    "description": "Everyone on the club's roster this semester.",
+    "count": "{count, plural, one {# member} other {# members}}",
+    "loading": "Loading members",
+    "retry": "Try again",
+    "empty": "No members this semester yet. Import the roster from a CSV file.",
+    "status": {
+      "active": "Active",
+      "pending": "Account not ready",
+      "inactive": "Deactivated"
+    },
+    "table": {
+      "caption": "Members in the current semester, one per row",
+      "member": "Member",
+      "department": "Department",
+      "role": "Role",
+      "status": "Status"
+    },
+    "role": {
+      "admin": "Admin",
+      "manager": "Manager",
+      "member": "Member"
+    },
+    "error": {
+      "forbidden": {
+        "title": "You do not have access to members",
+        "hint": "Only Admin and department managers can open this page."
+      },
+      "rateLimited": {
+        "title": "Too many requests",
+        "hint": "Wait a few minutes, then try again."
+      },
+      "failed": {
+        "title": "Members could not be loaded",
+        "hint": "Check your connection, then try again."
+      }
+    },
+    "import": {
+      "open": "Import from CSV",
+      "title": "Import members from CSV",
+      "description": "Choose a file, review each row, then confirm. Nothing is saved before you confirm.",
+      "choose": "Choose a CSV file",
+      "chooseOther": "Choose another file",
+      "drop": "or drop it here",
+      "rule": "A .csv file in UTF-8, up to 500 people and 256 KB. The first line must be:",
+      "checking": "Checking the file",
+      "summary": "{fresh} new, {existing} already listed, {errors} with errors",
+      "fix": "Fix the rows with errors in your file, then choose it again.",
+      "nothingNew": "Everyone in this file is already on the roster.",
+      "caption": "The rows in the file, rows with errors first",
+      "row": "Row",
+      "member": "Member",
+      "department": "Department",
+      "result": "Result",
+      "new": "New",
+      "existing": "Already listed",
+      "noName": "No name",
+      "confirm": "Add {count, plural, one {# member} other {# members}}",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "done": "{count, plural, one {# member} other {# members}} added",
+      "rowError": {
+        "columns": "The row must have exactly 3 columns",
+        "name": "The name is missing or longer than 160 characters",
+        "email": "The email must look like s1234567@rmit.edu.vn",
+        "department": "The department must be tech, hr or marcom",
+        "duplicate": "This email is repeated in the file",
+        "scope": "You can only add members to your own department",
+        "otherDepartment": "This account belongs to another department"
+      },
+      "fileError": {
+        "type": "Choose a file that ends in .csv.",
+        "size": "The file is larger than 256 KB. Split it into smaller files.",
+        "encoding": "The text in this file could not be read. In Excel, save it again as CSV UTF-8.",
+        "content": "The file does not match the template. Check the header line, the quotes and the number of people.",
+        "changed": "The data changed after the preview. Choose the file again.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "You do not have permission to import members.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The file could not be sent. Check your connection, then try again."
+      }
     }
   }
 }

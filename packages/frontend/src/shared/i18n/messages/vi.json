@@ -12,7 +12,8 @@
   },
   "meta": {
     "title": "NCT Workspace",
-    "applicantsTitle": "Ứng viên | NCT Workspace"
+    "applicantsTitle": "Ứng viên | NCT Workspace",
+    "membersTitle": "Thành viên | NCT Workspace"
   },
   "ui": {
     "close": "Đóng",
@@ -21,6 +22,7 @@
   "shell": {
     "clubName": "NEO Culture Tech",
     "applicants": "Ứng viên",
+    "members": "Thành viên",
     "language": "Ngôn ngữ",
     "themeToggle": "Chuyển giữa giao diện sáng và tối",
     "mainNav": "Điều hướng chính",
@@ -188,6 +190,91 @@
       "approved": "{count} đã duyệt",
       "rejected": "{count} đã từ chối",
       "none": "Chưa có ứng viên"
+    }
+  },
+  "roster": {
+    "semester": "Học kỳ hiện tại",
+    "title": "Thành viên",
+    "description": "Danh sách thành viên của câu lạc bộ trong học kỳ này.",
+    "count": "{count} thành viên",
+    "loading": "Đang tải danh sách thành viên",
+    "retry": "Thử lại",
+    "empty": "Học kỳ này chưa có thành viên. Hãy nhập danh sách từ file CSV.",
+    "status": {
+      "active": "Đang hoạt động",
+      "pending": "Chờ tạo tài khoản",
+      "inactive": "Đã tắt"
+    },
+    "table": {
+      "caption": "Thành viên trong học kỳ hiện tại, mỗi dòng một người",
+      "member": "Thành viên",
+      "department": "Ban",
+      "role": "Vai trò",
+      "status": "Trạng thái"
+    },
+    "role": {
+      "admin": "Admin",
+      "manager": "Quản lý",
+      "member": "Thành viên"
+    },
+    "error": {
+      "forbidden": {
+        "title": "Bạn không có quyền xem thành viên",
+        "hint": "Chỉ Admin và trưởng ban mới mở được trang này."
+      },
+      "rateLimited": {
+        "title": "Quá nhiều yêu cầu",
+        "hint": "Hãy đợi vài phút rồi thử lại."
+      },
+      "failed": {
+        "title": "Không tải được danh sách thành viên",
+        "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
+    "import": {
+      "open": "Nhập từ CSV",
+      "title": "Nhập thành viên từ CSV",
+      "description": "Chọn file, xem trước từng dòng rồi xác nhận. Chưa có gì được lưu trước khi bạn xác nhận.",
+      "choose": "Chọn file CSV",
+      "chooseOther": "Chọn file khác",
+      "drop": "hoặc kéo file vào đây",
+      "rule": "File .csv mã hóa UTF-8, tối đa 500 người và 256 KB. Dòng đầu tiên phải là:",
+      "checking": "Đang kiểm tra file",
+      "summary": "{fresh} người mới, {existing} người đã có, {errors} dòng lỗi",
+      "fix": "Hãy sửa các dòng lỗi trong file rồi chọn lại file.",
+      "nothingNew": "Mọi người trong file đều đã có trong danh sách.",
+      "caption": "Các dòng trong file, dòng lỗi hiển thị trước",
+      "row": "Dòng",
+      "member": "Thành viên",
+      "department": "Ban",
+      "result": "Kết quả",
+      "new": "Mới",
+      "existing": "Đã có",
+      "noName": "Không có tên",
+      "confirm": "Thêm {count} thành viên",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "done": "Đã thêm {count} thành viên",
+      "rowError": {
+        "columns": "Dòng phải có đúng 3 cột",
+        "name": "Thiếu tên hoặc tên dài quá 160 ký tự",
+        "email": "Email phải có dạng s1234567@rmit.edu.vn",
+        "department": "Ban phải là tech, hr hoặc marcom",
+        "duplicate": "Email bị lặp trong file",
+        "scope": "Bạn chỉ thêm được thành viên của ban mình",
+        "otherDepartment": "Tài khoản này thuộc ban khác"
+      },
+      "fileError": {
+        "type": "Hãy chọn file có đuôi .csv.",
+        "size": "File lớn hơn 256 KB. Hãy chia thành nhiều file nhỏ.",
+        "encoding": "Không đọc được chữ trong file. Trong Excel, hãy lưu lại với kiểu CSV UTF-8.",
+        "content": "File không đúng mẫu. Hãy kiểm tra dòng tiêu đề, dấu ngoặc kép và số người.",
+        "changed": "Dữ liệu đã thay đổi sau khi xem trước. Hãy chọn lại file.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Bạn không có quyền nhập thành viên.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không gửi được file. Hãy kiểm tra kết nối rồi thử lại."
+      }
     }
   }
 }

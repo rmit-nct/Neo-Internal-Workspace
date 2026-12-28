@@ -43,3 +43,18 @@ export async function apiPost<S extends z.ZodType>(path: string, body: unknown, 
   if (!parsed.success) throw new ApiError(502);
   return parsed.data;
 }
+
+/** POST a CSV file's text and check the JSON answer, with the same failure handling as `apiGet`. */
+export async function apiPostCsv<S extends z.ZodType>(path: string, csv: string, schema: S, signal?: AbortSignal): Promise<z.output<S>> {
+  const response = await fetch(BASE + path, {
+    method: "POST",
+    cache: "no-store",
+    signal,
+    headers: { "Content-Type": "text/csv; charset=utf-8" },
+    body: csv,
+  });
+  if (!response.ok) throw new ApiError(response.status);
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) throw new ApiError(502);
+  return parsed.data;
+}

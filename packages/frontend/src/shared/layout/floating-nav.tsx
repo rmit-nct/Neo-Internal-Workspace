@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { UsersThree } from "@phosphor-icons/react";
+import { IdentificationCard, UsersThree } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { LanguageSwitch } from "@/shared/components/language-switch";
@@ -13,9 +13,12 @@ import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { useStaff } from "@/shared/hooks/use-staff";
 import { NAV_COOKIE } from "./nav-cookie";
 
-// Week 1 has one page. More items join as their pages are built; a role only ever sees the items it can use
+// More items join as their pages are built; a role only ever sees the items it can use
 // (docs/DESIGN.md, "Navigation and address"). With many items the row scrolls, and small screens show icons only.
-const items = [{ href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree }] as const;
+const items = [
+  { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, managersOnly: false },
+  { href: "/admin/members", labelKey: "members", Icon: IdentificationCard, managersOnly: true },
+] as const;
 
 // The floating bar (design source: the floating header of design/landing-page/index-v5.html, without its scroll
 // morph): a navy tile with the logo's yellow extrusion, anchored to the left edge of the content column.
@@ -35,6 +38,7 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
       : who.role === "manager" && who.dept
         ? t("roleManager", { department: tDept(who.dept) })
         : t("roleMember");
+  const canManage = who?.role === "admin" || who?.role === "manager";
   // Initials come from the role code, so they read the same in both languages: AD, TM / HM / MM, ME.
   const initials = !who ? "" : who.role === "admin" ? "AD" : who.role === "manager" && who.dept ? `${who.dept[0].toUpperCase()}M` : "ME";
   const pathname = usePathname();
@@ -80,10 +84,10 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
               collapsed ? "grid-cols-[0fr] opacity-0" : "grid-cols-[1fr] opacity-100",
             )}
           >
-            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden pl-1 sm:gap-2">
+            <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden pl-1 [scrollbar-width:none] *:shrink-0 sm:gap-2">
               <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
               <ul className="flex items-center gap-1">
-                {items.map(({ href, labelKey, Icon }) => {
+                {items.filter((item) => !item.managersOnly || canManage).map(({ href, labelKey, Icon }) => {
                   const active = pathname.startsWith(href);
                   return (
                     <li key={href}>
