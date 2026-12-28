@@ -75,12 +75,12 @@ After the interview result time, and when everybody in the interview round is de
 **Settings > Delete rejected data**, when registration has ended, everything is decided and every email is confirmed as sent. It deletes their applications, CV files, decisions, notes and interview bookings, and their link stops working. **This cannot be undone.** A note in the schedule stays with its slot when a person moves, so do not write personal things there.
 
 ## The emails
-**Emails** (Admin only) has five texts: CV passed, CV not passed, interview confirmation, accepted and not accepted.
+**Emails** (Admin only) has five texts: CV passed, CV not passed, interview confirmation, accepted and not accepted. They are always in English, whatever language a person uses in the app.
 - Change the subject and the message, look at the preview, and press save. New emails use it from then on. "Use the original text" brings the first version back.
 - Words such as `{name}` or `{room}` are filled in for each person. Add them with the buttons. The ones marked "needed" cannot be left out.
 - You can send a test to yourself. It uses made-up details.
 
-**The part under every email** is the logo, the club name, campus, address, links and the officers with their email and phone. You fill it in once and it is the same in all five emails. The logo is always there. Update it when the officers change.
+**The part under every email** is the logo, the club name, campus, address, links and the officers with their email and phone. The club name, campus and address are there from the start. You add the links and the officers once, and the part is the same in all five emails. The logo is always there. Update it when the officers change.
 
 ## When something looks wrong
 | You see | What to do |

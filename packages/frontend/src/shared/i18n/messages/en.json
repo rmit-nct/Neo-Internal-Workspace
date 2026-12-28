@@ -422,7 +422,7 @@
     },
     "emails": {
       "title": "Emails",
-      "description": "What the club writes to applicants, and when each email goes out.",
+      "description": "What the club writes to applicants, and when each email goes out. Emails are always in English.",
       "loading": "Loading the emails",
       "list": "Choose what to edit",
       "notSaved": "Not saved yet",
@@ -470,7 +470,6 @@
         "title": "Add details the app fills in",
         "help": "They look like '{name}' in the text, and each person gets their own.",
         "needed": "The email cannot do without the ones marked “needed”.",
-        "twoForms": "Of a date or time, one language is enough.",
         "neededMark": "needed"
       },
       "placeholders": {
@@ -478,12 +477,9 @@
         "departments": "Their departments",
         "department": "Their department",
         "link": "Link to choose a slot",
-        "deadline": "Slot deadline, in English",
-        "deadlineVi": "Slot deadline, in Vietnamese",
-        "date": "Interview date, in English",
-        "dateVi": "Interview date, in Vietnamese",
-        "time": "Interview time, in English",
-        "timeVi": "Interview time, in Vietnamese",
+        "deadline": "Slot deadline",
+        "date": "Interview date",
+        "time": "Interview time",
         "room": "Room"
       },
       "errors": {

@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { as, cleanup, createApplication, openSemester, request } from "./helpers.mjs";
 import { call, sql } from "./admin-desk.mjs";
+import { DEFAULT_SIGNATURE } from "../src/modules/emails/emails.defaults.mjs";
 import { LIMITS, PLACEHOLDERS, TEMPLATE_KEYS } from "../src/modules/emails/emails.model.mjs";
 const { localDir } = await import("../database.mjs");
 
@@ -57,15 +58,15 @@ describe("email settings", () => {
     }
     assert.deepEqual(templates[0].placeholders[2],
       { name: "link", descriptionKey: "placeholder.link", requiredGroup: "link", inSubject: false, sample: "https://example.org/interview#sample-link" });
-    assert.deepEqual(block, { clubName: "NEO Culture Tech", campus: "", address: "", links: [], officers: [] });
+    assert.deepEqual(block, DEFAULT_SIGNATURE);
     assert.deepEqual(limits, LIMITS);
   });
 
   it("save one template and reset it", async () => {
-    const saved = await call("PUT", T + "cvPassed", "admin", { subject: " " + good.subject, message: "Hi {name},\r\n\r\n[Choose]({link}) before {deadlineVi}\u0007\n" });
+    const saved = await call("PUT", T + "cvPassed", "admin", { subject: " " + good.subject, message: "Hi {name},\r\n\r\n[Choose]({link}) before {deadline}\u0007\n" });
     assert.equal(saved.statusCode, 200, saved.body);
     const { subject, message, isDefault, updatedAt } = saved.json();
-    assert.deepEqual([subject, message, isDefault], [good.subject, "Hi {name},\n\n[Choose]({link}) before {deadlineVi}", false]);
+    assert.deepEqual([subject, message, isDefault], [good.subject, "Hi {name},\n\n[Choose]({link}) before {deadline}", false]);
     assert.ok(updatedAt);
     const { templates } = await read();
     assert.deepEqual([templates[0], templates[1].isDefault], [saved.json(), true]);
@@ -79,8 +80,8 @@ describe("email settings", () => {
     const put = (key, body) => call("PUT", T + key, "admin", { ...good, ...body });
     await refused(put("cvPassed", { message: good.message + " {room} {Name}" }), /message cannot use \{room\}, \{Name\}\. It can use \{name\}/);
     await refused(put("cvPassed", { subject: "{link}" }), /subject cannot use \{link\}/);
-    await refused(put("cvPassed", { message: "Hi {name}" }), /needs \{link\}, \{deadline\} or \{deadlineVi\}\./);
-    await refused(put("interviewConfirmation", { subject: "S", message: "Hi" }), /needs \{date\} or \{dateVi\}, \{time\} or \{timeVi\}, \{room\}\./);
+    await refused(put("cvPassed", { message: "Hi {name}" }), /needs \{link\}, \{deadline\}\./);
+    await refused(put("interviewConfirmation", { subject: "S", message: "Hi" }), /needs \{date\}, \{time\}, \{room\}\./);
     await refused(put("accepted", { subject: "S", message: "Hi" }), /needs \{department\}/);
     await refused(put("cvPassed", { message: good.message + " {name" }), /without its other half/);
     await refused(put("toString", {}), /Unknown email template/, 404);

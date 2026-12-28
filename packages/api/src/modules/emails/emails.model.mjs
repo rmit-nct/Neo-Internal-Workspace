@@ -1,18 +1,13 @@
 // The email templates Admin can edit, and what they may contain.
 //
 // A template is { subject, message }. A placeholder such as {name} is replaced when the email is sent.
-// Dates and times have two forms, because the message is in English and in Vietnamese: {date} gives
-// "Monday 25 January 2027" and {dateVi} gives "25/01/2027".
-//
 // The value of a placeholder is its group, or null when it is optional. The message needs at least one
-// placeholder of every group: a message that is only in Vietnamese needs {dateVi} and not {date}.
+// placeholder of every group.
 
 export const PLACEHOLDERS = {
-  cvPassed: { name: null, departments: null, link: "link", deadline: "deadline", deadlineVi: "deadline" },
+  cvPassed: { name: null, departments: null, link: "link", deadline: "deadline" },
   cvNotPassed: { name: null },
-  interviewConfirmation: {
-    name: null, departments: null, date: "date", dateVi: "date", time: "time", timeVi: "time", room: "room",
-  },
+  interviewConfirmation: { name: null, departments: null, date: "date", time: "time", room: "room" },
   accepted: { name: null, department: "department" },
   notAccepted: { name: null },
 };

@@ -422,7 +422,7 @@
     },
     "emails": {
       "title": "Email",
-      "description": "Nội dung câu lạc bộ gửi cho ứng viên và thời điểm gửi từng email.",
+      "description": "Nội dung câu lạc bộ gửi cho ứng viên và thời điểm gửi từng email. Email luôn được viết bằng tiếng Anh.",
       "loading": "Đang tải các email",
       "list": "Chọn phần cần sửa",
       "notSaved": "Chưa lưu",
@@ -470,7 +470,6 @@
         "title": "Thêm thông tin ứng dụng tự điền",
         "help": "Chúng có dạng '{name}' trong nội dung, và mỗi người nhận thông tin của riêng mình.",
         "needed": "Email bắt buộc phải có những mục ghi “cần có”.",
-        "twoForms": "Với ngày giờ, chỉ cần có một ngôn ngữ là đủ.",
         "neededMark": "cần có"
       },
       "placeholders": {
@@ -478,12 +477,9 @@
         "departments": "Các ban của họ",
         "department": "Ban của họ",
         "link": "Đường dẫn chọn lịch",
-        "deadline": "Hạn chọn lịch, tiếng Anh",
-        "deadlineVi": "Hạn chọn lịch, tiếng Việt",
-        "date": "Ngày phỏng vấn, tiếng Anh",
-        "dateVi": "Ngày phỏng vấn, tiếng Việt",
-        "time": "Giờ phỏng vấn, tiếng Anh",
-        "timeVi": "Giờ phỏng vấn, tiếng Việt",
+        "deadline": "Hạn chọn lịch",
+        "date": "Ngày phỏng vấn",
+        "time": "Giờ phỏng vấn",
         "room": "Phòng"
       },
       "errors": {

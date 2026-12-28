@@ -81,14 +81,13 @@ export function PlaceholderButtons({
   const t = useTranslations("admin.emails");
   const titleId = useId();
   const needed = placeholders.some(({ requiredGroup }) => requiredGroup);
-  const twoForms = placeholders.some(({ name }) => name.endsWith("Vi"));
   return (
     <div role="group" aria-labelledby={titleId} className="flex flex-col gap-2">
       <p id={titleId} className="font-medium">
         {t("fillIn.title")}
       </p>
       <p className="max-w-[70ch] text-sm text-muted-foreground">
-        {[t("fillIn.help"), needed && t("fillIn.needed"), twoForms && t("fillIn.twoForms")].filter(Boolean).join(" ")}
+        {[t("fillIn.help"), needed && t("fillIn.needed")].filter(Boolean).join(" ")}
       </p>
       <ul className="flex flex-wrap gap-1.5">
         {placeholders.map((placeholder) => (

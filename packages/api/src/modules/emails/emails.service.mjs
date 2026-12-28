@@ -16,11 +16,8 @@ const SAMPLE = {
   department: "Tech",
   link: "https://example.org/interview#sample-link",
   deadline: "Wednesday 20 January 2027, 23:59",
-  deadlineVi: "20/01/2027, 23:59",
   date: "Monday 25 January 2027",
-  dateVi: "25/01/2027",
   time: "09:00 to 09:30",
-  timeVi: "09:00 đến 09:30",
   room: "1.2.3",
 };
 

@@ -15,10 +15,8 @@ export function composeConfirmation({ fullName, departments, startsAt, endsAt, r
   const values = {
     name: fullName,
     departments: departments.map(departmentName).join(" / "),
-    date: dayInWords(startsAt, "en"),
-    dateVi: dayInWords(startsAt, "vi"),
+    date: dayInWords(startsAt),
     time: `${from} to ${to}`,
-    timeVi: `${from} đến ${to}`,
     room,
   };
   return composeEmail("interviewConfirmation", values, settings, isUpdate ? UPDATE_NOTICE : undefined);

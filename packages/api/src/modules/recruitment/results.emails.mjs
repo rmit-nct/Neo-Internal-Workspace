@@ -19,14 +19,12 @@ const TEMPLATES = {
  * `slotDeadlineAt`. `settings` comes from loadEmailSettings.
  */
 export function composeResultEmail({ round, outcome, fullName, departments = [], interviewLink, slotDeadlineAt, accepted = null }, settings) {
-  const deadline = (language) => slotDeadlineAt && `${dayInWords(slotDeadlineAt, language)}, ${clockOf(slotDeadlineAt)}`;
   const values = {
     name: fullName,
     departments: departments.map(departmentName).join(" / "),
     department: departmentName(accepted),
     link: interviewLink,
-    deadline: deadline("en"),
-    deadlineVi: deadline("vi"),
+    deadline: slotDeadlineAt && `${dayInWords(slotDeadlineAt)}, ${clockOf(slotDeadlineAt)}`,
   };
   return composeEmail(TEMPLATES[`${round}:${outcome}`], values, settings);
 }

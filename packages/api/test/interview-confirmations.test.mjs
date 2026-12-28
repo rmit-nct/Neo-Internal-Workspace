@@ -8,6 +8,7 @@ import { cleanup, request } from "./helpers.mjs";
 import { call, hours, sql } from "./admin-desk.mjs";
 import { DAY, addSlot, book, preparePeople, resetInterviews, schedule, setDeadline } from "./interview-desk.mjs";
 import { interviewToken } from "../src/modules/interviews/interview-token.mjs";
+import { dayInWords } from "../src/shared/vietnam-time.mjs";
 const { localDir } = await import("../database.mjs");
 
 const URL = "/staff/interviews/confirmations";
@@ -84,7 +85,7 @@ describe("interview confirmations", () => {
     const r = await confirm({ all: true });
     assert.deepEqual(r.json(), { counts: { sent: 1 }, results: [{ applicationId: people.both.id, outcome: "sent" }] });
     const text = await mail(people.both, 1);
-    for (const part of ["Demo Both", "Tech / HR", "09:00", "09:30", "2.4.11", DAY.split("-").reverse().join("/"), "contact the recruitment team"])
+    for (const part of ["Demo Both", "Tech / HR", "09:00", "09:30", "2.4.11", dayInWords(DAY + "T00:00:00+07:00"), "contact the recruitment team"])
       assert.ok(text.includes(part), part);
     assert.doesNotMatch(text, /replaces/);
     const booking = await bookingOf(people.both);
@@ -100,8 +101,8 @@ describe("interview confirmations", () => {
     assert.equal((await bookingOf(people.both)).mailNeedsUpdate, true);
     assert.deepEqual(await outcomes({ all: true }), { [people.both.id]: "sent" });
     const text = await mail(people.both, 2);
-    assert.match(text, /^\[Updated \/ Cập nhật\] /); // the subject
-    assert.match(text, /\n\nYour interview has changed\. This message replaces the earlier one\.\n.*thay thế email trước\.\n\nHi /);
+    assert.match(text, /^\[Updated\] /); // the subject
+    assert.match(text, /\n\nYour interview has changed\. This message replaces the earlier one\.\n\nHi /);
     assert.match(text, /9\.9\.99/);
     assert.equal((await bookingOf(people.both)).mailNeedsUpdate, false);
   });

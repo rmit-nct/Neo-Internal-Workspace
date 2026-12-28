@@ -34,9 +34,8 @@ describe("the CV pass email", { timeout: 20000 }, () => {
     process.env.APP_URL = "https://workspace.example.org/";
     assert.equal((await run()).sent, 1);
     const link = `https://workspace.example.org/interview#${interviewToken(context.sign, id)}`;
-    assert.equal(mails[0].text.split(link).length, 3); // once in English, once in Vietnamese
+    assert.equal(mails[0].text.split(link).length, 2); // once
     assert.match(mails[0].text, /5 January 2099, 23:59/);
-    assert.match(mails[0].text, /05\/01\/2099, 23:59/);
     assert.doesNotMatch(mails[0].text, /example\.org\/t|undefined|null/);
   });
 

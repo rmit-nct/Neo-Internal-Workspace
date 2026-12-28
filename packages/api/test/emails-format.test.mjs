@@ -84,7 +84,7 @@ Demo Club
 Demo Campus
 1 Demo Street
 Facebook: https://example.org/fb | Website: https://example.org/?a=1&b=2
-----------
+________________________
 Demo An | President |
 an@example.org - +84 900 000 001
 Demo Binh
@@ -94,9 +94,14 @@ Demo Binh
 
   it("leaves out the empty parts", () => {
     const email = compose({}, {}, DEFAULT_SIGNATURE);
-    assert.equal(email.text, "M\n\n--\nNEO Culture Tech\n");
+    assert.equal(email.text, "M\n\n--\nRMIT VIETNAM NEO CULTURE TECHNOLOGY CLUB\nRMIT University Vietnam (SGS campus)\n702 Nguyen Van Linh Blvd, Tan Hung Ward, HCMC\n");
     assert.doesNotMatch(email.html, /<hr|<a |undefined|null|<div[^>]*><\/div>/);
     assert.match(email.html, /cid:nct-logo/);
+  });
+
+  it("is in Times New Roman, like the message", () => {
+    const fonts = compose().html.match(/font-family:[^;"]*/g);
+    assert.deepEqual(fonts, ["font-family:'Times New Roman',Times,serif"]);
   });
 
   it("escapes what Admin typed in it", () => {

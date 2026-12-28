@@ -7,7 +7,8 @@ import { anchor, escapeHtml } from "./emails.format.mjs";
 
 // Contrast on white: ink 14, blue 6.4, brown 6.3 (test/emails-format.test.mjs checks 4.5 or more).
 export const COLOURS = { ink: "#202944", blue: "#1155CC", brown: "#8A5300" };
-const RULE = "----------";
+const FONT = "'Times New Roman',Times,serif";
+const RULE = "_".repeat(24);
 
 /** The parts that were filled in, without the empty ones. */
 const filled = (...parts) => parts.filter(Boolean);
@@ -52,7 +53,7 @@ export function pageHtml(messageHtml, signatureHtml) {
 <body style="margin:0;padding:0;background-color:#FFFFFF">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF"><tr><td align="center" style="padding:24px 16px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr>
-<td align="left" style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:${COLOURS.ink};overflow-wrap:anywhere">
+<td align="left" style="font-family:${FONT};font-size:16px;line-height:1.5;color:${COLOURS.ink};overflow-wrap:anywhere">
 ${messageHtml}
 ${signatureHtml}
 </td></tr></table>
