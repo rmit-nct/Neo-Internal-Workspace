@@ -58,3 +58,23 @@ export async function apiPostCsv<S extends z.ZodType>(path: string, csv: string,
   if (!parsed.success) throw new ApiError(502);
   return parsed.data;
 }
+
+/** PATCH a JSON body and check the JSON answer, with the same failure handling as `apiGet`. */
+export async function apiPatch<S extends z.ZodType>(path: string, body: unknown, schema: S): Promise<z.output<S>> {
+  const response = await fetch(BASE + path, {
+    method: "PATCH",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new ApiError(response.status);
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) throw new ApiError(502);
+  return parsed.data;
+}
+
+/** DELETE a resource. The API answers 204 with no body. */
+export async function apiDelete(path: string): Promise<void> {
+  const response = await fetch(BASE + path, { method: "DELETE", cache: "no-store" });
+  if (!response.ok) throw new ApiError(response.status);
+}

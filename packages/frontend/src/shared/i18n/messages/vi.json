@@ -13,7 +13,8 @@
   "meta": {
     "title": "NCT Workspace",
     "applicantsTitle": "Ứng viên | NCT Workspace",
-    "membersTitle": "Thành viên | NCT Workspace"
+    "membersTitle": "Thành viên | NCT Workspace",
+    "profileTitle": "Hồ sơ của tôi | NCT Workspace"
   },
   "ui": {
     "close": "Đóng",
@@ -23,6 +24,7 @@
     "clubName": "NEO Culture Tech",
     "applicants": "Ứng viên",
     "members": "Thành viên",
+    "profile": "Hồ sơ",
     "language": "Ngôn ngữ",
     "themeToggle": "Chuyển giữa giao diện sáng và tối",
     "mainNav": "Điều hướng chính",
@@ -210,7 +212,8 @@
       "member": "Thành viên",
       "department": "Ban",
       "role": "Vai trò",
-      "status": "Trạng thái"
+      "status": "Trạng thái",
+      "actions": "Thao tác"
     },
     "role": {
       "admin": "Admin",
@@ -274,6 +277,66 @@
         "forbidden": "Bạn không có quyền nhập thành viên.",
         "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
         "failed": "Không gửi được file. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
+    "add": {
+      "open": "Thêm thành viên",
+      "title": "Thêm một thành viên",
+      "description": "Người này được thêm vào danh sách học kỳ hiện tại.",
+      "name": "Họ tên",
+      "email": "Email sinh viên RMIT",
+      "department": "Ban",
+      "submit": "Thêm thành viên",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "done": "Đã thêm {name}",
+      "checkFields": "Hãy kiểm tra {count} mục được đánh dấu.",
+      "fieldError": {
+        "name": "Nhập họ tên, tối đa 160 ký tự.",
+        "email": "Email phải có dạng s1234567@rmit.edu.vn.",
+        "department": "Chọn một ban."
+      },
+      "saveError": {
+        "existing": "Người này đã có trong danh sách học kỳ này.",
+        "otherDepartment": "Tài khoản này thuộc ban khác.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Bạn không có quyền thêm thành viên.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không lưu được. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
+    "actions": {
+      "menu": "Thao tác với {name}",
+      "activate": "Bật tài khoản",
+      "deactivate": "Tắt tài khoản",
+      "remove": "Xóa khỏi học kỳ",
+      "activated": "Đã bật tài khoản của {name}",
+      "deactivated": "Đã tắt tài khoản của {name}",
+      "undo": "Hoàn tác",
+      "failed": "Không thay đổi được {name}. Hãy thử lại.",
+      "notReady": "Cần tạo tài khoản đăng nhập trước"
+    },
+    "remove": {
+      "title": "Xóa {name} khỏi học kỳ này?",
+      "description": "Người này sẽ không còn trong danh sách học kỳ hiện tại. Tài khoản và các học kỳ khác vẫn được giữ.",
+      "cancel": "Hủy",
+      "confirm": "Xóa khỏi học kỳ",
+      "done": "Đã xóa {name} khỏi học kỳ này"
+    },
+    "profile": {
+      "semester": "Học kỳ hiện tại",
+      "title": "Hồ sơ của tôi",
+      "email": "Email",
+      "loading": "Đang tải hồ sơ",
+      "retry": "Thử lại",
+      "wrong": "Nếu thông tin chưa đúng, hãy báo trưởng ban của bạn.",
+      "missing": {
+        "title": "Bạn chưa có trong danh sách học kỳ này",
+        "hint": "Hãy liên hệ trưởng ban hoặc Admin để được thêm."
+      },
+      "failed": {
+        "title": "Không tải được hồ sơ",
+        "hint": "Hãy kiểm tra kết nối rồi thử lại."
       }
     }
   }

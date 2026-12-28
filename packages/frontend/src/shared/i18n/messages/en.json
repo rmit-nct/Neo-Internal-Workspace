@@ -13,7 +13,8 @@
   "meta": {
     "title": "NCT Workspace",
     "applicantsTitle": "Applicants | NCT Workspace",
-    "membersTitle": "Members | NCT Workspace"
+    "membersTitle": "Members | NCT Workspace",
+    "profileTitle": "My profile | NCT Workspace"
   },
   "ui": {
     "close": "Close",
@@ -23,6 +24,7 @@
     "clubName": "NEO Culture Tech",
     "applicants": "Applicants",
     "members": "Members",
+    "profile": "Profile",
     "language": "Language",
     "themeToggle": "Switch between light and dark",
     "mainNav": "Main navigation",
@@ -210,7 +212,8 @@
       "member": "Member",
       "department": "Department",
       "role": "Role",
-      "status": "Status"
+      "status": "Status",
+      "actions": "Actions"
     },
     "role": {
       "admin": "Admin",
@@ -274,6 +277,66 @@
         "forbidden": "You do not have permission to import members.",
         "rateLimited": "Too many requests. Wait a few minutes, then try again.",
         "failed": "The file could not be sent. Check your connection, then try again."
+      }
+    },
+    "add": {
+      "open": "Add member",
+      "title": "Add one member",
+      "description": "This person joins the current semester's roster.",
+      "name": "Full name",
+      "email": "RMIT student email",
+      "department": "Department",
+      "submit": "Add member",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "done": "{name} added",
+      "checkFields": "Check the {count, plural, one {# field} other {# fields}} marked above.",
+      "fieldError": {
+        "name": "Enter a full name of up to 160 characters.",
+        "email": "The email must look like s1234567@rmit.edu.vn.",
+        "department": "Choose a department."
+      },
+      "saveError": {
+        "existing": "This person is already on this semester's roster.",
+        "otherDepartment": "This account belongs to another department.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "You do not have permission to add members.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The member could not be saved. Check your connection, then try again."
+      }
+    },
+    "actions": {
+      "menu": "Actions for {name}",
+      "activate": "Activate account",
+      "deactivate": "Deactivate account",
+      "remove": "Remove from semester",
+      "activated": "{name}'s account is active",
+      "deactivated": "{name}'s account is deactivated",
+      "undo": "Undo",
+      "failed": "{name} could not be changed. Try again.",
+      "notReady": "Needs a sign-in account first"
+    },
+    "remove": {
+      "title": "Remove {name} from this semester?",
+      "description": "They will no longer be on the current semester's roster. Their account and other semesters stay.",
+      "cancel": "Cancel",
+      "confirm": "Remove from semester",
+      "done": "{name} removed from this semester"
+    },
+    "profile": {
+      "semester": "Current semester",
+      "title": "My profile",
+      "email": "Email",
+      "loading": "Loading your profile",
+      "retry": "Try again",
+      "wrong": "If something is wrong, tell your department manager.",
+      "missing": {
+        "title": "You are not on this semester's roster",
+        "hint": "Ask your department manager or Admin to add you."
+      },
+      "failed": {
+        "title": "Your profile could not be loaded",
+        "hint": "Check your connection, then try again."
       }
     }
   }

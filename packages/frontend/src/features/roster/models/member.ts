@@ -2,9 +2,11 @@ import { z } from "zod";
 
 // The roster API's JSON (packages/api/roster.mjs), checked before any screen uses it.
 // If the server's shape changes, parsing fails loudly instead of showing blank cells.
-const department = z.enum(["tech", "hr", "marcom"]);
+export const departments = ["tech", "hr", "marcom"] as const;
+const department = z.enum(departments);
+export type Department = z.output<typeof department>;
 
-const memberSchema = z.object({
+export const memberSchema = z.object({
   id: z.string().min(1),
   fullName: z.string(),
   email: z.string(),
@@ -27,7 +29,9 @@ const previewRowSchema = z.object({
 });
 
 export const importPreviewSchema = z.object({ rows: z.array(previewRowSchema) });
+/** The answer to an import and to adding one member. */
 export const importResultSchema = z.object({ added: z.number().int().nonnegative() });
+export const activeResultSchema = z.object({ id: z.string(), active: z.boolean() });
 
 export type Member = z.output<typeof memberSchema>;
 export type MemberStatus = Member["status"];

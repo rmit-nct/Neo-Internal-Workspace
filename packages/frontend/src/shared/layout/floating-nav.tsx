@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { IdentificationCard, UsersThree } from "@phosphor-icons/react";
+import { IdentificationCard, UserCircle, UsersThree } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { LanguageSwitch } from "@/shared/components/language-switch";
@@ -18,6 +18,7 @@ import { NAV_COOKIE } from "./nav-cookie";
 const items = [
   { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, managersOnly: false },
   { href: "/admin/members", labelKey: "members", Icon: IdentificationCard, managersOnly: true },
+  { href: "/profile", labelKey: "profile", Icon: UserCircle, managersOnly: false },
 ] as const;
 
 // The floating bar (design source: the floating header of design/landing-page/index-v5.html, without its scroll
@@ -84,7 +85,7 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
               collapsed ? "grid-cols-[0fr] opacity-0" : "grid-cols-[1fr] opacity-100",
             )}
           >
-            <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden pl-1 [scrollbar-width:none] *:shrink-0 sm:gap-2">
+            <div className="-my-1.5 flex min-w-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden py-1.5 pl-1 [scrollbar-width:none] *:shrink-0 sm:gap-2">
               <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
               <ul className="flex items-center gap-1">
                 {items.filter((item) => !item.managersOnly || canManage).map(({ href, labelKey, Icon }) => {
