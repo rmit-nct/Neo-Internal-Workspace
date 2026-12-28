@@ -22,7 +22,7 @@ await seedDevelopment();
 const { prepareAuthFixture } = await import("./auth-fixture.mjs");
 const { users, codes } = await prepareAuthFixture();
 
-// A small Tech roster and one project, so /projects is not empty.
+// A small Tech roster, one project and two workshops, so /projects and /workshops are not empty.
 const { connect } = await import("../database.mjs");
 const { sql, close } = await connect();
 await sql("INSERT INTO niw_private.app_user(email, role, department_id, active) VALUES ('s0000101@rmit.edu.vn', 'member', 'tech', false), ('s0000102@rmit.edu.vn', 'member', 'tech', false)");
@@ -40,6 +40,12 @@ await sql(`WITH lead AS (
   INSERT INTO niw_private.project_member(project_id, semester_id, user_id)
   SELECT c.id, c.semester_id, r.user_id FROM created c JOIN niw_private.roster_member r USING (semester_id)
   WHERE r.full_name <> 'Trần Khang'`);
+await sql(`INSERT INTO niw_private.workshop(semester_id, title, starts_at, ends_at, room, description, form_url, status)
+  SELECT s.id, w.title, date_trunc('day', now()) + w.start, date_trunc('day', now()) + w.start + interval '2 hours', '2.4.21', w.description, 'https://forms.office.com/r/sample', w.status
+    FROM niw_private.semester s, (VALUES
+      ('Git and GitHub for beginners', interval '7 days 11 hours', 'Bring a laptop.', 'published'),
+      ('Build an API with Express', interval '14 days 11 hours', 'Sample draft: publish it to see the emails.', 'draft')
+    ) AS w(title, start, description, status) WHERE s.is_current`);
 await close();
 
 // The fixture forgets an account once it signs out. Skip that here, so you can switch accounts and come back.
@@ -60,4 +66,6 @@ await import("../server.mjs");
 console.log(`\nOpen http://localhost:${process.env.PORT || 3000}/projects and sign in with one of these:`);
 for (const name of ["admin", "tech-manager", "hr-manager", "tech-member"])
   console.log(`  ${name.padEnd(13)} ${users[name].email}`);
+console.log(`\nWorkshops: http://localhost:${process.env.PORT || 3000}/workshops`);
+console.log(`Emails are not sent. Each one becomes a .mail file in ${dir}`);
 console.log("Press Ctrl + C to stop. All data from this run is then deleted.\n");

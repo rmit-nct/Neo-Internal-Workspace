@@ -1,25 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Trash, X } from "@phosphor-icons/react";
+import { Plus, Trash } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { fetchMembers, type Member } from "@/features/roster";
+import { Field, FormSheet, Select, formControl } from "@/shared/components/form-sheet";
 import { ApiError } from "@/shared/lib/api";
 import { cn } from "@/shared/lib/utils";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/shared/ui/sheet";
+import { SheetFooter } from "@/shared/ui/sheet";
 import { linkKinds, projectStatuses, type Project, type ProjectInput, type ProjectLink } from "../models/project";
 import { saveProject } from "../services/projects-service";
 
@@ -58,74 +49,22 @@ type Props = {
 
 export function ProjectFormSheet({ project, open, onOpenChange, onSaved, returnFocus }: Props) {
   const t = useTranslations("projects.form");
-  const tUi = useTranslations("ui");
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [asking, setAsking] = useState(false);
-
-  // Reloading or closing the tab loses the form too.
-  useEffect(() => {
-    if (!open || !dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [open, dirty]);
-
-  function close() {
-    setDirty(false);
-    setAsking(false);
-    onOpenChange(false);
-  }
-  const requestClose = () => (saving ? undefined : dirty ? setAsking(true) : close());
-
   return (
-    <>
-      <Sheet open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
-        <SheetContent
-          showCloseButton={false}
-          className="w-full gap-0 sm:max-w-xl"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            returnFocus.current?.focus();
+    <FormSheet open={open} onOpenChange={onOpenChange} returnFocus={returnFocus} title={t(project ? "editTitle" : "createTitle")} description={t("description")}>
+      {(sheet) => (
+        <ProjectForm
+          project={project}
+          saving={sheet.saving}
+          setSaving={sheet.setSaving}
+          onChange={sheet.markChanged}
+          onCancel={sheet.requestClose}
+          onSaved={(id) => {
+            sheet.close();
+            onSaved(id);
           }}
-        >
-          <SheetHeader className="surface-tile relative border-b p-5 pr-14">
-            <SheetTitle className="text-xl font-bold">{t(project ? "editTitle" : "createTitle")}</SheetTitle>
-            <SheetDescription>{t("description")}</SheetDescription>
-            <SheetClose asChild>
-              <Button variant="ghost" size="icon" title={tUi("close")} aria-label={tUi("close")} className="absolute top-3 right-3">
-                <X className="size-5" aria-hidden />
-              </Button>
-            </SheetClose>
-          </SheetHeader>
-          {/* Mounted with the sheet, so every opening starts from the saved project. */}
-          <ProjectForm
-            project={project}
-            saving={saving}
-            setSaving={setSaving}
-            onChange={() => setDirty(true)}
-            onCancel={requestClose}
-            onSaved={(id) => {
-              close();
-              onSaved(id);
-            }}
-          />
-        </SheetContent>
-      </Sheet>
-
-      <AlertDialog open={asking} onOpenChange={setAsking}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("discard.title")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("discard.description")}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("discard.cancel")}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={close}>{t("discard.confirm")}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+        />
+      )}
+    </FormSheet>
   );
 }
 
@@ -225,7 +164,7 @@ function ProjectForm({ project, saving, setSaving, onChange, onCancel, onSaved }
           <textarea
             {...description.props}
             rows={3}
-            className={cn(control, "py-2")}
+            className={cn(formControl, "py-2")}
             value={input.description}
             onChange={(event) => change({ description: event.target.value })}
           />
@@ -341,22 +280,5 @@ function ProjectForm({ project, saving, setSaving, onChange, onCancel, onSaved }
         </SheetFooter>
       </div>
     </form>
-  );
-}
-
-const control =
-  "w-full min-w-0 rounded-control border border-input bg-card px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-invalid:border-destructive";
-
-function Select(props: ComponentProps<"select">) {
-  return <select {...props} className={cn(control, "h-9 pointer-coarse:min-h-11")} />;
-}
-
-function Field({ htmlFor, label, error, className, children }: { htmlFor: string; label: string; error?: ReactNode; className?: string; children: ReactNode }) {
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="font-medium">{label}</label>
-      {children}
-      {error}
-    </div>
   );
 }

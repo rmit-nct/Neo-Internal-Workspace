@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { IdentificationCard, Kanban, UserCircle, UsersThree } from "@phosphor-icons/react";
+import { CalendarDots, IdentificationCard, Kanban, UserCircle, UsersThree } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { LanguageSwitch } from "@/shared/components/language-switch";
@@ -19,6 +19,7 @@ const items = [
   { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, shownTo: "all" },
   { href: "/admin/members", labelKey: "members", Icon: IdentificationCard, shownTo: "managers" },
   { href: "/projects", labelKey: "projects", Icon: Kanban, shownTo: "tech" },
+  { href: "/workshops", labelKey: "workshops", Icon: CalendarDots, shownTo: "all" },
   { href: "/profile", labelKey: "profile", Icon: UserCircle, shownTo: "all" },
 ] as const;
 

@@ -8,11 +8,11 @@ import { Kanban, Plus, WarningCircle } from "@phosphor-icons/react";
 import { MemberSignIn } from "@/shared/components/member-sign-in";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { PageMessage } from "../components/page-message";
+import { PageMessage } from "@/shared/components/page-message";
 import { ProjectFormSheet } from "../components/project-form-sheet";
 import { ProjectStatus } from "../components/project-status";
 import { useCanManage } from "../hooks/use-can-manage";
-import { useResource } from "../hooks/use-resource";
+import { useResource } from "@/shared/hooks/use-resource";
 import { fetchProjects } from "../services/projects-service";
 import type { ProjectSummary } from "../models/project";
 
@@ -53,7 +53,7 @@ export function ProjectsView() {
           </div>
         )}
         {state.status === "error" && (
-          <PageMessage alert Icon={WarningCircle} title={t("error.title")} hint={t(state.failure === "rateLimited" ? "error.rateLimited" : "error.hint")}>
+          <PageMessage role="alert" Icon={WarningCircle} title={t("error.title")} hint={t(state.failure === "rateLimited" ? "error.rateLimited" : "error.hint")}>
             <Button variant="outline" onClick={reload}>{t("retry")}</Button>
           </PageMessage>
         )}

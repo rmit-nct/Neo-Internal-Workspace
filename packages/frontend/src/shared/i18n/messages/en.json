@@ -15,17 +15,25 @@
     "applicantsTitle": "Applicants | NCT Workspace",
     "membersTitle": "Members | NCT Workspace",
     "profileTitle": "My profile | NCT Workspace",
-    "projectsTitle": "Projects | NCT Workspace"
+    "projectsTitle": "Projects | NCT Workspace",
+    "workshopsTitle": "Workshops | NCT Workspace"
   },
   "ui": {
     "close": "Close",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "discard": {
+      "title": "Discard your changes?",
+      "description": "What you typed in this form has not been saved and will be lost.",
+      "cancel": "Keep editing",
+      "confirm": "Discard changes"
+    }
   },
   "shell": {
     "clubName": "NEO Culture Tech",
     "applicants": "Applicants",
     "members": "Members",
     "projects": "Projects",
+    "workshops": "Workshops",
     "profile": "Profile",
     "language": "Language",
     "themeToggle": "Switch between light and dark",
@@ -458,12 +466,148 @@
         "forbidden": "Only the Tech Manager can change projects.",
         "rateLimited": "Too many requests. Wait a few minutes, then try again.",
         "failed": "The project could not be saved. Check your connection, then try again."
+      }
+    }
+  },
+  "workshops": {
+    "semester": "Current semester",
+    "title": "Workshops",
+    "description": "Workshops this semester. Register through the link on each one.",
+    "descriptionManager": "Workshops this semester. Members only see a workshop after you publish it.",
+    "create": "New workshop",
+    "loading": "Loading workshops",
+    "retry": "Try again",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "noUpcoming": "No upcoming workshops.",
+    "empty": {
+      "title": "No workshops yet",
+      "manager": "Create the first workshop of this semester. It stays a draft until you publish it.",
+      "member": "Workshops appear here once they are published."
+    },
+    "error": {
+      "title": "Workshops could not be loaded",
+      "hint": "Check your connection, then try again.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again."
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "cancelled": "Cancelled"
+    },
+    "noDate": "No date yet",
+    "noRoom": "No room yet",
+    "timeZone": "ICT, UTC+7",
+    "roomValue": "Room: {room}",
+    "register": "Register",
+    "registerNamed": "Register for {title} (opens Microsoft Forms)",
+    "edit": "Edit",
+    "editNamed": "Edit {title}",
+    "publish": "Publish",
+    "publishNamed": "Publish {title}",
+    "takeBack": "Take back to draft",
+    "cancel": "Cancel workshop",
+    "moreNamed": "More actions for {title}",
+    "calendar": {
+      "open": "Add to calendar",
+      "openNamed": "Add {title} to your calendar",
+      "google": "Google Calendar",
+      "file": "Calendar file (.ics)"
+    },
+    "delete": "Delete",
+    "deleteNamed": "Delete draft {title}",
+    "missing": "Before publishing, add: {items}.",
+    "missingItem": {
+      "date": "a date and time",
+      "future": "a date in the future",
+      "end": "an end time",
+      "room": "a room",
+      "form": "a registration link"
+    },
+    "emails": {
+      "sent": "{count, plural, =0 {No emails sent} one {# email sent} other {# emails sent}}",
+      "waiting": "Sending {count, plural, one {# email} other {# emails}}",
+      "unsent": "{count, plural, one {# email} other {# emails}} not sent",
+      "retry": "Send again",
+      "retryNamed": "Send the missing emails for {title} again",
+      "retrying": "Sending the missing emails"
+    },
+    "publishDialog": {
+      "title": "Publish {title}?",
+      "description": "Every member can see it, and everyone on this semester's roster gets one email. A sent email cannot be taken back.",
+      "againDescription": "Every member can see it again. People on the roster who have not had an email about it get one.",
+      "notify": "Also email the latest details to everyone who already got an email about this workshop",
+      "cancel": "Cancel",
+      "confirm": "Publish and send emails",
+      "done": "{title} published"
+    },
+    "takeBackDialog": {
+      "title": "Take {title} back to draft?",
+      "description": "Members no longer see it, and nobody is told. If the workshop is not going to happen, cancel it instead.",
+      "cancel": "Cancel",
+      "confirm": "Take back to draft",
+      "done": "{title} is a draft again"
+    },
+    "cancelDialog": {
+      "title": "Cancel {title}?",
+      "description": "Everyone who was emailed about it gets one email that it is cancelled. Members keep seeing it, marked as cancelled. This cannot be undone.",
+      "cancel": "Keep workshop",
+      "confirm": "Cancel workshop",
+      "done": "{title} cancelled"
+    },
+    "deleteDialog": {
+      "title": "Delete {title}?",
+      "description": "The draft is deleted for good and cannot be brought back.",
+      "cancel": "Cancel",
+      "confirm": "Delete draft",
+      "done": "{title} deleted"
+    },
+    "actionError": {
+      "refused": "The workshop changed or its time has passed. Reload the page and try again.",
+      "signin": "Your session has ended. Reload the page and sign in.",
+      "forbidden": "Only Admin and the Tech Manager can change workshops.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+      "failed": "That did not work. Check your connection, then try again."
+    },
+    "form": {
+      "createTitle": "New workshop",
+      "editTitle": "Edit workshop",
+      "description": "The workshop is saved as a draft. You publish it from the list.",
+      "descriptionPublished": "Members see your changes right away.",
+      "name": "Title",
+      "date": "Date (ICT, UTC+7)",
+      "time": "Start (ICT, UTC+7)",
+      "end": "End (ICT, UTC+7)",
+      "room": "Room",
+      "about": "Description (optional)",
+      "formUrl": "Microsoft Forms registration link",
+      "notify": "Email this update to members",
+      "notifyHint": "Goes to everyone who already got an email about this workshop. A sent email cannot be taken back.",
+      "later": "Only the title is needed for a draft. You can fill in the rest later.",
+      "create": "Save draft",
+      "save": "Save changes",
+      "saveAndSend": "Save and send emails",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "created": "{title} saved as a draft",
+      "saved": "{title} saved",
+      "savedAndTold": "{title} saved. Sending the update",
+      "checkFields": "Check the {count, plural, one {# field} other {# fields}} marked above.",
+      "fieldError": {
+        "name": "Enter a title of up to 120 characters.",
+        "date": "Choose a date.",
+        "time": "Enter a time.",
+        "end": "Enter an end time after the start time.",
+        "room": "Enter a room of up to 120 characters.",
+        "description": "Keep the description under 2,000 characters.",
+        "formUrl": "Paste a link that starts with https://forms.office.com, https://forms.microsoft.com or https://forms.cloud.microsoft."
       },
-      "discard": {
-        "title": "Discard your changes?",
-        "description": "What you typed in this form has not been saved and will be lost.",
-        "cancel": "Keep editing",
-        "confirm": "Discard changes"
+      "saveError": {
+        "refused": "The server refused one of the fields. Check them and try again.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "Only Admin and the Tech Manager can change workshops.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The workshop could not be saved. Check your connection, then try again."
       }
     }
   }

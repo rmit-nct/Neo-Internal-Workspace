@@ -10,11 +10,11 @@ import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { GithubActivity } from "../components/github-activity";
-import { PageMessage } from "../components/page-message";
+import { PageMessage } from "@/shared/components/page-message";
 import { ProjectFormSheet } from "../components/project-form-sheet";
 import { ProjectStatus } from "../components/project-status";
 import { useCanManage } from "../hooks/use-can-manage";
-import { useResource } from "../hooks/use-resource";
+import { useResource } from "@/shared/hooks/use-resource";
 import { fetchProject } from "../services/projects-service";
 import type { Project, ProjectLink } from "../models/project";
 
@@ -46,7 +46,7 @@ export function ProjectView({ id }: { id: string }) {
       )}
       {state.status === "error" && (
         <PageMessage
-          alert={!missing}
+          role={missing ? "status" : "alert"}
           Icon={missing ? MagnifyingGlass : WarningCircle}
           title={t(missing ? "missing.title" : "error.titleOne")}
           hint={t(missing ? "missing.hint" : state.failure === "rateLimited" ? "error.rateLimited" : "error.hint")}

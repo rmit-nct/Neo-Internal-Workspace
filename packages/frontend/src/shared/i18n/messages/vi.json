@@ -15,17 +15,25 @@
     "applicantsTitle": "Ứng viên | NCT Workspace",
     "membersTitle": "Thành viên | NCT Workspace",
     "profileTitle": "Hồ sơ của tôi | NCT Workspace",
-    "projectsTitle": "Dự án | NCT Workspace"
+    "projectsTitle": "Dự án | NCT Workspace",
+    "workshopsTitle": "Workshop | NCT Workspace"
   },
   "ui": {
     "close": "Đóng",
-    "skipToContent": "Chuyển đến nội dung chính"
+    "skipToContent": "Chuyển đến nội dung chính",
+    "discard": {
+      "title": "Bỏ các thay đổi?",
+      "description": "Nội dung bạn vừa nhập chưa được lưu và sẽ mất.",
+      "cancel": "Tiếp tục sửa",
+      "confirm": "Bỏ thay đổi"
+    }
   },
   "shell": {
     "clubName": "NEO Culture Tech",
     "applicants": "Ứng viên",
     "members": "Thành viên",
     "projects": "Dự án",
+    "workshops": "Workshop",
     "profile": "Hồ sơ",
     "language": "Ngôn ngữ",
     "themeToggle": "Chuyển giữa giao diện sáng và tối",
@@ -458,12 +466,148 @@
         "forbidden": "Chỉ Tech Manager được sửa dự án.",
         "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
         "failed": "Không lưu được dự án. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    }
+  },
+  "workshops": {
+    "semester": "Học kỳ hiện tại",
+    "title": "Workshop",
+    "description": "Các workshop trong học kỳ này. Đăng ký bằng link ở từng workshop.",
+    "descriptionManager": "Các workshop trong học kỳ này. Thành viên chỉ thấy workshop sau khi bạn công bố.",
+    "create": "Tạo workshop",
+    "loading": "Đang tải workshop",
+    "retry": "Thử lại",
+    "upcoming": "Sắp tới",
+    "past": "Đã diễn ra",
+    "noUpcoming": "Không có workshop nào sắp tới.",
+    "empty": {
+      "title": "Chưa có workshop nào",
+      "manager": "Hãy tạo workshop đầu tiên của học kỳ. Workshop là bản nháp cho đến khi bạn công bố.",
+      "member": "Workshop sẽ hiện ở đây khi được công bố."
+    },
+    "error": {
+      "title": "Không tải được danh sách workshop",
+      "hint": "Hãy kiểm tra kết nối rồi thử lại.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại."
+    },
+    "status": {
+      "draft": "Bản nháp",
+      "published": "Đã công bố",
+      "cancelled": "Đã hủy"
+    },
+    "noDate": "Chưa có ngày giờ",
+    "noRoom": "Chưa có phòng",
+    "timeZone": "ICT, UTC+7",
+    "roomValue": "Phòng: {room}",
+    "register": "Đăng ký",
+    "registerNamed": "Đăng ký {title} (mở Microsoft Forms)",
+    "edit": "Sửa",
+    "editNamed": "Sửa {title}",
+    "publish": "Công bố",
+    "publishNamed": "Công bố {title}",
+    "takeBack": "Chuyển về bản nháp",
+    "cancel": "Hủy workshop",
+    "moreNamed": "Thao tác khác với {title}",
+    "calendar": {
+      "open": "Thêm vào lịch",
+      "openNamed": "Thêm {title} vào lịch của bạn",
+      "google": "Google Calendar",
+      "file": "File lịch (.ics)"
+    },
+    "delete": "Xóa",
+    "deleteNamed": "Xóa bản nháp {title}",
+    "missing": "Trước khi công bố, hãy bổ sung: {items}.",
+    "missingItem": {
+      "date": "ngày giờ",
+      "future": "ngày giờ trong tương lai",
+      "end": "giờ kết thúc",
+      "room": "phòng",
+      "form": "link đăng ký"
+    },
+    "emails": {
+      "sent": "{count, plural, =0 {Chưa gửi email nào} other {Đã gửi # email}}",
+      "waiting": "Đang gửi {count} email",
+      "unsent": "{count} email chưa gửi được",
+      "retry": "Gửi lại",
+      "retryNamed": "Gửi lại các email còn thiếu của {title}",
+      "retrying": "Đang gửi các email còn thiếu"
+    },
+    "publishDialog": {
+      "title": "Công bố {title}?",
+      "description": "Mọi thành viên sẽ thấy workshop này, và mỗi người trong danh sách học kỳ nhận một email. Email đã gửi không thu hồi được.",
+      "againDescription": "Mọi thành viên sẽ thấy lại workshop này. Ai trong danh sách học kỳ chưa nhận email về workshop sẽ nhận một email.",
+      "notify": "Gửi cả thông tin mới nhất cho những người đã nhận email về workshop này",
+      "cancel": "Hủy",
+      "confirm": "Công bố và gửi email",
+      "done": "Đã công bố {title}"
+    },
+    "takeBackDialog": {
+      "title": "Chuyển {title} về bản nháp?",
+      "description": "Thành viên không còn thấy workshop này và không ai được báo. Nếu workshop không diễn ra nữa, hãy chọn hủy workshop.",
+      "cancel": "Hủy",
+      "confirm": "Chuyển về bản nháp",
+      "done": "{title} đã về bản nháp"
+    },
+    "cancelDialog": {
+      "title": "Hủy workshop {title}?",
+      "description": "Những người đã nhận email về workshop này sẽ nhận một email báo hủy. Thành viên vẫn thấy workshop với trạng thái đã hủy. Không thể hoàn tác.",
+      "cancel": "Giữ workshop",
+      "confirm": "Hủy workshop",
+      "done": "Đã hủy {title}"
+    },
+    "deleteDialog": {
+      "title": "Xóa {title}?",
+      "description": "Bản nháp sẽ bị xóa vĩnh viễn và không khôi phục được.",
+      "cancel": "Hủy",
+      "confirm": "Xóa bản nháp",
+      "done": "Đã xóa {title}"
+    },
+    "actionError": {
+      "refused": "Workshop đã thay đổi hoặc đã qua giờ diễn ra. Hãy tải lại trang rồi thử lại.",
+      "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+      "forbidden": "Chỉ Admin và Tech Manager được sửa workshop.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+      "failed": "Chưa thực hiện được. Hãy kiểm tra kết nối rồi thử lại."
+    },
+    "form": {
+      "createTitle": "Tạo workshop",
+      "editTitle": "Sửa workshop",
+      "description": "Workshop được lưu thành bản nháp. Bạn công bố ở trang danh sách.",
+      "descriptionPublished": "Thành viên thấy thay đổi ngay.",
+      "name": "Tên workshop",
+      "date": "Ngày (ICT, UTC+7)",
+      "time": "Bắt đầu (ICT, UTC+7)",
+      "end": "Kết thúc (ICT, UTC+7)",
+      "room": "Phòng",
+      "about": "Mô tả (không bắt buộc)",
+      "formUrl": "Link đăng ký Microsoft Forms",
+      "notify": "Gửi email cập nhật cho thành viên",
+      "notifyHint": "Gửi cho những người đã nhận email về workshop này. Email đã gửi không thu hồi được.",
+      "later": "Bản nháp chỉ cần có tên. Bạn có thể điền phần còn lại sau.",
+      "create": "Lưu bản nháp",
+      "save": "Lưu thay đổi",
+      "saveAndSend": "Lưu và gửi email",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "created": "Đã lưu bản nháp {title}",
+      "saved": "Đã lưu {title}",
+      "savedAndTold": "Đã lưu {title}. Đang gửi email cập nhật",
+      "checkFields": "Hãy kiểm tra {count} mục được đánh dấu.",
+      "fieldError": {
+        "name": "Nhập tên workshop, tối đa 120 ký tự.",
+        "date": "Chọn ngày.",
+        "time": "Nhập giờ.",
+        "end": "Nhập giờ kết thúc sau giờ bắt đầu.",
+        "room": "Nhập phòng, tối đa 120 ký tự.",
+        "description": "Mô tả tối đa 2.000 ký tự.",
+        "formUrl": "Dán link bắt đầu bằng https://forms.office.com, https://forms.microsoft.com hoặc https://forms.cloud.microsoft."
       },
-      "discard": {
-        "title": "Bỏ các thay đổi?",
-        "description": "Nội dung bạn vừa nhập chưa được lưu và sẽ mất.",
-        "cancel": "Tiếp tục sửa",
-        "confirm": "Bỏ thay đổi"
+      "saveError": {
+        "refused": "Máy chủ từ chối một mục. Hãy kiểm tra rồi thử lại.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Chỉ Admin và Tech Manager được sửa workshop.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không lưu được workshop. Hãy kiểm tra kết nối rồi thử lại."
       }
     }
   }

@@ -6,7 +6,7 @@ import { GitCommit, GitPullRequest } from "@phosphor-icons/react";
 import { formatDate, toVietnamDay } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { useResource } from "../hooks/use-resource";
+import { useResource } from "@/shared/hooks/use-resource";
 import { fetchGithubActivity } from "../services/projects-service";
 
 // Loads on its own, so a slow or failing GitHub never holds back the project page.
