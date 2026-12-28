@@ -93,10 +93,19 @@ Demo Binh
   });
 
   it("leaves out the empty parts", () => {
-    const email = compose({}, {}, DEFAULT_SIGNATURE);
-    assert.equal(email.text, "M\n\n--\nRMIT VIETNAM NEO CULTURE TECHNOLOGY CLUB\nRMIT University Vietnam (SGS campus)\n702 Nguyen Van Linh Blvd, Tan Hung Ward, HCMC\n");
+    const email = compose({}, {}, { clubName: "Demo Club", campus: "", address: "", links: [], officers: [] });
+    assert.equal(email.text, "M\n\n--\nDemo Club\n");
     assert.doesNotMatch(email.html, /<hr|<a |undefined|null|<div[^>]*><\/div>/);
     assert.match(email.html, /cid:nct-logo/);
+  });
+
+  it("starts with the club and its three links, which can be clicked, and no officers", () => {
+    const { html: page } = compose({}, {}, DEFAULT_SIGNATURE);
+    order(plain(page), [DEFAULT_SIGNATURE.clubName, DEFAULT_SIGNATURE.campus, DEFAULT_SIGNATURE.address,
+      '<a href="https://www.facebook.com/rmit.nct">Our Facebook</a>',
+      '<a href="https://www.linkedin.com/company/rmit-nct/home/">Our Linkedin</a>',
+      '<a href="https://rmitnct.club/">Our Official Website</a>']);
+    assert.deepEqual(DEFAULT_SIGNATURE.officers, []);
   });
 
   it("is in Times New Roman, like the message", () => {

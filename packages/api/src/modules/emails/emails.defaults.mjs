@@ -42,12 +42,16 @@ Thank you for interviewing with us. We cannot offer you a place this semester, s
   },
 };
 
-/** The links and the officers are entered by Admin. Officers never belong in the code: this repository is public. */
+/** The officers are entered by Admin. They never belong in the code: this repository is public. */
 export const DEFAULT_SIGNATURE = {
   clubName: "RMIT VIETNAM NEO CULTURE TECHNOLOGY CLUB",
   campus: "RMIT University Vietnam (SGS campus)",
   address: "702 Nguyen Van Linh Blvd, Tan Hung Ward, HCMC",
-  links: [],
+  links: [
+    { label: "Our Facebook", url: "https://www.facebook.com/rmit.nct" },
+    { label: "Our Linkedin", url: "https://www.linkedin.com/company/rmit-nct/home/" },
+    { label: "Our Official Website", url: "https://rmitnct.club/" },
+  ],
   officers: [],
 };
 

@@ -80,7 +80,7 @@ After the interview result time, and when everybody in the interview round is de
 - Words such as `{name}` or `{room}` are filled in for each person. Add them with the buttons. The ones marked "needed" cannot be left out.
 - You can send a test to yourself. It uses made-up details.
 
-**The part under every email** is the logo, the club name, campus, address, links and the officers with their email and phone. The club name, campus and address are there from the start. You add the links and the officers once, and the part is the same in all five emails. The logo is always there. Update it when the officers change.
+**The part under every email** is the logo, the club name, campus, address, links and the officers with their email and phone. The club name, campus, address and links are there from the start. You add the officers once, and the part is the same in all five emails. The logo is always there. Update it when the officers change.
 
 ## When something looks wrong
 | You see | What to do |
