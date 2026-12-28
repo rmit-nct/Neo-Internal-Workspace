@@ -362,7 +362,6 @@
         "switchedOff": "Registration is switched off, so nobody can apply. Its last day is {ends}.",
         "ended": "Registration ended on {ends}."
       },
-      "outcomes": "{applications, plural, one {# application} other {# applications}} so far: {accepted} accepted, {rejected} rejected, {inProgress} still in progress.",
       "noApplications": {
         "title": "No applications yet",
         "hint": "They appear here as soon as people apply on the public page."
@@ -381,12 +380,8 @@
         "cv": "CV round",
         "interview": "Interview"
       },
-      "waiting": "{count, plural, one {# applicant is waiting} other {# applicants are waiting}}",
-      "waitingLink": "{round}: {waiting}. Show them.",
-      "departmentWaiting": "{count} waiting",
       "departmentDecided": "{approved} approved, {rejected} rejected",
       "departmentEmpty": "Nobody in this round",
-      "allDecided": "Everyone is decided",
       "nobodyInterview": "Nobody has passed the CV round yet.",
       "twoChoices": "A person can choose two departments, so the departments can add up to more than the number of people.",
       "results": {
@@ -413,11 +408,40 @@
           "cvResultAt": "CV results",
           "slotDeadlineAt": "Deadline to choose an interview slot",
           "interviewResultAt": "Interview results"
-        }
+        },
+        "next": "Next: {name}, {date}."
       },
       "signature": {
         "text": "Nobody is named under the emails yet. Add the officers people can contact.",
         "link": "Add officers"
+      },
+      "numbers": {
+        "applications": "Applications",
+        "cv": "Waiting for a CV decision",
+        "interview": "Waiting for an interview decision",
+        "accepted": "Accepted into the club",
+        "show": "Show them"
+      },
+      "overTime": {
+        "perDay": "Applications per day",
+        "perWeek": "Applications per week",
+        "applications": "Applications",
+        "busiestDay": "Busiest day: {date}, with {count, plural, one {# application} other {# applications}}.",
+        "busiestWeek": "Busiest week: the one from {date}, with {count, plural, one {# application} other {# applications}}."
+      },
+      "people": {
+        "title": "Where everyone is now",
+        "total": "{count, plural, one {person} other {people}}",
+        "cv": "Waiting for a CV decision",
+        "interview": "In the interview round",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      },
+      "choices": "People per department",
+      "progress": "{round}: who has decided",
+      "ring": {
+        "waiting": "waiting",
+        "done": "Done"
       }
     },
     "emails": {

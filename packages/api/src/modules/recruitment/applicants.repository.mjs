@@ -76,6 +76,15 @@ export function listForSemester(sql, semesterId) {
   );
 }
 
+/** How many people applied on each day in Vietnam: [{ day, count }], without the days nobody applied. */
+export function countPerDay(sql, semesterId) {
+  return sql(
+    `SELECT (verified AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text AS day, count(*)::int AS count
+       FROM niw_private.applications WHERE term=$1 GROUP BY 1 ORDER BY 1`,
+    [semesterId],
+  );
+}
+
 /** Locks every application of one semester, always in the same order. Use it in a transaction. */
 export function lockApplications(sql, semesterId) {
   return sql("SELECT id FROM niw_private.applications WHERE term=$1 ORDER BY id FOR UPDATE", [semesterId]);

@@ -21,6 +21,8 @@ export const overviewSchema = z.object({
     opened: z.boolean(),
   }),
   applications: count,
+  /** Only the days on which someone applied, in order. */
+  perDay: z.array(z.object({ day: z.string(), count })),
   rounds: z.object({ cv: roundCount, interview: roundCount }),
   outcomes: z.object({ accepted: count, rejected: count, inProgress: count }),
   unconfirmedEmails: count,

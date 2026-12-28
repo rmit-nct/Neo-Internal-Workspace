@@ -2,17 +2,22 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Tray } from "@phosphor-icons/react";
-import { formatDate } from "@/shared/lib/format";
+import { formatDate, formatDateTime } from "@/shared/lib/format";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { AdminOnly } from "../components/admin-only";
 import { LoadError } from "@/shared/components/load-error";
+import { ApplicationsChart } from "../components/applications-chart";
+import { DepartmentChoiceChart } from "../components/department-choice-chart";
 import { NextDates } from "../components/next-dates";
 import { OverviewAlerts, SignatureReminder } from "../components/overview-alerts";
 import { PageBand } from "@/shared/components/page-band";
 import { PageMessage } from "@/shared/components/page-message";
+import { OverviewNumbers } from "../components/overview-numbers";
+import { PeopleDonut } from "../components/people-donut";
 import { RoundProgress } from "../components/round-progress";
 import { useOverview } from "../hooks/use-overview";
 import type { Overview as OverviewData } from "../models/overview";
+import type { RoundStatus } from "../models/rounds";
 
 // /admin/overview (docs/spec/SPEC-admin-settings.md): is registration open, who still has to decide, what is next.
 export function OverviewView() {
@@ -38,11 +43,7 @@ function Overview() {
               <p className="text-lg">
                 <RegistrationSentence overview={overview} />
               </p>
-              {overview.applications > 0 && (
-                <p className="tabular text-md text-muted-foreground">
-                  {t("outcomes", { applications: overview.applications, ...overview.outcomes })}
-                </p>
-              )}
+              <NextSentence next={overview.nextDates.find(({ key }) => key !== "starts" && key !== "ends")} />
             </>
           )}
         </div>
@@ -52,9 +53,10 @@ function Overview() {
         {state.status === "loading" && (
           <div role="status" aria-busy="true">
             <span className="sr-only">{t("loading")}</span>
-            <div aria-hidden className="grid gap-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-              <Skeleton className="h-96 rounded-box" />
-              <Skeleton className="h-64 rounded-box" />
+            <div aria-hidden className="grid gap-2 lg:grid-cols-12">
+              <Skeleton className="h-24 rounded-box lg:col-span-12" />
+              <Skeleton className="h-80 rounded-box lg:col-span-7" />
+              <Skeleton className="h-80 rounded-box lg:col-span-5" />
             </div>
           </div>
         )}
@@ -65,23 +67,54 @@ function Overview() {
           <>
             <OverviewAlerts problems={state.data.problems} />
             {state.data.noOfficers && <SignatureReminder />}
-            <div className="glass-table grid items-start gap-2 rounded-box border p-1.5 md:p-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-              {overview.applications === 0 ? (
+            {overview.applications === 0 ? (
+              <div className="glass-table grid items-start gap-2 rounded-box border p-1.5 md:p-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
                 <PageMessage Icon={Tray} title={t("noApplications.title")} hint={t("noApplications.hint")} />
-              ) : (
-                <div className="flex min-w-0 flex-col gap-2">
-                  {state.data.rounds.map((status) => (
-                    <RoundProgress key={status.round} round={status.round} counts={overview.rounds[status.round]} status={status} />
-                  ))}
-                </div>
-              )}
-              <NextDates dates={overview.nextDates} />
-            </div>
+                <NextDates dates={overview.nextDates} />
+              </div>
+            ) : (
+              <Charts overview={overview} rounds={state.data.rounds} />
+            )}
           </>
         )}
       </div>
     </div>
   );
+}
+
+/** First what to do, then the charts. Every chart answers one question. */
+function Charts({ overview, rounds }: { overview: OverviewData; rounds: RoundStatus[] }) {
+  const waiting = { cv: 0, interview: 0 };
+  for (const { round, undecided } of rounds) waiting[round] = undecided;
+  return (
+    <div className="flex flex-col gap-2">
+      <OverviewNumbers applications={overview.applications} waiting={waiting} accepted={overview.outcomes.accepted} />
+      <div className="grid gap-2 lg:grid-cols-12">
+        <ApplicationsChart overview={overview} className="lg:col-span-7" />
+        <PeopleDonut overview={overview} waitingCv={waiting.cv} className="lg:col-span-5" />
+      </div>
+      <div className="grid gap-2 lg:grid-cols-2">
+        {rounds.map((status) => (
+          <RoundProgress key={status.round} round={status.round} counts={overview.rounds[status.round]} status={status} />
+        ))}
+      </div>
+      <div className="grid gap-2 lg:grid-cols-12">
+        <DepartmentChoiceChart counts={overview.rounds.cv} className="lg:col-span-5" />
+        <div className="grid lg:col-span-7">
+          <NextDates dates={overview.nextDates} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The next result or deadline, at the top, because the full list is at the end. The line above it has the registration dates. */
+function NextSentence({ next }: { next?: OverviewData["nextDates"][number] }) {
+  const t = useTranslations("admin.overview.dates");
+  const locale = useLocale();
+  if (!next) return null;
+  const date = next.at ? formatDateTime(next.at, locale) : formatDate(next.date, locale);
+  return <p className="tabular text-md text-muted-foreground">{t("next", { name: t(`names.${next.key}`), date })}</p>;
 }
 
 /** Whether people can apply now. "closed" can mean two things: switched off by Admin, or the last day is over. */

@@ -69,6 +69,14 @@ describe("Admin overview", () => {
     assert.equal((await overview()).applications, 5);
   });
 
+  it("counts the applications of each day in Vietnam", async () => {
+    const ids = (await sql("SELECT id FROM niw_private.applications WHERE term='local-dev' ORDER BY verified, id")).map(({ id }) => id);
+    const at = ["2026-12-01T16:59:00Z", "2026-12-01T17:00:00Z", "2026-12-02T03:00:00Z", "2026-12-04T03:00:00Z", "2026-12-04T04:00:00Z"];
+    for (const [i, id] of ids.entries()) await sql("UPDATE niw_private.applications SET verified=$2 WHERE id=$1", [id, at[i]]);
+    // 17:00 UTC is midnight in Vietnam, so the second one belongs to the next day.
+    assert.deepEqual((await overview()).perDay, [{ day: "2026-12-01", count: 1 }, { day: "2026-12-02", count: 2 }, { day: "2026-12-04", count: 2 }]);
+  });
+
   it("says upcoming, open or closed exactly as the public answer decides", async () => {
     const cases = [
       [day(-1), day(1), true, "open"],

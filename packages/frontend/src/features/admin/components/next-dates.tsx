@@ -10,7 +10,7 @@ export function NextDates({ dates }: { dates: Overview["nextDates"] }) {
   const t = useTranslations("admin.overview.dates");
   const locale = useLocale();
   return (
-    <section aria-labelledby="next-dates" className="glass-row flex flex-col gap-4 rounded-box border p-4 sm:p-5">
+    <section aria-labelledby="next-dates" className="flex flex-col gap-4 rounded-box border bg-card p-4 sm:p-5">
       <h2 id="next-dates" className="text-lg font-semibold">
         {t("title")}
       </h2>

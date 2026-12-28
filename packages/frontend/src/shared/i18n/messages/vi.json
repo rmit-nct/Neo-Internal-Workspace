@@ -362,7 +362,6 @@
         "switchedOff": "Đợt đăng ký đang tắt nên chưa ai nộp được hồ sơ. Ngày cuối nhận đăng ký là {ends}.",
         "ended": "Đợt đăng ký đã kết thúc vào {ends}."
       },
-      "outcomes": "Đến nay có {applications} hồ sơ: {accepted} được nhận, {rejected} bị từ chối, {inProgress} đang xét.",
       "noApplications": {
         "title": "Chưa có hồ sơ nào",
         "hint": "Hồ sơ sẽ xuất hiện ở đây ngay khi có người nộp trên trang công khai."
@@ -381,12 +380,8 @@
         "cv": "Vòng CV",
         "interview": "Phỏng vấn"
       },
-      "waiting": "{count} ứng viên đang chờ",
-      "waitingLink": "{round}: {waiting}. Xem danh sách.",
-      "departmentWaiting": "{count} đang chờ",
       "departmentDecided": "{approved} đã duyệt, {rejected} đã từ chối",
       "departmentEmpty": "Chưa có ai ở vòng này",
-      "allDecided": "Mọi người đều đã có quyết định",
       "nobodyInterview": "Chưa có ai qua vòng CV.",
       "twoChoices": "Một người có thể chọn hai ban, nên tổng của các ban có thể nhiều hơn số người.",
       "results": {
@@ -413,11 +408,40 @@
           "cvResultAt": "Kết quả vòng CV",
           "slotDeadlineAt": "Hạn chọn lịch phỏng vấn",
           "interviewResultAt": "Kết quả phỏng vấn"
-        }
+        },
+        "next": "Sắp tới: {name}, {date}."
       },
       "signature": {
         "text": "Cuối email chưa có tên người liên hệ. Hãy thêm các thành viên ban điều hành mà ứng viên có thể liên hệ.",
         "link": "Thêm người liên hệ"
+      },
+      "numbers": {
+        "applications": "Hồ sơ",
+        "cv": "Chờ quyết định vòng CV",
+        "interview": "Chờ quyết định phỏng vấn",
+        "accepted": "Được nhận vào câu lạc bộ",
+        "show": "Xem danh sách"
+      },
+      "overTime": {
+        "perDay": "Số hồ sơ mỗi ngày",
+        "perWeek": "Số hồ sơ mỗi tuần",
+        "applications": "Hồ sơ",
+        "busiestDay": "Ngày nhiều nhất: {date}, với {count} hồ sơ.",
+        "busiestWeek": "Tuần nhiều nhất: tuần từ {date}, với {count} hồ sơ."
+      },
+      "people": {
+        "title": "Mọi người đang ở đâu",
+        "total": "người",
+        "cv": "Chờ quyết định vòng CV",
+        "interview": "Đang ở vòng phỏng vấn",
+        "accepted": "Được nhận",
+        "rejected": "Không được nhận"
+      },
+      "choices": "Số người theo ban",
+      "progress": "{round}: tiến độ quyết định",
+      "ring": {
+        "waiting": "chờ",
+        "done": "Xong"
       }
     },
     "emails": {

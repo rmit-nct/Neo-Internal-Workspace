@@ -4,6 +4,7 @@ import { reject } from "../../shared/http-error.mjs";
 import { dayOf, endOfDay, startOfDay } from "../../shared/vietnam-time.mjs";
 import { findCurrentSemester, findToday } from "../semesters/semesters.repository.mjs";
 import { registrationState } from "../semesters/semesters.rules.mjs";
+import { countPerDay } from "./applicants.repository.mjs";
 import { DEPARTMENTS } from "./recruitment.model.mjs";
 import { loadStandings } from "./standings.service.mjs";
 
@@ -16,6 +17,7 @@ export async function getOverview({ sql, depts }) {
     semesterId: semester.id,
     registration: { state: registrationState(semester, await findToday(sql)), starts, ends, opened },
     applications: standings.length,
+    perDay: await countPerDay(sql, semester.id),
     rounds: { cv: countRound("cv", standings), interview: countRound("interview", standings) },
     outcomes: {
       accepted: withResult("accepted"),
