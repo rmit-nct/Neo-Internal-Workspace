@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { connect, live, localDir } from "./src/config/database.mjs";
+import { demoAllowed } from "./src/config/demo.mjs";
 import { logUnexpectedErrors, requestId } from "./src/middleware/request-id.mjs";
 import { sameOrigin } from "./src/middleware/same-origin.mjs";
 import { securityHeaders } from "./src/middleware/security-headers.mjs";
@@ -21,6 +22,7 @@ import { recruitmentRoutes } from "./recruitment.mjs";
 import { semesterRoutes } from "./src/modules/semesters/semesters.routes.mjs";
 import { interviewRoutes } from "./src/modules/interviews/interviews.routes.mjs";
 import { emailRoutes } from "./src/modules/emails/emails.routes.mjs";
+import { demoRoutes } from "./src/modules/demo/demo.routes.mjs";
 
 const { sql, withTransaction, sign } = await connect();
 export const app = express();
@@ -242,7 +244,12 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
     reject("Already submitted, code used, or registration closed.", 409);
   res.status(201).json({ id, status: "Pending review" });
 });
-authRoutes(api, { sql, limiter });
+const demo = demoAllowed();
+if (demo) demoRoutes(api, { sql });
+else {
+  api.get("/sign-in-options", (req, res) => res.json({ demo: [] }));
+  authRoutes(api, { sql, limiter });
+}
 api.get("/staff/me", (req, res) => res.json(req.staff));
 recruitmentRoutes(api, { sql, withTransaction, depts, sign });
 semesterRoutes(api, { sql, withTransaction });
@@ -299,5 +306,5 @@ if (process.env.API_ONLY !== "1") {
 }
 if (process.env.NIW_IN_PROCESS_TEST !== "1" || live)
   app.listen(port, live ? "0.0.0.0" : "127.0.0.1", () =>
-    console.log("NCT ready on port " + port),
+    console.log("NCT ready on port " + port + (demo ? ". DEMO SIGN-IN: open http://localhost:" + port + "/admin, no email or code needed" : "")),
   );

@@ -8,7 +8,9 @@
     "again": "Request another code",
     "logout": "Sign out",
     "error": "Check your details and try again.",
-    "limited": "Too many requests. Try again later."
+    "limited": "Too many requests. Try again later.",
+    "demoTitle": "Demo sign-in",
+    "demoHint": "Choose who to be. No email or code is needed, and this works on this computer only."
   },
   "meta": {
     "title": "NCT Workspace",

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { DemoSignIn, getDemoRoles, type DemoRole } from "./demo-sign-in";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
@@ -13,6 +14,8 @@ export function MemberSignIn({ onSignedIn }: { onSignedIn?: () => void } = {}) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [demoRoles, setDemoRoles] = useState<DemoRole[]>([]);
+  useEffect(() => void getDemoRoles().then(setDemoRoles), []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -29,7 +32,11 @@ export function MemberSignIn({ onSignedIn }: { onSignedIn?: () => void } = {}) {
     } catch { setError(t("error")); }
     finally { setBusy(false); }
   }
-  return <form onSubmit={submit} className="surface-tile mx-auto grid max-w-md gap-4 rounded-box border p-6">
+  // Each role has its own first page, and /admin leads to it.
+  if (demoRoles.length > 0)
+    return <DemoSignIn roles={demoRoles} onSignedIn={onSignedIn ?? (() => window.location.assign("/admin"))} />;
+
+  return <form onSubmit={submit} className="mx-auto grid w-[calc(100%-2rem)] max-w-md gap-4 rounded-box border bg-card p-6 text-card-foreground">
     <h1 className="text-2xl font-bold">{t("title")}</h1>
     <label>{t("email")}<Input required type="email" autoComplete="email" value={email}
       disabled={sent || busy} onChange={e => setEmail(e.target.value)} /></label>

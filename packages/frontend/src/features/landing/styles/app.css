@@ -79,7 +79,7 @@ html:has(.landing).lenis {
   justify-items: center;
   gap: 1.25rem;
 }
-.landing .sign-in form {
+.landing .sign-in :is(form, section) {
   width: min(100%, 28rem);
   padding: 2rem;
   border-color: var(--line);
@@ -87,16 +87,16 @@ html:has(.landing).lenis {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.landing .sign-in form h1 {
+.landing .sign-in :is(form, section) h1 {
   margin: 0;
   font-size: 1.6rem;
 }
-.landing .sign-in form label {
+.landing .sign-in :is(form, section) label {
   display: grid;
   gap: 0.4rem;
   font-weight: 600;
 }
-.landing .sign-in form [role="alert"] {
+.landing .sign-in :is(form, section) [role="alert"] {
   color: var(--destructive);
 }
 .landing .sign-in > p {
