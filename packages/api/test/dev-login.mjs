@@ -22,6 +22,26 @@ await seedDevelopment();
 const { prepareAuthFixture } = await import("./auth-fixture.mjs");
 const { users, codes } = await prepareAuthFixture();
 
+// A small Tech roster and one project, so /projects is not empty.
+const { connect } = await import("../database.mjs");
+const { sql, close } = await connect();
+await sql("INSERT INTO niw_private.app_user(email, role, department_id, active) VALUES ('s0000101@rmit.edu.vn', 'member', 'tech', false), ('s0000102@rmit.edu.vn', 'member', 'tech', false)");
+for (const [email, name] of [[users["tech-member"].email, "Lê Dũng"], ["s0000101@rmit.edu.vn", "Nguyễn Minh An"], ["s0000102@rmit.edu.vn", "Trần Khang"]])
+  await sql(`INSERT INTO niw_private.roster_member(user_id, semester_id, department_id, full_name)
+    SELECT u.id, s.id, 'tech', $2 FROM niw_private.app_user u, niw_private.semester s WHERE u.email = $1 AND s.is_current`, [email, name]);
+await sql(`WITH lead AS (
+    SELECT user_id, semester_id FROM niw_private.roster_member WHERE full_name = 'Lê Dũng'
+  ), created AS (
+    INSERT INTO niw_private.project(semester_id, name, description, status, github_repo, links, lead_id)
+    SELECT semester_id, 'NCT Internal Workspace', 'Sample project', 'active', 'rmit-nct/Neo-Internal-Workspace',
+      '[{"kind":"meeting","label":"Weekly meeting","url":"https://meet.google.com/"},{"kind":"resource","label":"Figma Phase 1","url":"https://www.figma.com/"}]',
+      user_id FROM lead RETURNING id, semester_id
+  )
+  INSERT INTO niw_private.project_member(project_id, semester_id, user_id)
+  SELECT c.id, c.semester_id, r.user_id FROM created c JOIN niw_private.roster_member r USING (semester_id)
+  WHERE r.full_name <> 'Trần Khang'`);
+await close();
+
 // The fixture forgets an account once it signs out. Skip that here, so you can switch accounts and come back.
 const fixtureFetch = globalThis.fetch;
 globalThis.fetch = async (url, options) =>
@@ -37,7 +57,7 @@ codes.set = (email, code) => {
 };
 
 await import("../server.mjs");
-console.log(`\nOpen http://localhost:${process.env.PORT || 3000}/admin/members and sign in with one of these:`);
+console.log(`\nOpen http://localhost:${process.env.PORT || 3000}/projects and sign in with one of these:`);
 for (const name of ["admin", "tech-manager", "hr-manager", "tech-member"])
   console.log(`  ${name.padEnd(13)} ${users[name].email}`);
 console.log("Press Ctrl + C to stop. All data from this run is then deleted.\n");

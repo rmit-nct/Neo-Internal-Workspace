@@ -128,7 +128,12 @@ export function rosterRoutes(api, { sql, reject }) {
     const removed = await sql(
       `DELETE FROM niw_private.roster_member r USING niw_private.app_user u
         WHERE r.user_id = u.id AND r.semester_id = $4 AND ${target} RETURNING r.user_id`,
-      [...targetParams(req), await currentSemester()]);
+      [...targetParams(req), await currentSemester()],
+    ).catch((error) => {
+      // Their project places go too, but a project cannot lose its lead (project_lead_is_member).
+      if (error.code === "23503") reject("This person leads a project. Choose another lead first.", 409);
+      throw error;
+    });
     if (!removed.length) reject("Unknown member.", 404);
     res.sendStatus(204);
   });

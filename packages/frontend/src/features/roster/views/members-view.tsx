@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { LockKey, Tray, UploadSimple, UserPlus, WarningCircle } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import type { ApiFailure } from "@/shared/lib/api";
+import { ApiError, type ApiFailure } from "@/shared/lib/api";
 import { initials } from "@/shared/lib/format";
 import { MemberSignIn } from "@/shared/components/member-sign-in";
 import { useStaff, type Staff } from "@/shared/hooks/use-staff";
@@ -63,8 +63,10 @@ export function MembersView() {
     try {
       await removeMember(member.id);
       toast.success(t("remove.done", { name: member.fullName }));
-    } catch {
-      toast.error(t("actions.failed", { name: member.fullName }));
+    } catch (error) {
+      // 409: a project cannot lose its lead.
+      const leads = error instanceof ApiError && error.status === 409;
+      toast.error(t(leads ? "actions.leads" : "actions.failed", { name: member.fullName }));
     }
     reload();
   }

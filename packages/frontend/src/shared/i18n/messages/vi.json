@@ -14,7 +14,8 @@
     "title": "NCT Workspace",
     "applicantsTitle": "Ứng viên | NCT Workspace",
     "membersTitle": "Thành viên | NCT Workspace",
-    "profileTitle": "Hồ sơ của tôi | NCT Workspace"
+    "profileTitle": "Hồ sơ của tôi | NCT Workspace",
+    "projectsTitle": "Dự án | NCT Workspace"
   },
   "ui": {
     "close": "Đóng",
@@ -24,6 +25,7 @@
     "clubName": "NEO Culture Tech",
     "applicants": "Ứng viên",
     "members": "Thành viên",
+    "projects": "Dự án",
     "profile": "Hồ sơ",
     "language": "Ngôn ngữ",
     "themeToggle": "Chuyển giữa giao diện sáng và tối",
@@ -314,7 +316,8 @@
       "deactivated": "Đã tắt tài khoản của {name}",
       "undo": "Hoàn tác",
       "failed": "Không thay đổi được {name}. Hãy thử lại.",
-      "notReady": "Cần tạo tài khoản đăng nhập trước"
+      "notReady": "Cần tạo tài khoản đăng nhập trước",
+      "leads": "{name} đang là Project Lead. Hãy chọn lead khác trước."
     },
     "remove": {
       "title": "Xóa {name} khỏi học kỳ này?",
@@ -337,6 +340,130 @@
       "failed": {
         "title": "Không tải được hồ sơ",
         "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      }
+    }
+  },
+  "projects": {
+    "semester": "Học kỳ hiện tại",
+    "title": "Dự án",
+    "description": "Các dự án Tech bạn tham gia trong học kỳ này.",
+    "descriptionManager": "Tất cả dự án của ban Tech trong học kỳ này.",
+    "create": "Tạo dự án",
+    "loading": "Đang tải danh sách dự án",
+    "loadingOne": "Đang tải dự án",
+    "retry": "Thử lại",
+    "back": "Tất cả dự án",
+    "open": "Mở dự án",
+    "openNamed": "Mở dự án {name}",
+    "edit": "Sửa dự án",
+    "leadAndCount": "Project Lead: {name}, nhóm có {count} người",
+    "empty": {
+      "title": "Chưa có dự án nào",
+      "manager": "Hãy tạo dự án đầu tiên của học kỳ. Trước đó cần có thành viên Tech trong danh sách học kỳ.",
+      "member": "Dự án sẽ hiện ở đây khi Tech Manager thêm bạn vào nhóm."
+    },
+    "missing": {
+      "title": "Không tìm thấy dự án",
+      "hint": "Dự án không có trong học kỳ này, hoặc bạn không thuộc nhóm dự án. Hãy nhờ Tech Manager thêm bạn."
+    },
+    "error": {
+      "title": "Không tải được danh sách dự án",
+      "titleOne": "Không tải được dự án",
+      "hint": "Hãy kiểm tra kết nối rồi thử lại.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại."
+    },
+    "status": {
+      "planning": "Đang lên kế hoạch",
+      "active": "Đang thực hiện",
+      "paused": "Tạm dừng",
+      "done": "Hoàn thành"
+    },
+    "detail": {
+      "lead": "Project Lead",
+      "members": "Thành viên ({count})",
+      "noMembers": "Chưa có ai ngoài lead",
+      "repo": "GitHub repo",
+      "noRepo": "Chưa liên kết repo",
+      "resources": "Tài nguyên chung",
+      "noResources": "Chưa có tài nguyên",
+      "meetings": "Link họp",
+      "noMeetings": "Chưa có link họp"
+    },
+    "github": {
+      "title": "Hoạt động trên GitHub",
+      "loading": "Đang tải hoạt động trên GitHub",
+      "retry": "Thử lại",
+      "commits": "Commit mới nhất",
+      "noCommits": "Chưa có commit",
+      "pulls": "Pull request",
+      "noPulls": "Chưa có pull request",
+      "pullState": {
+        "open": "Đang mở",
+        "merged": "Đã merge",
+        "closed": "Đã đóng"
+      },
+      "problem": {
+        "notFound": "GitHub không tìm thấy repo này. Có thể tên sai hoặc repo ở chế độ riêng tư.",
+        "rateLimited": "Đã dùng hết lượt gọi GitHub. Hãy thử lại trong vòng một giờ.",
+        "failed": "Không tải được hoạt động trên GitHub. Hãy thử lại sau một phút."
+      }
+    },
+    "form": {
+      "createTitle": "Tạo dự án",
+      "editTitle": "Sửa dự án",
+      "description": "Dự án thuộc học kỳ hiện tại. Chỉ nhóm dự án và Tech Manager xem được.",
+      "name": "Tên dự án",
+      "about": "Mô tả (không bắt buộc)",
+      "status": "Trạng thái",
+      "lead": "Project Lead",
+      "chooseLead": "Chọn một người",
+      "members": "Thành viên khác",
+      "rosterLoading": "Đang tải danh sách thành viên",
+      "rosterFailed": "Không tải được danh sách thành viên Tech.",
+      "rosterEmpty": "Danh sách Tech đang trống. Hãy thêm người ở trang Thành viên trước.",
+      "noOthers": "Không còn ai khác trong danh sách Tech.",
+      "retry": "Thử lại",
+      "repo": "GitHub repo (không bắt buộc)",
+      "links": "Link họp và tài nguyên (không bắt buộc)",
+      "linkNumber": "Link {number}",
+      "linkKind": "Loại",
+      "kind": {
+        "meeting": "Link họp",
+        "resource": "Tài nguyên"
+      },
+      "linkLabel": "Tên",
+      "linkUrl": "Địa chỉ",
+      "addLink": "Thêm link",
+      "removeLink": "Xóa link {number}",
+      "create": "Tạo dự án",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "created": "Đã tạo {name}",
+      "saved": "Đã lưu {name}",
+      "checkFields": "Hãy kiểm tra {count} mục được đánh dấu.",
+      "fieldError": {
+        "name": "Nhập tên dự án, tối đa 120 ký tự.",
+        "description": "Mô tả tối đa 1.000 ký tự.",
+        "lead": "Chọn một Project Lead.",
+        "members": "Nhóm có tối đa 50 người.",
+        "repo": "Nhập dạng owner/name hoặc link github.com.",
+        "label": "Nhập tên link, tối đa 80 ký tự.",
+        "url": "Nhập địa chỉ đầy đủ, bắt đầu bằng https:// hoặc http://."
+      },
+      "saveError": {
+        "roster": "Có người trong nhóm không còn trong danh sách Tech học kỳ này. Hãy tải lại trang rồi chọn lại.",
+        "refused": "Máy chủ từ chối một mục. Hãy kiểm tra rồi thử lại.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Chỉ Tech Manager được sửa dự án.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không lưu được dự án. Hãy kiểm tra kết nối rồi thử lại."
+      },
+      "discard": {
+        "title": "Bỏ các thay đổi?",
+        "description": "Nội dung bạn vừa nhập chưa được lưu và sẽ mất.",
+        "cancel": "Tiếp tục sửa",
+        "confirm": "Bỏ thay đổi"
       }
     }
   }

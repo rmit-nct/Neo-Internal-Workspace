@@ -14,7 +14,8 @@
     "title": "NCT Workspace",
     "applicantsTitle": "Applicants | NCT Workspace",
     "membersTitle": "Members | NCT Workspace",
-    "profileTitle": "My profile | NCT Workspace"
+    "profileTitle": "My profile | NCT Workspace",
+    "projectsTitle": "Projects | NCT Workspace"
   },
   "ui": {
     "close": "Close",
@@ -24,6 +25,7 @@
     "clubName": "NEO Culture Tech",
     "applicants": "Applicants",
     "members": "Members",
+    "projects": "Projects",
     "profile": "Profile",
     "language": "Language",
     "themeToggle": "Switch between light and dark",
@@ -314,7 +316,8 @@
       "deactivated": "{name}'s account is deactivated",
       "undo": "Undo",
       "failed": "{name} could not be changed. Try again.",
-      "notReady": "Needs a sign-in account first"
+      "notReady": "Needs a sign-in account first",
+      "leads": "{name} leads a project. Choose another Project Lead first."
     },
     "remove": {
       "title": "Remove {name} from this semester?",
@@ -337,6 +340,130 @@
       "failed": {
         "title": "Your profile could not be loaded",
         "hint": "Check your connection, then try again."
+      }
+    }
+  },
+  "projects": {
+    "semester": "Current semester",
+    "title": "Projects",
+    "description": "The Tech projects you are in this semester.",
+    "descriptionManager": "Every Tech project this semester.",
+    "create": "New project",
+    "loading": "Loading projects",
+    "loadingOne": "Loading the project",
+    "retry": "Try again",
+    "back": "All projects",
+    "open": "Open project",
+    "openNamed": "Open project {name}",
+    "edit": "Edit project",
+    "leadAndCount": "Project Lead: {name}, {count, plural, one {# person} other {# people}} in the team",
+    "empty": {
+      "title": "No projects yet",
+      "manager": "Create the first project of this semester. You need Tech members on the roster first.",
+      "member": "A project appears here when the Tech Manager adds you to its team."
+    },
+    "missing": {
+      "title": "Project not found",
+      "hint": "It does not exist this semester, or you are not in its team. Ask the Tech Manager to add you."
+    },
+    "error": {
+      "title": "Projects could not be loaded",
+      "titleOne": "The project could not be loaded",
+      "hint": "Check your connection, then try again.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again."
+    },
+    "status": {
+      "planning": "Planning",
+      "active": "In progress",
+      "paused": "Paused",
+      "done": "Done"
+    },
+    "detail": {
+      "lead": "Project Lead",
+      "members": "Members ({count})",
+      "noMembers": "Nobody besides the lead yet",
+      "repo": "GitHub repository",
+      "noRepo": "No repository linked",
+      "resources": "Shared resources",
+      "noResources": "No resources yet",
+      "meetings": "Meeting links",
+      "noMeetings": "No meeting links yet"
+    },
+    "github": {
+      "title": "GitHub activity",
+      "loading": "Loading GitHub activity",
+      "retry": "Try again",
+      "commits": "Latest commits",
+      "noCommits": "No commits yet",
+      "pulls": "Pull requests",
+      "noPulls": "No pull requests yet",
+      "pullState": {
+        "open": "Open",
+        "merged": "Merged",
+        "closed": "Closed"
+      },
+      "problem": {
+        "notFound": "GitHub cannot find this repository. The name may be wrong, or the repository is private.",
+        "rateLimited": "GitHub's request limit is used up for now. Try again within the hour.",
+        "failed": "GitHub activity could not be loaded. Try again in a minute."
+      }
+    },
+    "form": {
+      "createTitle": "New project",
+      "editTitle": "Edit project",
+      "description": "The project belongs to the current semester. Only its team and the Tech Manager can see it.",
+      "name": "Project name",
+      "about": "Description (optional)",
+      "status": "Status",
+      "lead": "Project Lead",
+      "chooseLead": "Choose a person",
+      "members": "Other members",
+      "rosterLoading": "Loading the roster",
+      "rosterFailed": "The Tech roster could not be loaded.",
+      "rosterEmpty": "The Tech roster is empty. Add people on the Members page first.",
+      "noOthers": "Nobody else is on the Tech roster.",
+      "retry": "Try again",
+      "repo": "GitHub repository (optional)",
+      "links": "Meeting links and resources (optional)",
+      "linkNumber": "Link {number}",
+      "linkKind": "Type",
+      "kind": {
+        "meeting": "Meeting link",
+        "resource": "Resource"
+      },
+      "linkLabel": "Name",
+      "linkUrl": "Address",
+      "addLink": "Add link",
+      "removeLink": "Remove link {number}",
+      "create": "Create project",
+      "save": "Save changes",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "created": "{name} created",
+      "saved": "{name} saved",
+      "checkFields": "Check the {count, plural, one {# field} other {# fields}} marked above.",
+      "fieldError": {
+        "name": "Enter a name of up to 120 characters.",
+        "description": "Keep the description under 1,000 characters.",
+        "lead": "Choose a Project Lead.",
+        "members": "A team has up to 50 people.",
+        "repo": "Use owner/name or a github.com link.",
+        "label": "Enter a name of up to 80 characters.",
+        "url": "Enter a full address that starts with https:// or http://."
+      },
+      "saveError": {
+        "roster": "Someone in the team is no longer on this semester's Tech roster. Reload the page and choose again.",
+        "refused": "The server refused one of the fields. Check them and try again.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "Only the Tech Manager can change projects.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The project could not be saved. Check your connection, then try again."
+      },
+      "discard": {
+        "title": "Discard your changes?",
+        "description": "What you typed in this form has not been saved and will be lost.",
+        "cancel": "Keep editing",
+        "confirm": "Discard changes"
       }
     }
   }
