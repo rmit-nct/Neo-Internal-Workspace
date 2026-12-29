@@ -1,0 +1,43 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+
+export function MemberSignIn() {
+  const t = useTranslations("auth");
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/phase1/auth/" + (sent ? "verify" : "otp"), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sent ? { email, code } : { email }),
+      });
+      if (!response.ok) setError(t(response.status === 429 ? "limited" : "error"));
+      else if (sent) window.location.reload();
+      else setSent(true);
+    } catch { setError(t("error")); }
+    finally { setBusy(false); }
+  }
+  return <form onSubmit={submit} className="surface-tile mx-auto grid max-w-md gap-4 rounded-box border p-6">
+    <h1 className="text-2xl font-bold">{t("title")}</h1>
+    <label>{t("email")}<Input required type="email" autoComplete="email" value={email}
+      disabled={sent || busy} onChange={e => setEmail(e.target.value)} /></label>
+    {sent && <label>{t("code")}<Input required inputMode="numeric" autoComplete="one-time-code"
+      pattern="[0-9]{6,10}" value={code} onChange={e => setCode(e.target.value)} /></label>}
+    {error && <p role="alert">{error}</p>}
+    <Button disabled={busy} type="submit">{t(sent ? "verify" : "send")}</Button>
+    {sent && <Button disabled={busy} type="button" variant="outline" onClick={() => {
+      setCode(""); setSent(false); setError("");
+    }}>{t("again")}</Button>}
+  </form>;
+}

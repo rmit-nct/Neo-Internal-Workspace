@@ -1,0 +1,614 @@
+{
+  "auth": {
+    "title": "Workspace sign-in",
+    "email": "RMIT student email",
+    "code": "Email code",
+    "send": "Send code",
+    "verify": "Sign in",
+    "again": "Request another code",
+    "logout": "Sign out",
+    "error": "Check your details and try again.",
+    "limited": "Too many requests. Try again later."
+  },
+  "meta": {
+    "title": "NCT Workspace",
+    "applicantsTitle": "Applicants | NCT Workspace",
+    "membersTitle": "Members | NCT Workspace",
+    "profileTitle": "My profile | NCT Workspace",
+    "projectsTitle": "Projects | NCT Workspace",
+    "workshopsTitle": "Workshops | NCT Workspace"
+  },
+  "ui": {
+    "close": "Close",
+    "skipToContent": "Skip to content",
+    "discard": {
+      "title": "Discard your changes?",
+      "description": "What you typed in this form has not been saved and will be lost.",
+      "cancel": "Keep editing",
+      "confirm": "Discard changes"
+    }
+  },
+  "shell": {
+    "clubName": "NEO Culture Tech",
+    "applicants": "Applicants",
+    "members": "Members",
+    "projects": "Projects",
+    "workshops": "Workshops",
+    "profile": "Profile",
+    "language": "Language",
+    "themeToggle": "Switch between light and dark",
+    "mainNav": "Main navigation",
+    "hideNav": "Hide the navigation bar",
+    "showNav": "Show the navigation bar",
+    "workspaceName": "Internal Workspace",
+    "signedInAs": "Signed in as",
+    "roleAdmin": "Admin",
+    "roleManager": "{department} manager",
+    "roleMember": "Member"
+  },
+  "status": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "department": {
+    "tech": "Tech",
+    "hr": "HR",
+    "marcom": "Marcom"
+  },
+  "position": {
+    "technology": "Technology",
+    "hr": "HR",
+    "contentWriter": "Content Writer",
+    "contentCreator": "Content Creator",
+    "graphicDesigner": "Graphic Designer",
+    "videoEditor": "Video Editor"
+  },
+  "applicants": {
+    "title": "Applicants",
+    "description": "Review this round's applications. Each department decides on its own.",
+    "round": "CV round",
+    "count": "{count, plural, one {# applicant} other {# applicants}}",
+    "sampleBanner": "Sample data: these are not real applicants. There is no sign-in yet, so you see the Admin view.",
+    "loading": "Loading applicants",
+    "retry": "Try again",
+    "truncated": "Showing {shown} of {total} applicants.",
+    "error": {
+      "signin": {
+        "title": "Sign in to see applicants",
+        "hint": "Sign in with an account that has access, then try again."
+      },
+      "forbidden": {
+        "title": "You do not have access to applicants",
+        "hint": "Only Admin and department managers can open this page."
+      },
+      "notFound": {
+        "title": "Applicants could not be found",
+        "hint": "Check the address and try again."
+      },
+      "failed": {
+        "title": "Applicants could not be loaded",
+        "hint": "Check your connection and try again."
+      },
+      "rateLimited": {
+        "title": "Too many requests",
+        "hint": "Wait a few minutes, then try again."
+      }
+    },
+    "table": {
+      "caption": "Applicants in the CV round, one per row, with each chosen department's decision",
+      "applicant": "Applicant",
+      "choices": "Choices",
+      "study": "Study",
+      "semesterValue": "Semester {n}",
+      "submitted": "Submitted",
+      "cv": "CV",
+      "notChosen": "Not chosen",
+      "openApplicant": "Open the application of {name}",
+      "cvOf": "CV of {name}",
+      "decisionFor": "{department} decision",
+      "firstChoice": "First choice",
+      "secondChoice": "Second choice",
+      "pdf": "PDF",
+      "waitingCount": "{count} waiting"
+    },
+    "detail": {
+      "markSpam": "Mark as spam",
+      "spamFlagged": "Marked as spam",
+      "spamError": "Could not mark as spam. Try again.",
+      "decisions": "CV round decisions",
+      "cv": "CV",
+      "choices": "Choices",
+      "firstChoice": "First choice",
+      "secondChoice": "Second choice",
+      "personal": "Personal details",
+      "studentEmail": "Student email",
+      "dateOfBirth": "Date of birth",
+      "phone": "Phone",
+      "facebook": "Facebook",
+      "study": "Study",
+      "school": "School",
+      "major": "Major",
+      "semester": "Current semester",
+      "answers": "Answers",
+      "motivation": "Why do you want to join?",
+      "expectations": "What do you expect from the club?",
+      "questions": "Questions for the club",
+      "portfolio": "Portfolio",
+      "openPortfolio": "Open portfolio",
+      "consent": "Consent",
+      "consentGiven": "Agreed to the processing of personal data on {date}",
+      "submittedOn": "Submitted on {date}",
+      "heading": "Application",
+      "description": "The full application of the selected applicant.",
+      "loading": "Loading the application",
+      "notProvided": "Not provided",
+      "notFound": {
+        "title": "Application not found",
+        "hint": "Check the address, or go back to the list."
+      },
+      "oneDecision": "Both choices are in {department}, so {department} makes one decision."
+    },
+    "decision": {
+      "approveFor": "Approve for {department}",
+      "rejectFor": "Reject for {department}",
+      "notDecided": "Not decided yet",
+      "decidedBy": "{who} on {date}",
+      "byManager": "{department} manager",
+      "byAdmin": "Admin",
+      "adminNote": "You are deciding as Admin for {department}.",
+      "oneDecision": "Both choices are in {department}, so {department} makes one decision.",
+      "menuLabel": "{status}. Decide for {department}: {name}"
+    },
+    "reject": {
+      "title": "Reject {name} for {department}?",
+      "ends": "Their application ends for {department}.",
+      "continues": "They stay in the round for {departments}.",
+      "deleted": "No other department is left, so their personal data will be deleted after the rejection email is sent.",
+      "audit": "This is recorded in the audit log.",
+      "cancel": "Cancel",
+      "confirm": "Reject for {department}"
+    },
+    "toast": {
+      "approved": "Approved for {department}",
+      "rejected": "Rejected for {department}",
+      "undo": "Undo",
+      "undone": "Decision undone for {department}"
+    },
+    "cv": {
+      "download": "Download",
+      "open": "Open in a new tab",
+      "loading": "Loading the CV…",
+      "error": "The CV preview could not load. You can still download it.",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "previewLabel": "First page of the CV of {name}",
+      "linkFailed": "The CV link could not be created. Try again."
+    },
+    "tabs": {
+      "label": "Show applicants",
+      "all": "All",
+      "waiting": "Needs a decision",
+      "decided": "Decided"
+    },
+    "empty": {
+      "all": "No applicants in this round yet.",
+      "waiting": "Nothing needs a decision right now.",
+      "decided": "No decisions have been made yet."
+    },
+    "split": {
+      "label": "Where the CV round stands in each department",
+      "total": "{count, plural, one {# applicant} other {# applicants}}",
+      "pending": "{count} pending",
+      "approved": "{count} approved",
+      "rejected": "{count} rejected",
+      "none": "No applicants yet"
+    }
+  },
+  "roster": {
+    "semester": "Current semester",
+    "title": "Members",
+    "description": "Everyone on the club's roster this semester.",
+    "count": "{count, plural, one {# member} other {# members}}",
+    "loading": "Loading members",
+    "retry": "Try again",
+    "empty": "No members this semester yet. Import the roster from a CSV file.",
+    "status": {
+      "active": "Active",
+      "pending": "Account not ready",
+      "inactive": "Deactivated"
+    },
+    "table": {
+      "caption": "Members in the current semester, one per row",
+      "member": "Member",
+      "department": "Department",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "role": {
+      "admin": "Admin",
+      "manager": "Manager",
+      "member": "Member"
+    },
+    "error": {
+      "forbidden": {
+        "title": "You do not have access to members",
+        "hint": "Only Admin and department managers can open this page."
+      },
+      "rateLimited": {
+        "title": "Too many requests",
+        "hint": "Wait a few minutes, then try again."
+      },
+      "failed": {
+        "title": "Members could not be loaded",
+        "hint": "Check your connection, then try again."
+      }
+    },
+    "import": {
+      "open": "Import from CSV",
+      "title": "Import members from CSV",
+      "description": "Choose a file, review each row, then confirm. Nothing is saved before you confirm.",
+      "choose": "Choose a CSV file",
+      "chooseOther": "Choose another file",
+      "drop": "or drop it here",
+      "rule": "A .csv file in UTF-8, up to 500 people and 256 KB. The first line must be:",
+      "checking": "Checking the file",
+      "summary": "{fresh} new, {existing} already listed, {errors} with errors",
+      "fix": "Fix the rows with errors in your file, then choose it again.",
+      "nothingNew": "Everyone in this file is already on the roster.",
+      "caption": "The rows in the file, rows with errors first",
+      "row": "Row",
+      "member": "Member",
+      "department": "Department",
+      "result": "Result",
+      "new": "New",
+      "existing": "Already listed",
+      "noName": "No name",
+      "confirm": "Add {count, plural, one {# member} other {# members}}",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "done": "{count, plural, one {# member} other {# members}} added",
+      "rowError": {
+        "columns": "The row must have exactly 3 columns",
+        "name": "The name is missing or longer than 160 characters",
+        "email": "The email must look like s1234567@rmit.edu.vn",
+        "department": "The department must be tech, hr or marcom",
+        "duplicate": "This email is repeated in the file",
+        "scope": "You can only add members to your own department",
+        "otherDepartment": "This account belongs to another department"
+      },
+      "fileError": {
+        "type": "Choose a file that ends in .csv.",
+        "size": "The file is larger than 256 KB. Split it into smaller files.",
+        "encoding": "The text in this file could not be read. In Excel, save it again as CSV UTF-8.",
+        "content": "The file does not match the template. Check the header line, the quotes and the number of people.",
+        "changed": "The data changed after the preview. Choose the file again.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "You do not have permission to import members.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The file could not be sent. Check your connection, then try again."
+      }
+    },
+    "add": {
+      "open": "Add member",
+      "title": "Add one member",
+      "description": "This person joins the current semester's roster.",
+      "name": "Full name",
+      "email": "RMIT student email",
+      "department": "Department",
+      "submit": "Add member",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "done": "{name} added",
+      "checkFields": "Check the {count, plural, one {# field} other {# fields}} marked above.",
+      "fieldError": {
+        "name": "Enter a full name of up to 160 characters.",
+        "email": "The email must look like s1234567@rmit.edu.vn.",
+        "department": "Choose a department."
+      },
+      "saveError": {
+        "existing": "This person is already on this semester's roster.",
+        "otherDepartment": "This account belongs to another department.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "You do not have permission to add members.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The member could not be saved. Check your connection, then try again."
+      }
+    },
+    "actions": {
+      "menu": "Actions for {name}",
+      "activate": "Activate account",
+      "deactivate": "Deactivate account",
+      "remove": "Remove from semester",
+      "activated": "{name}'s account is active",
+      "deactivated": "{name}'s account is deactivated",
+      "undo": "Undo",
+      "failed": "{name} could not be changed. Try again.",
+      "notReady": "Needs a sign-in account first",
+      "leads": "{name} leads a project. Choose another Project Lead first."
+    },
+    "remove": {
+      "title": "Remove {name} from this semester?",
+      "description": "They will no longer be on the current semester's roster. Their account and other semesters stay.",
+      "cancel": "Cancel",
+      "confirm": "Remove from semester",
+      "done": "{name} removed from this semester"
+    },
+    "profile": {
+      "semester": "Current semester",
+      "title": "My profile",
+      "email": "Email",
+      "loading": "Loading your profile",
+      "retry": "Try again",
+      "wrong": "If something is wrong, tell your department manager.",
+      "missing": {
+        "title": "You are not on this semester's roster",
+        "hint": "Ask your department manager or Admin to add you."
+      },
+      "failed": {
+        "title": "Your profile could not be loaded",
+        "hint": "Check your connection, then try again."
+      }
+    }
+  },
+  "projects": {
+    "semester": "Current semester",
+    "title": "Projects",
+    "description": "The Tech projects you are in this semester.",
+    "descriptionManager": "Every Tech project this semester.",
+    "create": "New project",
+    "loading": "Loading projects",
+    "loadingOne": "Loading the project",
+    "retry": "Try again",
+    "back": "All projects",
+    "open": "Open project",
+    "openNamed": "Open project {name}",
+    "edit": "Edit project",
+    "leadAndCount": "Project Lead: {name}, {count, plural, one {# person} other {# people}} in the team",
+    "empty": {
+      "title": "No projects yet",
+      "manager": "Create the first project of this semester. You need Tech members on the roster first.",
+      "member": "A project appears here when the Tech Manager adds you to its team."
+    },
+    "missing": {
+      "title": "Project not found",
+      "hint": "It does not exist this semester, or you are not in its team. Ask the Tech Manager to add you."
+    },
+    "error": {
+      "title": "Projects could not be loaded",
+      "titleOne": "The project could not be loaded",
+      "hint": "Check your connection, then try again.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again."
+    },
+    "status": {
+      "planning": "Planning",
+      "active": "In progress",
+      "paused": "Paused",
+      "done": "Done"
+    },
+    "detail": {
+      "lead": "Project Lead",
+      "members": "Members ({count})",
+      "noMembers": "Nobody besides the lead yet",
+      "repo": "GitHub repository",
+      "noRepo": "No repository linked",
+      "resources": "Shared resources",
+      "noResources": "No resources yet",
+      "meetings": "Meeting links",
+      "noMeetings": "No meeting links yet"
+    },
+    "github": {
+      "title": "GitHub activity",
+      "loading": "Loading GitHub activity",
+      "retry": "Try again",
+      "commits": "Latest commits",
+      "noCommits": "No commits yet",
+      "pulls": "Pull requests",
+      "noPulls": "No pull requests yet",
+      "pullState": {
+        "open": "Open",
+        "merged": "Merged",
+        "closed": "Closed"
+      },
+      "problem": {
+        "notFound": "GitHub cannot find this repository. The name may be wrong, or the repository is private.",
+        "rateLimited": "GitHub's request limit is used up for now. Try again within the hour.",
+        "failed": "GitHub activity could not be loaded. Try again in a minute."
+      }
+    },
+    "form": {
+      "createTitle": "New project",
+      "editTitle": "Edit project",
+      "description": "The project belongs to the current semester. Only its team and the Tech Manager can see it.",
+      "name": "Project name",
+      "about": "Description (optional)",
+      "status": "Status",
+      "lead": "Project Lead",
+      "chooseLead": "Choose a person",
+      "members": "Other members",
+      "rosterLoading": "Loading the roster",
+      "rosterFailed": "The Tech roster could not be loaded.",
+      "rosterEmpty": "The Tech roster is empty. Add people on the Members page first.",
+      "noOthers": "Nobody else is on the Tech roster.",
+      "retry": "Try again",
+      "repo": "GitHub repository (optional)",
+      "links": "Meeting links and resources (optional)",
+      "linkNumber": "Link {number}",
+      "linkKind": "Type",
+      "kind": {
+        "meeting": "Meeting link",
+        "resource": "Resource"
+      },
+      "linkLabel": "Name",
+      "linkUrl": "Address",
+      "addLink": "Add link",
+      "removeLink": "Remove link {number}",
+      "create": "Create project",
+      "save": "Save changes",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "created": "{name} created",
+      "saved": "{name} saved",
+      "checkFields": "Check the {count, plural, one {# field} other {# fields}} marked above.",
+      "fieldError": {
+        "name": "Enter a name of up to 120 characters.",
+        "description": "Keep the description under 1,000 characters.",
+        "lead": "Choose a Project Lead.",
+        "members": "A team has up to 50 people.",
+        "repo": "Use owner/name or a github.com link.",
+        "label": "Enter a name of up to 80 characters.",
+        "url": "Enter a full address that starts with https:// or http://."
+      },
+      "saveError": {
+        "roster": "Someone in the team is no longer on this semester's Tech roster. Reload the page and choose again.",
+        "refused": "The server refused one of the fields. Check them and try again.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "Only the Tech Manager can change projects.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The project could not be saved. Check your connection, then try again."
+      }
+    }
+  },
+  "workshops": {
+    "semester": "Current semester",
+    "title": "Workshops",
+    "description": "Workshops this semester. Register through the link on each one.",
+    "descriptionManager": "Workshops this semester. Members only see a workshop after you publish it.",
+    "create": "New workshop",
+    "loading": "Loading workshops",
+    "retry": "Try again",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "noUpcoming": "No upcoming workshops.",
+    "empty": {
+      "title": "No workshops yet",
+      "manager": "Create the first workshop of this semester. It stays a draft until you publish it.",
+      "member": "Workshops appear here once they are published."
+    },
+    "error": {
+      "title": "Workshops could not be loaded",
+      "hint": "Check your connection, then try again.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again."
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "cancelled": "Cancelled"
+    },
+    "noDate": "No date yet",
+    "noRoom": "No room yet",
+    "timeZone": "ICT, UTC+7",
+    "roomValue": "Room: {room}",
+    "register": "Register",
+    "registerNamed": "Register for {title} (opens Microsoft Forms)",
+    "edit": "Edit",
+    "editNamed": "Edit {title}",
+    "publish": "Publish",
+    "publishNamed": "Publish {title}",
+    "takeBack": "Take back to draft",
+    "cancel": "Cancel workshop",
+    "moreNamed": "More actions for {title}",
+    "calendar": {
+      "open": "Add to calendar",
+      "openNamed": "Add {title} to your calendar",
+      "google": "Google Calendar",
+      "file": "Calendar file (.ics)"
+    },
+    "delete": "Delete",
+    "deleteNamed": "Delete draft {title}",
+    "missing": "Before publishing, add: {items}.",
+    "missingItem": {
+      "date": "a date and time",
+      "future": "a date in the future",
+      "end": "an end time",
+      "room": "a room",
+      "form": "a registration link"
+    },
+    "emails": {
+      "sent": "{count, plural, =0 {No emails sent} one {# email sent} other {# emails sent}}",
+      "waiting": "Sending {count, plural, one {# email} other {# emails}}",
+      "unsent": "{count, plural, one {# email} other {# emails}} not sent",
+      "retry": "Send again",
+      "retryNamed": "Send the missing emails for {title} again",
+      "retrying": "Sending the missing emails"
+    },
+    "publishDialog": {
+      "title": "Publish {title}?",
+      "description": "Every member can see it, and everyone on this semester's roster gets one email. A sent email cannot be taken back.",
+      "againDescription": "Every member can see it again. People on the roster who have not had an email about it get one.",
+      "notify": "Also email the latest details to everyone who already got an email about this workshop",
+      "cancel": "Cancel",
+      "confirm": "Publish and send emails",
+      "done": "{title} published"
+    },
+    "takeBackDialog": {
+      "title": "Take {title} back to draft?",
+      "description": "Members no longer see it, and nobody is told. If the workshop is not going to happen, cancel it instead.",
+      "cancel": "Cancel",
+      "confirm": "Take back to draft",
+      "done": "{title} is a draft again"
+    },
+    "cancelDialog": {
+      "title": "Cancel {title}?",
+      "description": "Everyone who was emailed about it gets one email that it is cancelled. Members keep seeing it, marked as cancelled. This cannot be undone.",
+      "cancel": "Keep workshop",
+      "confirm": "Cancel workshop",
+      "done": "{title} cancelled"
+    },
+    "deleteDialog": {
+      "title": "Delete {title}?",
+      "description": "The draft is deleted for good and cannot be brought back.",
+      "cancel": "Cancel",
+      "confirm": "Delete draft",
+      "done": "{title} deleted"
+    },
+    "actionError": {
+      "refused": "The workshop changed or its time has passed. Reload the page and try again.",
+      "signin": "Your session has ended. Reload the page and sign in.",
+      "forbidden": "Only Admin and the Tech Manager can change workshops.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+      "failed": "That did not work. Check your connection, then try again."
+    },
+    "form": {
+      "createTitle": "New workshop",
+      "editTitle": "Edit workshop",
+      "description": "The workshop is saved as a draft. You publish it from the list.",
+      "descriptionPublished": "Members see your changes right away.",
+      "name": "Title",
+      "date": "Date (ICT, UTC+7)",
+      "time": "Start (ICT, UTC+7)",
+      "end": "End (ICT, UTC+7)",
+      "room": "Room",
+      "about": "Description (optional)",
+      "formUrl": "Microsoft Forms registration link",
+      "notify": "Email this update to members",
+      "notifyHint": "Goes to everyone who already got an email about this workshop. A sent email cannot be taken back.",
+      "later": "Only the title is needed for a draft. You can fill in the rest later.",
+      "create": "Save draft",
+      "save": "Save changes",
+      "saveAndSend": "Save and send emails",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "created": "{title} saved as a draft",
+      "saved": "{title} saved",
+      "savedAndTold": "{title} saved. Sending the update",
+      "checkFields": "Check the {count, plural, one {# field} other {# fields}} marked above.",
+      "fieldError": {
+        "name": "Enter a title of up to 120 characters.",
+        "date": "Choose a date.",
+        "time": "Enter a time.",
+        "end": "Enter an end time after the start time.",
+        "room": "Enter a room of up to 120 characters.",
+        "description": "Keep the description under 2,000 characters.",
+        "formUrl": "Paste a link that starts with https://forms.office.com, https://forms.microsoft.com or https://forms.cloud.microsoft."
+      },
+      "saveError": {
+        "refused": "The server refused one of the fields. Check them and try again.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "Only Admin and the Tech Manager can change workshops.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The workshop could not be saved. Check your connection, then try again."
+      }
+    }
+  }
+}

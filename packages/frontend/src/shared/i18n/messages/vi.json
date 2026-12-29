@@ -1,0 +1,614 @@
+{
+  "auth": {
+    "title": "Đăng nhập không gian nội bộ",
+    "email": "Email sinh viên RMIT",
+    "code": "Mã xác thực",
+    "send": "Gửi mã",
+    "verify": "Đăng nhập",
+    "again": "Yêu cầu mã mới",
+    "logout": "Đăng xuất",
+    "error": "Vui lòng kiểm tra lại thông tin và thử lại.",
+    "limited": "Quá nhiều yêu cầu. Vui lòng thử lại sau."
+  },
+  "meta": {
+    "title": "NCT Workspace",
+    "applicantsTitle": "Ứng viên | NCT Workspace",
+    "membersTitle": "Thành viên | NCT Workspace",
+    "profileTitle": "Hồ sơ của tôi | NCT Workspace",
+    "projectsTitle": "Dự án | NCT Workspace",
+    "workshopsTitle": "Workshop | NCT Workspace"
+  },
+  "ui": {
+    "close": "Đóng",
+    "skipToContent": "Chuyển đến nội dung chính",
+    "discard": {
+      "title": "Bỏ các thay đổi?",
+      "description": "Nội dung bạn vừa nhập chưa được lưu và sẽ mất.",
+      "cancel": "Tiếp tục sửa",
+      "confirm": "Bỏ thay đổi"
+    }
+  },
+  "shell": {
+    "clubName": "NEO Culture Tech",
+    "applicants": "Ứng viên",
+    "members": "Thành viên",
+    "projects": "Dự án",
+    "workshops": "Workshop",
+    "profile": "Hồ sơ",
+    "language": "Ngôn ngữ",
+    "themeToggle": "Chuyển giữa giao diện sáng và tối",
+    "mainNav": "Điều hướng chính",
+    "hideNav": "Ẩn thanh điều hướng",
+    "showNav": "Hiện thanh điều hướng",
+    "workspaceName": "Internal Workspace",
+    "signedInAs": "Đang đăng nhập với vai trò",
+    "roleAdmin": "Admin",
+    "roleManager": "Quản lý {department}",
+    "roleMember": "Thành viên"
+  },
+  "status": {
+    "pending": "Chờ duyệt",
+    "approved": "Đã duyệt",
+    "rejected": "Đã từ chối"
+  },
+  "department": {
+    "tech": "Tech",
+    "hr": "HR",
+    "marcom": "Marcom"
+  },
+  "position": {
+    "technology": "Technology",
+    "hr": "HR",
+    "contentWriter": "Content Writer",
+    "contentCreator": "Content Creator",
+    "graphicDesigner": "Graphic Designer",
+    "videoEditor": "Video Editor"
+  },
+  "applicants": {
+    "title": "Ứng viên",
+    "description": "Xem xét hồ sơ của vòng này. Mỗi ban quyết định độc lập.",
+    "round": "Vòng CV",
+    "count": "{count} ứng viên",
+    "sampleBanner": "Dữ liệu mẫu: đây không phải ứng viên thật. Chưa có trang đăng nhập nên bạn đang xem giao diện Admin.",
+    "loading": "Đang tải danh sách ứng viên",
+    "retry": "Thử lại",
+    "truncated": "Đang hiển thị {shown} trên tổng số {total} ứng viên.",
+    "error": {
+      "signin": {
+        "title": "Đăng nhập để xem ứng viên",
+        "hint": "Hãy đăng nhập bằng tài khoản có quyền truy cập, rồi thử lại."
+      },
+      "forbidden": {
+        "title": "Bạn không có quyền xem ứng viên",
+        "hint": "Chỉ Admin và trưởng ban mới mở được trang này."
+      },
+      "notFound": {
+        "title": "Không tìm thấy danh sách ứng viên",
+        "hint": "Hãy kiểm tra lại địa chỉ rồi thử lại."
+      },
+      "failed": {
+        "title": "Không tải được danh sách ứng viên",
+        "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      },
+      "rateLimited": {
+        "title": "Quá nhiều yêu cầu",
+        "hint": "Hãy đợi vài phút rồi thử lại."
+      }
+    },
+    "table": {
+      "caption": "Ứng viên trong vòng CV, mỗi dòng một người, kèm quyết định của từng ban đã chọn",
+      "applicant": "Ứng viên",
+      "choices": "Nguyện vọng",
+      "study": "Học tập",
+      "semesterValue": "Học kỳ {n}",
+      "submitted": "Ngày nộp",
+      "cv": "CV",
+      "notChosen": "Không chọn",
+      "openApplicant": "Mở hồ sơ của {name}",
+      "cvOf": "CV của {name}",
+      "decisionFor": "Quyết định của {department}",
+      "firstChoice": "Nguyện vọng 1",
+      "secondChoice": "Nguyện vọng 2",
+      "pdf": "PDF",
+      "waitingCount": "{count} chờ duyệt"
+    },
+    "detail": {
+      "markSpam": "Đánh dấu spam",
+      "spamFlagged": "Đã đánh dấu spam",
+      "spamError": "Không thể đánh dấu spam. Vui lòng thử lại.",
+      "decisions": "Quyết định vòng CV",
+      "cv": "CV",
+      "choices": "Nguyện vọng",
+      "firstChoice": "Nguyện vọng 1",
+      "secondChoice": "Nguyện vọng 2",
+      "personal": "Thông tin cá nhân",
+      "studentEmail": "Email sinh viên",
+      "dateOfBirth": "Ngày sinh",
+      "phone": "Số điện thoại",
+      "facebook": "Facebook",
+      "study": "Học tập",
+      "school": "Trường",
+      "major": "Chuyên ngành",
+      "semester": "Học kỳ hiện tại",
+      "answers": "Câu trả lời",
+      "motivation": "Vì sao bạn muốn tham gia?",
+      "expectations": "Bạn mong đợi gì từ câu lạc bộ?",
+      "questions": "Câu hỏi cho câu lạc bộ",
+      "portfolio": "Portfolio",
+      "openPortfolio": "Mở portfolio",
+      "consent": "Đồng ý xử lý dữ liệu",
+      "consentGiven": "Đã đồng ý cho xử lý dữ liệu cá nhân ngày {date}",
+      "submittedOn": "Nộp ngày {date}",
+      "heading": "Hồ sơ ứng tuyển",
+      "description": "Toàn bộ hồ sơ của ứng viên đã chọn.",
+      "loading": "Đang tải hồ sơ",
+      "notProvided": "Không có",
+      "notFound": {
+        "title": "Không tìm thấy hồ sơ",
+        "hint": "Hãy kiểm tra địa chỉ hoặc quay lại danh sách."
+      },
+      "oneDecision": "Cả hai nguyện vọng đều thuộc {department}, nên {department} chỉ đưa ra một quyết định."
+    },
+    "decision": {
+      "approveFor": "Duyệt cho {department}",
+      "rejectFor": "Từ chối cho {department}",
+      "notDecided": "Chưa có quyết định",
+      "decidedBy": "{who}, ngày {date}",
+      "byManager": "Quản lý {department}",
+      "byAdmin": "Admin",
+      "adminNote": "Bạn đang quyết định với vai trò Admin thay cho {department}.",
+      "oneDecision": "Cả hai nguyện vọng đều thuộc {department}, nên {department} chỉ đưa ra một quyết định.",
+      "menuLabel": "{status}. Quyết định cho {department}: {name}"
+    },
+    "reject": {
+      "title": "Từ chối {name} cho {department}?",
+      "ends": "Hồ sơ của ứng viên tại {department} sẽ kết thúc.",
+      "continues": "Ứng viên vẫn tiếp tục ở vòng này với {departments}.",
+      "deleted": "Không còn ban nào khác, nên dữ liệu cá nhân của ứng viên sẽ bị xóa sau khi gửi email từ chối.",
+      "audit": "Thao tác này được ghi vào nhật ký hệ thống.",
+      "cancel": "Hủy",
+      "confirm": "Từ chối cho {department}"
+    },
+    "toast": {
+      "approved": "Đã duyệt cho {department}",
+      "rejected": "Đã từ chối cho {department}",
+      "undo": "Hoàn tác",
+      "undone": "Đã hoàn tác quyết định cho {department}"
+    },
+    "cv": {
+      "download": "Tải xuống",
+      "open": "Mở trong thẻ mới",
+      "loading": "Đang tải CV…",
+      "error": "Không xem trước được CV. Bạn vẫn có thể tải xuống.",
+      "pages": "{count} trang",
+      "previewLabel": "Trang đầu CV của {name}",
+      "linkFailed": "Không tạo được liên kết tới CV. Hãy thử lại."
+    },
+    "tabs": {
+      "label": "Lọc danh sách ứng viên",
+      "all": "Tất cả",
+      "waiting": "Cần quyết định",
+      "decided": "Đã quyết định"
+    },
+    "empty": {
+      "all": "Vòng này chưa có ứng viên.",
+      "waiting": "Hiện không còn hồ sơ nào cần quyết định.",
+      "decided": "Chưa có quyết định nào."
+    },
+    "split": {
+      "label": "Tiến độ vòng CV của từng ban",
+      "total": "{count} ứng viên",
+      "pending": "{count} chờ duyệt",
+      "approved": "{count} đã duyệt",
+      "rejected": "{count} đã từ chối",
+      "none": "Chưa có ứng viên"
+    }
+  },
+  "roster": {
+    "semester": "Học kỳ hiện tại",
+    "title": "Thành viên",
+    "description": "Danh sách thành viên của câu lạc bộ trong học kỳ này.",
+    "count": "{count} thành viên",
+    "loading": "Đang tải danh sách thành viên",
+    "retry": "Thử lại",
+    "empty": "Học kỳ này chưa có thành viên. Hãy nhập danh sách từ file CSV.",
+    "status": {
+      "active": "Đang hoạt động",
+      "pending": "Chờ tạo tài khoản",
+      "inactive": "Đã tắt"
+    },
+    "table": {
+      "caption": "Thành viên trong học kỳ hiện tại, mỗi dòng một người",
+      "member": "Thành viên",
+      "department": "Ban",
+      "role": "Vai trò",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "role": {
+      "admin": "Admin",
+      "manager": "Quản lý",
+      "member": "Thành viên"
+    },
+    "error": {
+      "forbidden": {
+        "title": "Bạn không có quyền xem thành viên",
+        "hint": "Chỉ Admin và trưởng ban mới mở được trang này."
+      },
+      "rateLimited": {
+        "title": "Quá nhiều yêu cầu",
+        "hint": "Hãy đợi vài phút rồi thử lại."
+      },
+      "failed": {
+        "title": "Không tải được danh sách thành viên",
+        "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
+    "import": {
+      "open": "Nhập từ CSV",
+      "title": "Nhập thành viên từ CSV",
+      "description": "Chọn file, xem trước từng dòng rồi xác nhận. Chưa có gì được lưu trước khi bạn xác nhận.",
+      "choose": "Chọn file CSV",
+      "chooseOther": "Chọn file khác",
+      "drop": "hoặc kéo file vào đây",
+      "rule": "File .csv mã hóa UTF-8, tối đa 500 người và 256 KB. Dòng đầu tiên phải là:",
+      "checking": "Đang kiểm tra file",
+      "summary": "{fresh} người mới, {existing} người đã có, {errors} dòng lỗi",
+      "fix": "Hãy sửa các dòng lỗi trong file rồi chọn lại file.",
+      "nothingNew": "Mọi người trong file đều đã có trong danh sách.",
+      "caption": "Các dòng trong file, dòng lỗi hiển thị trước",
+      "row": "Dòng",
+      "member": "Thành viên",
+      "department": "Ban",
+      "result": "Kết quả",
+      "new": "Mới",
+      "existing": "Đã có",
+      "noName": "Không có tên",
+      "confirm": "Thêm {count} thành viên",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "done": "Đã thêm {count} thành viên",
+      "rowError": {
+        "columns": "Dòng phải có đúng 3 cột",
+        "name": "Thiếu tên hoặc tên dài quá 160 ký tự",
+        "email": "Email phải có dạng s1234567@rmit.edu.vn",
+        "department": "Ban phải là tech, hr hoặc marcom",
+        "duplicate": "Email bị lặp trong file",
+        "scope": "Bạn chỉ thêm được thành viên của ban mình",
+        "otherDepartment": "Tài khoản này thuộc ban khác"
+      },
+      "fileError": {
+        "type": "Hãy chọn file có đuôi .csv.",
+        "size": "File lớn hơn 256 KB. Hãy chia thành nhiều file nhỏ.",
+        "encoding": "Không đọc được chữ trong file. Trong Excel, hãy lưu lại với kiểu CSV UTF-8.",
+        "content": "File không đúng mẫu. Hãy kiểm tra dòng tiêu đề, dấu ngoặc kép và số người.",
+        "changed": "Dữ liệu đã thay đổi sau khi xem trước. Hãy chọn lại file.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Bạn không có quyền nhập thành viên.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không gửi được file. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
+    "add": {
+      "open": "Thêm thành viên",
+      "title": "Thêm một thành viên",
+      "description": "Người này được thêm vào danh sách học kỳ hiện tại.",
+      "name": "Họ tên",
+      "email": "Email sinh viên RMIT",
+      "department": "Ban",
+      "submit": "Thêm thành viên",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "done": "Đã thêm {name}",
+      "checkFields": "Hãy kiểm tra {count} mục được đánh dấu.",
+      "fieldError": {
+        "name": "Nhập họ tên, tối đa 160 ký tự.",
+        "email": "Email phải có dạng s1234567@rmit.edu.vn.",
+        "department": "Chọn một ban."
+      },
+      "saveError": {
+        "existing": "Người này đã có trong danh sách học kỳ này.",
+        "otherDepartment": "Tài khoản này thuộc ban khác.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Bạn không có quyền thêm thành viên.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không lưu được. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
+    "actions": {
+      "menu": "Thao tác với {name}",
+      "activate": "Bật tài khoản",
+      "deactivate": "Tắt tài khoản",
+      "remove": "Xóa khỏi học kỳ",
+      "activated": "Đã bật tài khoản của {name}",
+      "deactivated": "Đã tắt tài khoản của {name}",
+      "undo": "Hoàn tác",
+      "failed": "Không thay đổi được {name}. Hãy thử lại.",
+      "notReady": "Cần tạo tài khoản đăng nhập trước",
+      "leads": "{name} đang là Project Lead. Hãy chọn lead khác trước."
+    },
+    "remove": {
+      "title": "Xóa {name} khỏi học kỳ này?",
+      "description": "Người này sẽ không còn trong danh sách học kỳ hiện tại. Tài khoản và các học kỳ khác vẫn được giữ.",
+      "cancel": "Hủy",
+      "confirm": "Xóa khỏi học kỳ",
+      "done": "Đã xóa {name} khỏi học kỳ này"
+    },
+    "profile": {
+      "semester": "Học kỳ hiện tại",
+      "title": "Hồ sơ của tôi",
+      "email": "Email",
+      "loading": "Đang tải hồ sơ",
+      "retry": "Thử lại",
+      "wrong": "Nếu thông tin chưa đúng, hãy báo trưởng ban của bạn.",
+      "missing": {
+        "title": "Bạn chưa có trong danh sách học kỳ này",
+        "hint": "Hãy liên hệ trưởng ban hoặc Admin để được thêm."
+      },
+      "failed": {
+        "title": "Không tải được hồ sơ",
+        "hint": "Hãy kiểm tra kết nối rồi thử lại."
+      }
+    }
+  },
+  "projects": {
+    "semester": "Học kỳ hiện tại",
+    "title": "Dự án",
+    "description": "Các dự án Tech bạn tham gia trong học kỳ này.",
+    "descriptionManager": "Tất cả dự án của ban Tech trong học kỳ này.",
+    "create": "Tạo dự án",
+    "loading": "Đang tải danh sách dự án",
+    "loadingOne": "Đang tải dự án",
+    "retry": "Thử lại",
+    "back": "Tất cả dự án",
+    "open": "Mở dự án",
+    "openNamed": "Mở dự án {name}",
+    "edit": "Sửa dự án",
+    "leadAndCount": "Project Lead: {name}, nhóm có {count} người",
+    "empty": {
+      "title": "Chưa có dự án nào",
+      "manager": "Hãy tạo dự án đầu tiên của học kỳ. Trước đó cần có thành viên Tech trong danh sách học kỳ.",
+      "member": "Dự án sẽ hiện ở đây khi Tech Manager thêm bạn vào nhóm."
+    },
+    "missing": {
+      "title": "Không tìm thấy dự án",
+      "hint": "Dự án không có trong học kỳ này, hoặc bạn không thuộc nhóm dự án. Hãy nhờ Tech Manager thêm bạn."
+    },
+    "error": {
+      "title": "Không tải được danh sách dự án",
+      "titleOne": "Không tải được dự án",
+      "hint": "Hãy kiểm tra kết nối rồi thử lại.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại."
+    },
+    "status": {
+      "planning": "Đang lên kế hoạch",
+      "active": "Đang thực hiện",
+      "paused": "Tạm dừng",
+      "done": "Hoàn thành"
+    },
+    "detail": {
+      "lead": "Project Lead",
+      "members": "Thành viên ({count})",
+      "noMembers": "Chưa có ai ngoài lead",
+      "repo": "GitHub repo",
+      "noRepo": "Chưa liên kết repo",
+      "resources": "Tài nguyên chung",
+      "noResources": "Chưa có tài nguyên",
+      "meetings": "Link họp",
+      "noMeetings": "Chưa có link họp"
+    },
+    "github": {
+      "title": "Hoạt động trên GitHub",
+      "loading": "Đang tải hoạt động trên GitHub",
+      "retry": "Thử lại",
+      "commits": "Commit mới nhất",
+      "noCommits": "Chưa có commit",
+      "pulls": "Pull request",
+      "noPulls": "Chưa có pull request",
+      "pullState": {
+        "open": "Đang mở",
+        "merged": "Đã merge",
+        "closed": "Đã đóng"
+      },
+      "problem": {
+        "notFound": "GitHub không tìm thấy repo này. Có thể tên sai hoặc repo ở chế độ riêng tư.",
+        "rateLimited": "Đã dùng hết lượt gọi GitHub. Hãy thử lại trong vòng một giờ.",
+        "failed": "Không tải được hoạt động trên GitHub. Hãy thử lại sau một phút."
+      }
+    },
+    "form": {
+      "createTitle": "Tạo dự án",
+      "editTitle": "Sửa dự án",
+      "description": "Dự án thuộc học kỳ hiện tại. Chỉ nhóm dự án và Tech Manager xem được.",
+      "name": "Tên dự án",
+      "about": "Mô tả (không bắt buộc)",
+      "status": "Trạng thái",
+      "lead": "Project Lead",
+      "chooseLead": "Chọn một người",
+      "members": "Thành viên khác",
+      "rosterLoading": "Đang tải danh sách thành viên",
+      "rosterFailed": "Không tải được danh sách thành viên Tech.",
+      "rosterEmpty": "Danh sách Tech đang trống. Hãy thêm người ở trang Thành viên trước.",
+      "noOthers": "Không còn ai khác trong danh sách Tech.",
+      "retry": "Thử lại",
+      "repo": "GitHub repo (không bắt buộc)",
+      "links": "Link họp và tài nguyên (không bắt buộc)",
+      "linkNumber": "Link {number}",
+      "linkKind": "Loại",
+      "kind": {
+        "meeting": "Link họp",
+        "resource": "Tài nguyên"
+      },
+      "linkLabel": "Tên",
+      "linkUrl": "Địa chỉ",
+      "addLink": "Thêm link",
+      "removeLink": "Xóa link {number}",
+      "create": "Tạo dự án",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "created": "Đã tạo {name}",
+      "saved": "Đã lưu {name}",
+      "checkFields": "Hãy kiểm tra {count} mục được đánh dấu.",
+      "fieldError": {
+        "name": "Nhập tên dự án, tối đa 120 ký tự.",
+        "description": "Mô tả tối đa 1.000 ký tự.",
+        "lead": "Chọn một Project Lead.",
+        "members": "Nhóm có tối đa 50 người.",
+        "repo": "Nhập dạng owner/name hoặc link github.com.",
+        "label": "Nhập tên link, tối đa 80 ký tự.",
+        "url": "Nhập địa chỉ đầy đủ, bắt đầu bằng https:// hoặc http://."
+      },
+      "saveError": {
+        "roster": "Có người trong nhóm không còn trong danh sách Tech học kỳ này. Hãy tải lại trang rồi chọn lại.",
+        "refused": "Máy chủ từ chối một mục. Hãy kiểm tra rồi thử lại.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Chỉ Tech Manager được sửa dự án.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không lưu được dự án. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    }
+  },
+  "workshops": {
+    "semester": "Học kỳ hiện tại",
+    "title": "Workshop",
+    "description": "Các workshop trong học kỳ này. Đăng ký bằng link ở từng workshop.",
+    "descriptionManager": "Các workshop trong học kỳ này. Thành viên chỉ thấy workshop sau khi bạn công bố.",
+    "create": "Tạo workshop",
+    "loading": "Đang tải workshop",
+    "retry": "Thử lại",
+    "upcoming": "Sắp tới",
+    "past": "Đã diễn ra",
+    "noUpcoming": "Không có workshop nào sắp tới.",
+    "empty": {
+      "title": "Chưa có workshop nào",
+      "manager": "Hãy tạo workshop đầu tiên của học kỳ. Workshop là bản nháp cho đến khi bạn công bố.",
+      "member": "Workshop sẽ hiện ở đây khi được công bố."
+    },
+    "error": {
+      "title": "Không tải được danh sách workshop",
+      "hint": "Hãy kiểm tra kết nối rồi thử lại.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại."
+    },
+    "status": {
+      "draft": "Bản nháp",
+      "published": "Đã công bố",
+      "cancelled": "Đã hủy"
+    },
+    "noDate": "Chưa có ngày giờ",
+    "noRoom": "Chưa có phòng",
+    "timeZone": "ICT, UTC+7",
+    "roomValue": "Phòng: {room}",
+    "register": "Đăng ký",
+    "registerNamed": "Đăng ký {title} (mở Microsoft Forms)",
+    "edit": "Sửa",
+    "editNamed": "Sửa {title}",
+    "publish": "Công bố",
+    "publishNamed": "Công bố {title}",
+    "takeBack": "Chuyển về bản nháp",
+    "cancel": "Hủy workshop",
+    "moreNamed": "Thao tác khác với {title}",
+    "calendar": {
+      "open": "Thêm vào lịch",
+      "openNamed": "Thêm {title} vào lịch của bạn",
+      "google": "Google Calendar",
+      "file": "File lịch (.ics)"
+    },
+    "delete": "Xóa",
+    "deleteNamed": "Xóa bản nháp {title}",
+    "missing": "Trước khi công bố, hãy bổ sung: {items}.",
+    "missingItem": {
+      "date": "ngày giờ",
+      "future": "ngày giờ trong tương lai",
+      "end": "giờ kết thúc",
+      "room": "phòng",
+      "form": "link đăng ký"
+    },
+    "emails": {
+      "sent": "{count, plural, =0 {Chưa gửi email nào} other {Đã gửi # email}}",
+      "waiting": "Đang gửi {count} email",
+      "unsent": "{count} email chưa gửi được",
+      "retry": "Gửi lại",
+      "retryNamed": "Gửi lại các email còn thiếu của {title}",
+      "retrying": "Đang gửi các email còn thiếu"
+    },
+    "publishDialog": {
+      "title": "Công bố {title}?",
+      "description": "Mọi thành viên sẽ thấy workshop này, và mỗi người trong danh sách học kỳ nhận một email. Email đã gửi không thu hồi được.",
+      "againDescription": "Mọi thành viên sẽ thấy lại workshop này. Ai trong danh sách học kỳ chưa nhận email về workshop sẽ nhận một email.",
+      "notify": "Gửi cả thông tin mới nhất cho những người đã nhận email về workshop này",
+      "cancel": "Hủy",
+      "confirm": "Công bố và gửi email",
+      "done": "Đã công bố {title}"
+    },
+    "takeBackDialog": {
+      "title": "Chuyển {title} về bản nháp?",
+      "description": "Thành viên không còn thấy workshop này và không ai được báo. Nếu workshop không diễn ra nữa, hãy chọn hủy workshop.",
+      "cancel": "Hủy",
+      "confirm": "Chuyển về bản nháp",
+      "done": "{title} đã về bản nháp"
+    },
+    "cancelDialog": {
+      "title": "Hủy workshop {title}?",
+      "description": "Những người đã nhận email về workshop này sẽ nhận một email báo hủy. Thành viên vẫn thấy workshop với trạng thái đã hủy. Không thể hoàn tác.",
+      "cancel": "Giữ workshop",
+      "confirm": "Hủy workshop",
+      "done": "Đã hủy {title}"
+    },
+    "deleteDialog": {
+      "title": "Xóa {title}?",
+      "description": "Bản nháp sẽ bị xóa vĩnh viễn và không khôi phục được.",
+      "cancel": "Hủy",
+      "confirm": "Xóa bản nháp",
+      "done": "Đã xóa {title}"
+    },
+    "actionError": {
+      "refused": "Workshop đã thay đổi hoặc đã qua giờ diễn ra. Hãy tải lại trang rồi thử lại.",
+      "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+      "forbidden": "Chỉ Admin và Tech Manager được sửa workshop.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+      "failed": "Chưa thực hiện được. Hãy kiểm tra kết nối rồi thử lại."
+    },
+    "form": {
+      "createTitle": "Tạo workshop",
+      "editTitle": "Sửa workshop",
+      "description": "Workshop được lưu thành bản nháp. Bạn công bố ở trang danh sách.",
+      "descriptionPublished": "Thành viên thấy thay đổi ngay.",
+      "name": "Tên workshop",
+      "date": "Ngày (ICT, UTC+7)",
+      "time": "Bắt đầu (ICT, UTC+7)",
+      "end": "Kết thúc (ICT, UTC+7)",
+      "room": "Phòng",
+      "about": "Mô tả (không bắt buộc)",
+      "formUrl": "Link đăng ký Microsoft Forms",
+      "notify": "Gửi email cập nhật cho thành viên",
+      "notifyHint": "Gửi cho những người đã nhận email về workshop này. Email đã gửi không thu hồi được.",
+      "later": "Bản nháp chỉ cần có tên. Bạn có thể điền phần còn lại sau.",
+      "create": "Lưu bản nháp",
+      "save": "Lưu thay đổi",
+      "saveAndSend": "Lưu và gửi email",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "created": "Đã lưu bản nháp {title}",
+      "saved": "Đã lưu {title}",
+      "savedAndTold": "Đã lưu {title}. Đang gửi email cập nhật",
+      "checkFields": "Hãy kiểm tra {count} mục được đánh dấu.",
+      "fieldError": {
+        "name": "Nhập tên workshop, tối đa 120 ký tự.",
+        "date": "Chọn ngày.",
+        "time": "Nhập giờ.",
+        "end": "Nhập giờ kết thúc sau giờ bắt đầu.",
+        "room": "Nhập phòng, tối đa 120 ký tự.",
+        "description": "Mô tả tối đa 2.000 ký tự.",
+        "formUrl": "Dán link bắt đầu bằng https://forms.office.com, https://forms.microsoft.com hoặc https://forms.cloud.microsoft."
+      },
+      "saveError": {
+        "refused": "Máy chủ từ chối một mục. Hãy kiểm tra rồi thử lại.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Chỉ Admin và Tech Manager được sửa workshop.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không lưu được workshop. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    }
+  }
+}
