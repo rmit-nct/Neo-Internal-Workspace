@@ -13,6 +13,8 @@ if (
   process.env.RESEND_API_KEY
 )
   throw Error("Use an isolated local test store.");
+process.env.APPLICANT_MAIL_PROVIDER = "file";
+process.env.NIW_ENV = "development";
 process.env.API_ONLY = "1";
 process.env.NIW_IN_PROCESS_TEST = "1";
 process.env.NIW_LOCAL_DIR = await mkdtemp(path.join(tmpdir(), "niw-verify-"));

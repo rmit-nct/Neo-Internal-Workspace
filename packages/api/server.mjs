@@ -9,13 +9,14 @@ import {
   timingSafeEqual,
   createHash,
 } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { applicantMailer } from "./applicant-mail.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { connect, live, localDir } from "./database.mjs";
 import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
 
+const sendApplicantCode = applicantMailer(process.env, localDir);
 const { sql, sign } = await connect();
 export const app = express();
 app.disable("x-powered-by");
@@ -98,27 +99,7 @@ api.post("/codes", limiter(25), async (req, res) => {
   if (!rows.length)
     reject("Wait one minute before requesting another code.", 429);
   try {
-    if (process.env.RESEND_API_KEY) {
-      const sent = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + process.env.RESEND_API_KEY,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: process.env.MAIL_FROM,
-          to: email,
-          subject: "Your NCT application verification code",
-          text: "Your code is " + code + ". It expires in 10 minutes.",
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!sent.ok) throw Error("Mail rejected");
-    } else if (!live)
-      await writeFile(path.join(localDir, email + ".mail"), code, {
-        mode: 0o600,
-      });
-    else throw Error("Email unavailable");
+    await sendApplicantCode(email, code);
   } catch {
     await sql("DELETE FROM niw_private.codes WHERE email=$1 AND digest=$2", [
       email,

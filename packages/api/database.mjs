@@ -10,12 +10,10 @@ export async function connect() {
   if (
     live &&
     (!process.env.DATABASE_URL ||
-      !process.env.RESEND_API_KEY ||
-      !process.env.MAIL_FROM ||
       (process.env.APP_SECRET || "").length < 32)
   )
     throw Error(
-      "Set staging DATABASE_URL, APP_SECRET (32+ characters), MAIL_FROM and RESEND_API_KEY.",
+      "Set DATABASE_URL and APP_SECRET (32+ characters).",
     );
   if (!live) await mkdir(localDir, { recursive: true });
   const { db, close } = await openDatabase();

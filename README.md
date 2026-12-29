@@ -53,13 +53,19 @@ Root commands read the optional root `.env`. Keep existing shell variables consi
 | --- | --- |
 | DATABASE_URL | Blank selects PGlite. Otherwise supplies the PostgreSQL connection for the migration command or server. Required in production. |
 | APP_SECRET | Generated locally if blank. Production requires a persistent private value of at least 32 characters. |
-| RESEND_API_KEY, MAIL_FROM | Blank locally for simulated mail. Production requires a Resend key and authorized club sender. |
-| NODE_ENV, PORT | Production mode requires all four staging values above. Local default binds loopback on port 3000. |
+| RESEND_API_KEY, MAIL_FROM | Production applicant mail requires a Resend key and authorized club sender. |
+| NODE_ENV, PORT | Production mode requires database, signing and mail configuration. Local default binds loopback on port 3000. |
 | NIW_LOCAL_DIR, NIW_USE_BUILD | Default local directory is .niw-local/demo relative to launch directory. NIW_USE_BUILD=1 selects the built frontend. |
 | API_ONLY, NIW_IN_PROCESS_TEST | API_ONLY=1 skips Next. Leave the test overrides unset during normal development. |
 | NIW_CV_LINK_SECONDS, RENDER | Signed CV lifetime defaults to 60 seconds. RENDER=true enables the existing one-hop proxy setting. |
 
-**Task 3 acceptance pending — live applicant email delivery.** Once `RESEND_API_KEY` and an authorized `MAIL_FROM` are configured, request a code from `/apply`, confirm receipt in the applicant inbox and submit a test application with that code. The registration acceptance script verified this flow with the local test inbox.
+### Applicant email delivery
+
+Production uses Resend. Set `NIW_ENV=production`, `APPLICANT_MAIL_PROVIDER=resend`, `RESEND_API_KEY` and the verified club `MAIL_FROM`. **Production Resend delivery remains unverified** pending club credentials.
+
+For the midpoint demo only, select `NIW_ENV=staging` and `APPLICANT_MAIL_PROVIDER=mailtrap`. Set `MAIL_FROM` and copy the inbox-specific `MAILTRAP_SMTP_USER` and `MAILTRAP_SMTP_PASS` into the ignored root .env. Restart Express. Mail goes to Mailtrap Email Sandbox at `MAILTRAP_SMTP_HOST=sandbox.smtp.mailtrap.io` with mandatory STARTTLS on `MAILTRAP_SMTP_PORT` (587 or 2525). Retrieve the synthetic applicant’s code from that sandbox inbox. Supabase member OTP uses its own SMTP settings.
+
+Development with embedded PGlite supports explicit `APPLICANT_MAIL_PROVIDER=file` for isolated tests. Missing provider selection defaults to Resend and requires its credentials. Delivery failures invalidate the pending code and return an error.
 
 ### Member authentication
 
