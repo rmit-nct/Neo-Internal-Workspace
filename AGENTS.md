@@ -9,3 +9,4 @@
 7. Keep secrets, dependencies, uploaded private files and local databases out of Git. Use sample data only on isolated staging.
 8. Obtain approval before merging, force-pushing or performing destructive Git operations. Preserve other developers’ branches.
 9. Test the affected functionality before declaring it complete. Report commands, failed tests, limitations, unverified behavior and unresolved issues. Claim only what was verified.
+10. For frontend work, follow [the shared design system](docs/DESIGN_SYSTEM.md). Reuse its components and check changed states in both languages and at phone widths.

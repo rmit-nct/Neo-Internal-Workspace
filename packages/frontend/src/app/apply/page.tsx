@@ -1,4 +1,10 @@
 "use client";
+import { Button } from "@/shared/ui/button";
+import { useTranslations } from "next-intl";
+import { EntryPanel } from "@/shared/components/entry-panel";
+import { EmailCodeInput } from "@/shared/components/email-code-input";
+import { LanguageSwitch } from "@/shared/components/language-switch";
+import { ThemeSwitch } from "@/shared/components/theme-switch";
 import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./form.module.css";
@@ -17,6 +23,7 @@ type Widget = {
 };
 declare global { interface Window { turnstile?: Widget } }
 export default function Apply() {
+  const t = useTranslations("apply");
   const [email, setEmail] = useState(""),
     [sent, setSent] = useState(""),
     [busy, setBusy] = useState(false),
@@ -24,7 +31,10 @@ export default function Apply() {
     [id, setId] = useState("");
   const [first, setFirst] = useState("technology"),
     [second, setSecond] = useState("");
-  const [availability, setAvailability] = useState("Checking registration availability…");
+  const [availability, setAvailability] = useState(t("checking"));
+  const [section, setSection] = useState("details");
+  const [filename, setFilename] = useState("");
+  const sections = ["details", "choices", "verify"] as const;
   const [botToken, setBotToken] = useState("");
   const [scriptReady, setScriptReady] = useState(false);
   const widgetNode = useRef<HTMLDivElement>(null);
@@ -40,32 +50,32 @@ export default function Apply() {
         if (!response.ok) throw Error();
         const term = await response.json();
         if (controller.signal.aborted) return;
-        setAvailability(term.accepting ? "" : "Registration is closed.");
+        setAvailability(term.accepting ? "" : t("closed"));
         const edge = Date.parse(term.accepting ? term.closes_at : term.opens_at) - Date.now();
         if (edge > 0) delay = Math.min(delay, edge + 10);
       } catch {
         if (controller.signal.aborted) return;
-        setAvailability("Registration availability could not be checked.");
+        setAvailability(t("unavailable"));
       }
       timer = setTimeout(refresh, delay);
     }
     void refresh();
     return () => { controller.abort(); clearTimeout(timer); };
-  }, []);
+  }, [t]);
   useEffect(() => {
     if (id || availability || !scriptReady || !siteKey || !widgetNode.current || !window.turnstile) return;
     const widget = window.turnstile;
     widgetId.current = widget.render(widgetNode.current, {
-      sitekey: siteKey, action: "registration", size: "flexible",
+      sitekey: siteKey, action: "registration", size: window.matchMedia("(max-width: 400px)").matches ? "compact" : "flexible",
       callback: setBotToken, "expired-callback": () => setBotToken(""),
-      "error-callback": () => { setBotToken(""); setMessage("Bot verification is unavailable."); },
+      "error-callback": () => { setBotToken(""); setMessage(t("bot")); },
     });
     return () => {
       if (widgetId.current !== null) widget.remove(widgetId.current);
       widgetId.current = null;
       setBotToken("");
     };
-  }, [availability, id, scriptReady, siteKey]);
+  }, [availability, id, scriptReady, siteKey, t]);
   async function sendCode() {
     setBusy(true);
     setMessage("");
@@ -77,9 +87,9 @@ export default function Apply() {
       });
       if (!r.ok) throw Error((await r.json()).error);
       setSent(email);
-      setMessage("Check your RMIT inbox. The code expires in 10 minutes.");
+      setMessage(t("sent"));
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Could not send email.");
+      setMessage(e instanceof Error ? e.message : t("sendError"));
     } finally {
       setBotToken("");
       if (widgetId.current !== null) window.turnstile?.reset(widgetId.current);
@@ -101,7 +111,7 @@ export default function Apply() {
       setId(result.id);
     } catch (e) {
       setMessage(
-        e instanceof Error ? e.message : "Could not submit application.",
+        e instanceof Error ? e.message : t("submitError"),
       );
     } finally {
       setBusy(false);
@@ -110,28 +120,31 @@ export default function Apply() {
   if (id)
     return (
       <main className={styles.wrap}>
-        <small>NEO CULTURE TECH</small>
-        <h1>Application received</h1>
-        <p>
-          Pending review · We verified your student email. Save your application
-          ID.
-        </p>
+        <EntryPanel title={t("received")}><p>{t("receipt")}</p></EntryPanel>
+        <h2 className={styles.receiptLabel}>{t("applicationId")}</h2>
         <code>{id}</code>
       </main>
     );
   return (
     <main className={styles.wrap}>
-      <small>NEO CULTURE TECH · RECRUITMENT</small>
-      <h1>Apply to NCT</h1>
-      <p>Use your RMIT student email and attach a PDF copy of your CV.</p>
-      {availability && <p role="status">{availability}</p>}
+      <div className={styles.tools}><span>{t("recruitment")}</span><LanguageSwitch /><ThemeSwitch /></div>
+      <div className={styles.layout}>
+      <aside className={styles.guide}>
+        <EntryPanel title={t("title")}><p>{t("intro")}</p></EntryPanel>
+        {!availability && <nav aria-label={t("sections")} className={styles.index}>
+          {sections.map((key, i) => <a key={key} href={`#${key}`} aria-current={section === key ? "location" : undefined}
+            onClick={() => setSection(key)}><span>0{i + 1}</span>{t(key)}</a>)}
+        </nav>}
+      </aside>
+      <div className={styles.sheet}>
+      {availability && <div role="status" className={styles.notice}>{availability}</div>}
       {siteKey && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-        onReady={() => setScriptReady(true)} onError={() => setMessage("Bot verification is unavailable.")} />}
+        onReady={() => setScriptReady(true)} onError={() => setMessage(t("bot"))} />}
       <form onSubmit={submit} hidden={Boolean(availability)}>
-        <fieldset>
-          <legend>Student details</legend>
+        <fieldset id="details" onFocusCapture={() => setSection("details")}>
+          <legend><span>01</span>{t("details")}</legend>
           <label>
-            Full name
+            {t("name")}
             <input
               name="fullName"
               required
@@ -140,9 +153,9 @@ export default function Apply() {
             />
           </label>
           <label>
-            RMIT student email
+            {t("email")}
             <input
-              name="email"
+              name="email" autoComplete="email"
               type="email"
               required
               placeholder="s1234567@rmit.edu.vn"
@@ -154,15 +167,15 @@ export default function Apply() {
             />
           </label>
           <label>
-            Date of birth
-            <input name="dateOfBirth" type="date" required />
+            {t("dob")}
+            <input name="dateOfBirth" autoComplete="bday" type="date" required />
           </label>
           <label>
-            Phone
-            <input name="phone" type="tel" required />
+            {t("phone")}
+            <input name="phone" autoComplete="tel" type="tel" required />
           </label>
           <label>
-            School
+            {t("school")}
             <select name="school">
               {["SSET", "SCD", "TBS"].map((k) => (
                 <option key={k}>{k}</option>
@@ -170,45 +183,36 @@ export default function Apply() {
             </select>
           </label>
           <label>
-            Major
+            {t("major")}
             <input name="major" required />
           </label>
           <label>
-            Current semester number
+            {t("semester")}
             <input type="number" min="1" max="29" name="semester" required />
           </label>
           <label>
-            Facebook profile
+            {t("facebook")}
             <input type="url" name="facebook" required maxLength={2000} />
           </label>
         </fieldset>
-        <fieldset>
-          <legend>Position choices</legend>
+        <fieldset id="choices" onFocusCapture={() => setSection("choices")}>
+          <legend><span>02</span>{t("choices")}</legend>
+          <div role="radiogroup" aria-labelledby="first-choice" className={styles.roles}>
+            <p id="first-choice">{t("first")}</p>
+            {Object.entries(positions).map(([value, label]) => <label key={value}>
+              <input type="radio" name="choice1" value={value} checked={first === value}
+                onChange={() => { setFirst(value); if (second === value) setSecond(""); }} />
+              <span>{label.split(" · ")[0]}</span><strong>{label.split(" · ")[1]}</strong>
+            </label>)}
+          </div>
           <label>
-            First choice
-            <select
-              name="choice1"
-              value={first}
-              onChange={(e) => {
-                setFirst(e.target.value);
-                if (second === e.target.value) setSecond("");
-              }}
-            >
-              {Object.entries(positions).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Second choice (optional)
+            {t("second")}
             <select
               name="choice2"
               value={second}
               onChange={(e) => setSecond(e.target.value)}
             >
-              <option value="">No second choice</option>
+              <option value="">{t("none")}</option>
               {Object.entries(positions)
                 .filter(([v]) => v !== first)
                 .map(([v, l]) => (
@@ -219,22 +223,22 @@ export default function Apply() {
             </select>
           </label>
           <label>
-            Why would you like to join?
+            {t("motivation")}
             <textarea required name="motivation" maxLength={2000} />
           </label>
           <label>
-            What do you hope to learn?
+            {t("expectations")}
             <textarea required name="expectations" maxLength={2000} />
           </label>
           <label>
-            Questions for the club
+            {t("questions")}
             <textarea name="questions" maxLength={2000} required />
           </label>
           <label>
-            Portfolio URL{" "}
+            {t("portfolio")}{" "}
             {[first, second].includes("graphicDesigner")
-              ? "(required for Graphic Designer)"
-              : "(optional)"}
+              ? t("required")
+              : t("optional")}
             <input
               name="portfolioUrl"
               type="url"
@@ -242,43 +246,37 @@ export default function Apply() {
             />
           </label>
           <label>
-            CV · PDF up to 10 MB
+            {t("cv")}
+            <span className={styles.drop}>{filename || t("drop")}
             <input
-              name="cv"
+              name="cv" onChange={e => setFilename(e.target.files?.[0]?.name || "")}
               type="file"
               accept=".pdf,application/pdf"
               required
-            />
+            /></span>
           </label>
         </fieldset>
-        <fieldset>
-          <legend>Verify and submit</legend>
+        <fieldset id="verify" onFocusCapture={() => setSection("verify")}>
+          <legend><span>03</span>{t("verify")}</legend>
           <label className={styles.check}>
-            <input type="checkbox" name="consent" value="yes" required />I agree
-            to NCT processing my details for recruitment.
+            <input type="checkbox" name="consent" value="yes" required />{t("consent")}
           </label>
           <div ref={widgetNode} className={styles.botCheck} />
-          {!siteKey && <p role="status">Bot verification is unavailable.</p>}
-          <button type="button" onClick={sendCode} disabled={busy || !email || !botToken || Boolean(availability)}>
-            {sent ? "Resend code" : "Send email code"}
-          </button>
+          {!siteKey && <p role="status">{t("bot")}</p>}
+          <Button type="button" onClick={sendCode} disabled={busy || !email || !botToken || Boolean(availability)}>
+            {sent ? t("resend") : t("send")}
+          </Button>
           <label>
-            Email verification code
-            <input
-              name="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              required
-            />
+            {t("code")}
+            <EmailCodeInput name="code" />
           </label>
         </fieldset>
         <p role="status">{message}</p>
-        <button disabled={busy || Boolean(availability) || sent !== email || !sent}>
-          Submit application
-        </button>
+        <Button aria-busy={busy} disabled={busy || Boolean(availability) || sent !== email || !sent}>
+          {busy ? t("working") : t("submit")}
+        </Button>
       </form>
+      </div></div>
     </main>
   );
 }

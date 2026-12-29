@@ -1,0 +1,26 @@
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  color: var(--on-tile);
+  background-color: var(--tile);
+  background-image: linear-gradient(var(--tile-line) 1px, transparent 1px), linear-gradient(90deg,var(--tile-line) 1px,transparent 1px);
+  background-size: 3rem 3rem;
+  border-radius: var(--radius-box);
+  border-bottom: 5px solid var(--brand-yellow);
+}
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 45%;
+  z-index: -1;
+  opacity: .12;
+  transform: rotate(-9deg) scale(1.5);
+  background: url("/brand/nct-logo-mark.png") center / contain no-repeat;
+}
+.identity { display: flex; align-items: center; gap: .65rem; font-weight: 700; }
+.panel h1 { margin: clamp(2rem, 5vw, 4rem) 0 .85rem; font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1.04; letter-spacing: -.055em; font-weight: 700; text-wrap: balance; }
+.copy { max-width: 41ch; color: var(--on-tile-soft); line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) { .panel { animation: niw-rise var(--duration-enter) var(--ease-standard) both; } }

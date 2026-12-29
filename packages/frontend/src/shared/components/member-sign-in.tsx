@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/shared/ui/button";
+import { EntryPanel } from "./entry-panel";
+import { EmailCodeInput } from "./email-code-input";
 import { Input } from "@/shared/ui/input";
 
 export function MemberSignIn() {
@@ -12,6 +14,15 @@ export function MemberSignIn() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    const marker = sessionStorage.getItem("niw.auth.notice");
+    if (marker === "signedOut" || marker === "signedIn") {
+      setNotice(marker === "signedOut" ? "signedOut" : "signInAgain");
+      sessionStorage.removeItem("niw.auth.notice");
+    }
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -23,21 +34,26 @@ export function MemberSignIn() {
         body: JSON.stringify(sent ? { email, code } : { email }),
       });
       if (!response.ok) setError(t(response.status === 429 ? "limited" : "error"));
-      else if (sent) window.location.reload();
+      else if (sent) {
+        sessionStorage.setItem("niw.auth.notice", "signedIn");
+        window.location.reload();
+      }
       else setSent(true);
     } catch { setError(t("error")); }
     finally { setBusy(false); }
   }
-  return <form onSubmit={submit} className="surface-tile mx-auto grid max-w-md gap-4 rounded-box border p-6">
-    <h1 className="text-2xl font-bold">{t("title")}</h1>
-    <label>{t("email")}<Input required type="email" autoComplete="email" value={email}
+  return <section className="mx-auto grid w-[min(94%,62rem)] overflow-hidden rounded-box border bg-card shadow-raised md:grid-cols-2">
+    <EntryPanel title={t("title")}><p>{t("intro")}</p></EntryPanel>
+    <form onSubmit={submit} aria-busy={busy} className="grid content-center gap-5 p-5 sm:p-9">
+    {notice && <p role="status" className="border-s-2 border-link ps-3">{t(notice)}</p>}
+    <h2 className="text-xl font-bold">{t(sent ? "verifyTitle" : "startTitle")}</h2>
+    <label className="grid gap-2 font-medium">{t("email")}<Input required type="email" name="email" placeholder="s1234567@rmit.edu.vn" className="h-12" autoComplete="email" value={email}
       disabled={sent || busy} onChange={e => setEmail(e.target.value)} /></label>
-    {sent && <label>{t("code")}<Input required inputMode="numeric" autoComplete="one-time-code"
-      pattern="[0-9]{6,10}" value={code} onChange={e => setCode(e.target.value)} /></label>}
-    {error && <p role="alert">{error}</p>}
-    <Button disabled={busy} type="submit">{t(sent ? "verify" : "send")}</Button>
-    {sent && <Button disabled={busy} type="button" variant="outline" onClick={() => {
+    {sent && <label className="grid gap-2 font-medium">{t("code")}<EmailCodeInput name="code" maxLength={10} value={code} onChange={e => setCode(e.target.value)} /></label>}
+    {error && <p role="alert" className="rounded-control border border-destructive p-3 text-sm">{error}</p>}
+    <Button className="min-h-11" disabled={busy} type="submit">{t(busy ? "working" : sent ? "verify" : "send")}</Button>
+    {sent && <Button className="min-h-11" disabled={busy} type="button" variant="outline" onClick={() => {
       setCode(""); setSent(false); setError("");
     }}>{t("again")}</Button>}
-  </form>;
+  </form></section>;
 }
