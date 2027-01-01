@@ -1,5 +1,8 @@
 # Shared architecture
 
+For the integrated midpoint build, see [Midpoint staging](MIDPOINT.md). It records the implemented registration, review, roster and fee contracts that supersede the original baseline inventory below.
+
+
 ## Task 0 baseline (historical)
 
 The code baseline is `frontend/admin-pages@328379d96a0e5ee5658e012fb90cc3aaa95a84f9`. Main at `3fa32d7` contains a one-line README. Khang introduced the shared frontend in `e11336e`. The local reflog places `d605405` on the former `phase1/registration-staging` branch. That commit is an ancestor of the baseline. Subsequent commits connected Khang’s recruitment desk to that API.

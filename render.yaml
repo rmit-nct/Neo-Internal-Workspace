@@ -1,7 +1,8 @@
 services:
   - type: web
     name: nct-workspace-staging
-    branch: phase1/registration-staging
+    branch: integration/midpoint
+    autoDeployTrigger: "off"
     runtime: docker
     plan: free
     healthCheckPath: /api/phase1/health
@@ -10,7 +11,37 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
-      - key: RESEND_API_KEY
-        sync: false
+      - key: NIW_ENV
+        value: staging
+      - key: APPLICANT_MAIL_PROVIDER
+        value: mailtrap
+      - key: MAILTRAP_SMTP_HOST
+        value: sandbox.smtp.mailtrap.io
+      - key: MAILTRAP_SMTP_PORT
+        value: "2525"
       - key: MAIL_FROM
         sync: false
+      - key: MAILTRAP_SMTP_USER
+        sync: false
+      - key: MAILTRAP_SMTP_PASS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: SEPAY_TEST_BANK_BIN
+        sync: false
+      - key: SEPAY_TEST_ACCOUNT
+        sync: false
+      - key: SEPAY_TEST_VA
+        sync: false
+      - key: SEPAY_WEBHOOK_KEY
+        sync: false
+      - key: SEPAY_TEST_MODE
+        value: "0"

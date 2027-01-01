@@ -43,7 +43,7 @@ Unset NIW_USE_BUILD to resume frontend hot reload. API edits require a server re
 
 Append numbered SQL files to `packages/api/migrations/`. Keep applied files immutable. The migration command takes a PostgreSQL transaction lock and records filenames and checksums in `niw_private.schema_migration`. It adopts legacy registration tables in place. Pending migrations and ledger entries commit together. Startup checks the ledger. An unconfigured semester closes registration.
 
-For a future approved staging rollout, verify the target and backup, then run the migration as a separate release step using a schema-owning connection. Use a separate runtime role with schema usage, ledger read and required application-table privileges. Keep the private schema outside the Supabase Data API. Choose staging semester settings explicitly. Development fixtures refuse external databases and production mode. The Render blueprint still names the deleted branch.
+For a future approved staging rollout, verify the target and backup, then run the migration as a separate release step using a schema-owning connection. Use a separate runtime role with schema usage, ledger read and required application-table privileges. Keep the private schema outside the Supabase Data API. Choose staging semester settings explicitly. Development fixtures refuse external databases and production mode. The Render blueprint targets the dedicated midpoint branch with automatic deployment off. See the [midpoint staging checklist](docs/MIDPOINT.md) for the migration sequence, synthetic member fee setup and acceptance gates.
 
 ## Runtime configuration
 

@@ -8,7 +8,8 @@ COPY packages/api/package.json packages/api/package.json
 RUN bun install --frozen-lockfile
 COPY . .
 RUN cd packages/api && npm ci --workspaces=false --omit=dev
-RUN cd packages/frontend && bun run build
+ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
+RUN test -n "$NEXT_PUBLIC_TURNSTILE_SITE_KEY" && cd packages/frontend && bun run build
 ENV NODE_ENV=production
 USER node
 CMD ["node","packages/api/server.mjs"]
