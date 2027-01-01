@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { connect, live, localDir } from "./database.mjs";
 import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
+import { rosterRoutes } from "./roster.mjs";
 
 const sendApplicantCode = applicantMailer(process.env, localDir);
 const { sql, sign } = await connect();
@@ -233,6 +234,7 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
 authRoutes(api, { sql, limiter });
 api.get("/staff/me", (req, res) => res.json(req.staff));
 recruitmentRoutes(api, { sql, reject, depts, sign, limiter });
+rosterRoutes(api, { sql, reject });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;
