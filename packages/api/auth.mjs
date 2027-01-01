@@ -47,8 +47,8 @@ export function authRoutes(api, { sql, limiter }) {
     if (!user.id || user.id !== payload.sub || !(Date.now() < payload.exp * 1000))
       fail(401, "Sign in required.");
     const [row] = await sql(`SELECT u.id, u.email AS name, u.role, u.department_id AS dept, u.active,
-      s.id AS session, s.created_at, s.not_after, statement_timestamp() AS checked_at FROM niw_private.app_user u
-      LEFT JOIN auth.sessions s ON s.user_id=u.auth_user_id AND s.id=$2
+      s.created_at IS NOT NULL AS session, s.created_at, s.not_after, statement_timestamp() AS checked_at FROM niw_private.app_user u
+      LEFT JOIN LATERAL niw_private.session_bounds(u.auth_user_id, $2) s ON true
       WHERE u.auth_user_id=$1 AND u.email=$3`, [user.id, payload.session_id, user.email]);
     if (!row || !sessionAllowed(row.active, Boolean(row.session), Date.parse(row.created_at),
       Date.parse(row.checked_at), row.not_after === null ? null : Date.parse(row.not_after))) fail(401, "Sign in required.");
