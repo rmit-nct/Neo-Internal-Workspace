@@ -10,7 +10,7 @@ import { toVietnamInput } from "@/shared/lib/vietnam-time";
 import { Button } from "@/shared/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { CalendarMenu } from "./calendar-menu";
-import { hasStarted, isPast, missingItems, type Workshop } from "../models/workshop";
+import { hasStarted, isPast, missingItems, mustCancel, type Workshop } from "../models/workshop";
 
 /** What a manager can do from the card. Members only register and add it to their calendar. */
 export type WorkshopActions = {
@@ -62,7 +62,13 @@ export function WorkshopCard({ workshop, now, actions }: { workshop: Workshop; n
           </Button>
         )}
         {actions && status === "published" && !hasStarted(workshop, now) && <MoreMenu title={title} actions={actions} />}
-        {actions && status === "draft" && (
+        {actions && mustCancel(workshop, now) && missingItems(workshop, now).length === 0 && (
+          <Button variant="ghost" aria-label={t("cancelNamed", { title })} onClick={(event) => actions.onCancel(event.currentTarget)}>
+            <XCircle aria-hidden />
+            {t("cancel")}
+          </Button>
+        )}
+        {actions && status === "draft" && !mustCancel(workshop, now) && (
           <Button variant="ghost" aria-label={t("deleteNamed", { title })} onClick={(event) => actions.onDelete(event.currentTarget)}>
             <Trash aria-hidden />
             {t("delete")}
@@ -132,8 +138,14 @@ function ManagerNotes({ workshop, now, onResend }: { workshop: Workshop; now: nu
   const locale = useLocale();
   if (workshop.status === "draft") {
     const missing = missingItems(workshop, now);
-    if (missing.length === 0) return null;
-    return <p className="text-sm text-muted-foreground">{t("missing", { items: formatList(missing.map((item) => t(`missingItem.${item}`)), locale) })}</p>;
+    const told = mustCancel(workshop, now);
+    if (missing.length === 0 && !told) return null;
+    return (
+      <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+        {missing.length > 0 && <p>{t("missing", { items: formatList(missing.map((item) => t(`missingItem.${item}`)), locale) })}</p>}
+        {told && <p>{t(missing.length > 0 ? "toldIncomplete" : "told")}</p>}
+      </div>
+    );
   }
   const { sent, waiting, unsent } = workshop.emails ?? { sent: 0, waiting: 0, unsent: 0 };
   return (

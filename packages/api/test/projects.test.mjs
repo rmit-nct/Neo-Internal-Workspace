@@ -86,6 +86,9 @@ it("reads GitHub activity across branches, once, and reports GitHub problems", a
     calls.push(String(url));
     if (url.includes("/repos/gone/")) return Response.json({}, { status: 404 });
     if (url.includes("/repos/busy/")) return Response.json({}, { status: 403, headers: { "x-ratelimit-remaining": "0" } });
+    if (url.includes("/repos/new/"))
+      return url.includes("/pulls") ? Response.json([]) : Response.json({ message: "Git Repository is empty." }, { status: 409 });
+    if (url.includes("/repos/moved/") && url.includes("sha=main")) return Response.json({}, { status: 404 });
     if (url.includes("/activity")) return Response.json([
       { ref: "refs/heads/old", activity_type: "branch_deletion" },
       { ref: "refs/heads/feature/a", activity_type: "push" }, { ref: "refs/heads/old", activity_type: "push" },
@@ -108,6 +111,12 @@ it("reads GitHub activity across branches, once, and reports GitHub problems", a
   for (const [repo, status] of [["gone/repo", "notFound"], ["busy/repo", "rateLimited"]]) {
     await json("tech-manager", "PATCH", project, { repo });
     assert.equal((await get("tech-manager", project + "/github")).status, status);
+  }
+  // A repository without commits is not a problem, and one missing branch does not hide the others.
+  for (const [repo, shas] of [["new/repo", []], ["moved/repo", ["new", "base"]]]) {
+    await json("tech-manager", "PATCH", project, { repo });
+    const { status, commits } = await get("tech-manager", project + "/github");
+    assert.deepEqual([status, commits.map((c) => c.sha)], ["ready", shas]);
   }
   await json("tech-manager", "PATCH", project, { repo: "" });
   assert.equal((await json("tech-manager", "GET", project + "/github")).statusCode, 404);

@@ -34,7 +34,7 @@ const patch = (body, who = "tech-manager") => json(who, "PATCH", workshop, body)
 /** The email counts, once nothing is waiting any more. */
 async function settled(title) {
   for (let i = 0; i < 100; i++) {
-    const { emails } = (await list("admin")).find((w) => w.title === title);
+    const { told, ...emails } = (await list("admin")).find((w) => w.title === title).emails;
     if (!emails.waiting) return emails;
     await wait(50);
   }
@@ -116,13 +116,25 @@ it("reports emails that failed and retries only those", async () => {
   assert.equal(mails.length, 2);
 });
 
-it("deletes drafts only, and only for Admin and a Tech Manager", async () => {
+it("deletes only drafts that nobody was emailed about, and only for Admin and a Tech Manager", async () => {
+  const fresh = "/workshops/" + (await json("admin", "POST", "/workshops", { title: "Unused" })).json().id;
+  for (const who of ["hr-manager", "tech-member"]) assert.equal((await json(who, "DELETE", fresh)).statusCode, 403);
+  assert.equal((await json("tech-manager", "DELETE", fresh)).statusCode, 204);
+  assert.equal((await json("tech-manager", "DELETE", fresh)).statusCode, 404);
+
   assert.equal((await json("tech-manager", "DELETE", workshop)).statusCode, 409); // published
-  await patch({ status: "draft" });
-  for (const who of ["hr-manager", "tech-member"]) assert.equal((await json(who, "DELETE", workshop)).statusCode, 403);
-  assert.equal((await json("tech-manager", "DELETE", workshop)).statusCode, 204);
-  assert.equal((await json("tech-manager", "DELETE", workshop)).statusCode, 404);
-  assert.deepEqual((await list("admin")).map((w) => w.title), ["Retry"]);
+  const { title } = (await json("tech-manager", "GET", "/workshops")).json().items.find((w) => workshop.endsWith(w.id));
+  await patch({ status: "draft", room: "" });
+  assert.equal((await list("admin")).find((w) => w.title === title).emails.told, true);
+  assert.equal((await json("tech-manager", "DELETE", workshop)).statusCode, 409); // people were emailed about it
+  assert.equal((await json("tech-manager", "POST", workshop + "/cancel", {})).statusCode, 409); // no room
+  await patch({ room: "2.4.21" });
+  mails.length = 0;
+  assert.equal((await json("tech-manager", "POST", workshop + "/cancel", {})).statusCode, 200);
+  await settled(title);
+  assert.deepEqual([mails.length, mails[0].subject], [2, "Cancelled: NCT workshop: " + title]);
+  assert.equal((await list("tech-member")).find((w) => w.title === title).status, "cancelled");
+  assert.deepEqual((await list("admin")).map((w) => w.title).sort(), [title, "Retry"].sort());
 });
 
 it("emails an update only when asked, and only to people who had the earlier email", async () => {

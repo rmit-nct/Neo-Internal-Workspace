@@ -516,6 +516,9 @@
     },
     "delete": "Xóa",
     "deleteNamed": "Xóa bản nháp {title}",
+    "cancelNamed": "Hủy workshop {title}",
+    "told": "Đã có thành viên nhận email về workshop này nên không xóa được. Hãy hủy workshop để họ được báo.",
+    "toldIncomplete": "Đã có thành viên nhận email về workshop này nên không xóa được. Hãy bổ sung thông tin còn thiếu, rồi hủy workshop để họ được báo.",
     "missing": "Trước khi công bố, hãy bổ sung: {items}.",
     "missingItem": {
       "date": "ngày giờ",

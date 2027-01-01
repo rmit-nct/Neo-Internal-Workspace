@@ -13,7 +13,7 @@ const workshopSchema = z.object({
   formUrl: z.string().refine((url) => url === "" || url.startsWith("https://")),
   status: z.enum(["draft", "published", "cancelled"]),
   /** How far the announcement emails are. Only Admin and the Tech Manager get this. */
-  emails: z.object({ sent: z.number(), waiting: z.number(), unsent: z.number() }).nullable(),
+  emails: z.object({ told: z.boolean(), sent: z.number(), waiting: z.number(), unsent: z.number() }).nullable(),
 });
 export const workshopListSchema = z.object({ items: z.array(workshopSchema) });
 export type Workshop = z.output<typeof workshopSchema>;
@@ -38,6 +38,10 @@ export const isPast = (workshop: Workshop, now: number) => reached(workshop.ends
 export const hasStarted = (workshop: Workshop, now: number) => reached(workshop.startsAt, now);
 /** Whether members already have, or are about to get, an email about it. */
 export const isAnnounced = ({ emails }: Workshop) => emails !== null && emails.sent + emails.waiting > 0;
+
+/** A draft that people were already emailed about. It is cancelled, not deleted, so they hear of it. */
+export const mustCancel = (workshop: Workshop, now: number) =>
+  workshop.status === "draft" && workshop.emails?.told === true && !hasStarted(workshop, now);
 
 /** What still keeps a draft from being published. */
 export function missingItems(workshop: Workshop, now: number) {

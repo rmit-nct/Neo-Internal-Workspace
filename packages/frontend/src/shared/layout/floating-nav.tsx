@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CalendarDots, IdentificationCard, Kanban, UserCircle, UsersThree } from "@phosphor-icons/react";
+import { ChalkboardTeacher, IdentificationCard, Kanban, SignOut, UserCircle, UsersThree } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { LanguageSwitch } from "@/shared/components/language-switch";
@@ -14,12 +14,12 @@ import { useStaff } from "@/shared/hooks/use-staff";
 import { NAV_COOKIE } from "./nav-cookie";
 
 // More items join as their pages are built; a role only ever sees the items it can use
-// (docs/DESIGN.md, "Navigation and address"). With many items the row scrolls, and small screens show icons only.
+// (docs/DESIGN.md, "Navigation and address"). Below 1280px there are icons only, so that Sign out stays in view; a narrow phone can still scroll the row.
 const items = [
   { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, shownTo: "all" },
   { href: "/admin/members", labelKey: "members", Icon: IdentificationCard, shownTo: "managers" },
   { href: "/projects", labelKey: "projects", Icon: Kanban, shownTo: "tech" },
-  { href: "/workshops", labelKey: "workshops", Icon: CalendarDots, shownTo: "all" },
+  { href: "/workshops", labelKey: "workshops", Icon: ChalkboardTeacher, shownTo: "all" },
   { href: "/profile", labelKey: "profile", Icon: UserCircle, shownTo: "all" },
 ] as const;
 
@@ -92,8 +92,8 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
             )}
           >
             <div className="-my-1.5 flex min-w-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden py-1.5 pl-1 [scrollbar-width:none] *:shrink-0 sm:gap-2">
-              <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
-              <ul className="flex items-center gap-1">
+              <span aria-hidden className="h-6 w-px shrink-0 bg-border max-sm:hidden" />
+              <ul className="flex items-center gap-1 max-sm:gap-0">
                 {items.filter((item) => shows[item.shownTo]).map(({ href, labelKey, Icon }) => {
                   const active = pathname.startsWith(href);
                   return (
@@ -102,30 +102,34 @@ export function FloatingNav({ defaultCollapsed }: { defaultCollapsed: boolean })
                         href={href}
                         aria-current={active ? "page" : undefined}
                         aria-label={t(labelKey)}
+                        title={t(labelKey)}
                         className={cn(
-                          "inline-flex h-10 items-center gap-2 rounded-control px-2.5 text-base font-medium whitespace-nowrap transition-colors duration-(--duration-fast) ease-standard sm:px-3",
+                          "inline-flex h-10 items-center gap-2 rounded-control px-2 text-base font-medium whitespace-nowrap transition-colors duration-(--duration-fast) ease-standard sm:px-3",
                           active
                             ? "bg-foreground text-background"
                             : "text-muted-foreground hover:bg-accent hover:text-foreground",
                         )}
                       >
                         <Icon className="size-5" weight={active ? "fill" : "regular"} aria-hidden />
-                        <span className="hidden sm:inline">{t(labelKey)}</span>
+                        <span className="hidden xl:inline">{t(labelKey)}</span>
                       </Link>
                     </li>
                   );
                 })}
               </ul>
-              <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
+              <span aria-hidden className="h-6 w-px shrink-0 bg-border max-sm:hidden" />
               <LanguageSwitch />
               <ThemeSwitch className="size-10" />
-              {who && <button type="button" className="rounded-control px-2" onClick={async () => {
+              {who && <button type="button" aria-label={auth("logout")} title={auth("logout")} className="inline-flex h-10 items-center rounded-control px-2" onClick={async () => {
                 try {
                   const r = await fetch("/api/phase1/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
                   if (!r.ok) throw Error();
                   window.location.reload();
                 } catch { window.alert(auth("error")); }
-              }}>{auth("logout")}</button>}
+              }}>
+                <SignOut className="size-5 xl:hidden" aria-hidden />
+                <span className="hidden xl:inline">{auth("logout")}</span>
+              </button>}
               <Avatar
                 role="img"
                 aria-label={roleLabel ? `${t("signedInAs")}: ${roleLabel}` : t("signedInAs")}

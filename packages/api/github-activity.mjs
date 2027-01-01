@@ -23,7 +23,7 @@ async function github(path) {
   if (response.ok) return response.json();
   const limited = response.status === 429 || (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0");
   throw Object.assign(Error("GitHub answered " + response.status),
-    { reason: limited ? "rateLimited" : response.status === 404 ? "notFound" : "failed" });
+    { reason: limited ? "rateLimited" : { 404: "notFound", 409: "empty" }[response.status] ?? "failed" });
 }
 
 // The team works on feature branches, so the default branch alone would look idle.
@@ -32,7 +32,7 @@ async function load(repo) {
   const base = "/repos/" + repo;
   const [pushes, pulls] = await Promise.all([
     github(base + "/activity?per_page=30").catch((error) => {
-      if (error.reason !== "failed") throw error;
+      if (!["failed", "empty"].includes(error.reason)) throw error;
       return []; // Without the push list, show the default branch.
     }),
     github(base + "/pulls?state=all&sort=updated&direction=desc&per_page=5"),
@@ -46,7 +46,11 @@ async function load(repo) {
   }
   const lists = await Promise.all((branches.length ? branches : [null]).map(async (branch) => {
     const query = branch ? "&sha=" + encodeURIComponent(branch) : "";
-    const commits = await github(base + "/commits?per_page=8" + query);
+    const commits = await github(base + "/commits?per_page=8" + query).catch((error) => {
+      // 409: a new repository without commits. 404 for one branch: it was deleted or renamed, the others still count.
+      if (error.reason === "empty" || (branch && error.reason === "notFound")) return [];
+      throw error;
+    });
     return commits.map((c) => ({
       sha: c.sha,
       message: c.commit.message.split("\n")[0].slice(0, 200),

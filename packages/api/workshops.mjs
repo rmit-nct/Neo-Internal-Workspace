@@ -7,6 +7,9 @@ const SEVEN_HOURS = 7 * 60 * 60 * 1000;
 const STALE = "changed_at < now() - interval '10 minutes'";
 // Everyone but deactivated accounts. Someone whose account is not ready yet still gets email.
 const REACHABLE = "(u.active OR u.auth_user_id IS NULL)";
+// Whether anyone already has an email about workshop w. "sending" counts: that email may have gone out.
+const TOLD = `EXISTS (SELECT 1 FROM niw_private.workshop_email x JOIN niw_private.workshop_notice y ON y.id = x.notice_id
+  WHERE y.workshop_id = w.id AND x.status IN ('sent', 'sending'))`;
 const OF_WORKSHOP = "notice_id IN (SELECT id FROM niw_private.workshop_notice WHERE workshop_id = $1)";
 // Several refusals in a row mean that the mail service is down: stop instead of trying everyone.
 const MAX_FAILURES_IN_A_ROW = 3;
@@ -134,6 +137,7 @@ export function workshopRoutes(api, { sql, reject, send = sendMail }) {
     const items = await sql(
       `SELECT w.id, w.title, w.starts_at AS "startsAt", w.ends_at AS "endsAt", w.room, w.description, w.form_url AS "formUrl", w.status,
          CASE WHEN $2 THEN (SELECT json_build_object(
+             'told', ${TOLD},
              'sent', count(*) FILTER (WHERE status = 'sent'),
              'waiting', count(*) FILTER (WHERE status IN ('waiting', 'sending') AND NOT ${STALE}),
              'unsent', count(*) FILTER (WHERE status = 'failed' OR (status <> 'sent' AND ${STALE})))
@@ -201,13 +205,15 @@ export function workshopRoutes(api, { sql, reject, send = sendMail }) {
   });
 
   // For good: members keep seeing it, marked as cancelled, and everyone who was told about it gets one email.
+  // Also for a draft that was published before, as long as it is complete: a cancelled workshop shows when and where.
   api.post("/staff/workshops/:id/cancel", async (req, res) => {
     mustManage(req);
     const { id } = await findWorkshop(req);
     const [cancelled] = await sql(
       `WITH saved AS (
-         UPDATE niw_private.workshop SET status = 'cancelled', updated_at = now()
-          WHERE id = $1 AND status = 'published' AND starts_at > now() RETURNING id
+         UPDATE niw_private.workshop w SET status = 'cancelled', updated_at = now()
+          WHERE id = $1 AND starts_at > now() AND (status = 'published'
+            OR (status = 'draft' AND ends_at IS NOT NULL AND room <> '' AND form_url <> '' AND ${TOLD})) RETURNING id
        ), notice AS (
          INSERT INTO niw_private.workshop_notice(workshop_id, kind) SELECT id, 'cancelled' FROM saved RETURNING id
        ), told AS (
@@ -220,17 +226,19 @@ export function workshopRoutes(api, { sql, reject, send = sendMail }) {
          DELETE FROM niw_private.workshop_email WHERE status IN ('waiting', 'failed') AND ${OF_WORKSHOP} AND EXISTS (SELECT 1 FROM saved)
        )
        SELECT id FROM saved`, [id]);
-    if (!cancelled) reject("Only an upcoming, published workshop can be cancelled.", 409);
+    if (!cancelled) reject("Only an upcoming workshop that members know about can be cancelled.", 409);
     deliverLater(id);
     res.json({ id });
   });
 
   // Drafts only: a published workshop is taken back to draft first, so members never lose one by a single click.
+  // One that people were emailed about is cancelled instead, so they hear of it. Once its time has passed it can go.
   api.delete("/staff/workshops/:id", async (req, res) => {
     mustManage(req);
     const { id } = await findWorkshop(req);
-    const removed = await sql("DELETE FROM niw_private.workshop WHERE id = $1 AND status = 'draft' RETURNING id", [id]);
-    if (!removed.length) reject("Only a draft can be deleted.", 409);
+    const removed = await sql(
+      `DELETE FROM niw_private.workshop w WHERE id = $1 AND status = 'draft' AND (starts_at <= now() OR NOT ${TOLD}) RETURNING id`, [id]);
+    if (!removed.length) reject("Only a draft that nobody was emailed about can be deleted.", 409);
     res.sendStatus(204);
   });
 

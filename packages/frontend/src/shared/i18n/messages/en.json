@@ -516,6 +516,9 @@
     },
     "delete": "Delete",
     "deleteNamed": "Delete draft {title}",
+    "cancelNamed": "Cancel workshop {title}",
+    "told": "Members already got an email about this workshop, so it cannot be deleted. Cancel it to let them know.",
+    "toldIncomplete": "Members already got an email about this workshop, so it cannot be deleted. Add the missing details, then cancel it to let them know.",
     "missing": "Before publishing, add: {items}.",
     "missingItem": {
       "date": "a date and time",
