@@ -17,8 +17,8 @@ export function BrandMark({ className }: { className?: string }) {
           width={256}
           height={256}
           aria-hidden
-          className="absolute max-w-none"
-          style={{ width: "190%", left: "-45%", top: "-56.9%" }}
+          className="absolute"
+          style={{ width: "190%", maxWidth: "none", left: "-45%", top: "-56.9%" }}
         />
       </span>
     </span>
