@@ -1,0 +1,77 @@
+/* Copied from design/landing-page/index-v5.html by script: every rule is inside .landing, every keyframe starts with landing-. */
+/* The few rules for the kept sections that the file takes from its v5 folder. */
+/* v5 layer. Uses the design variables of index-v5.html only (no colour is written twice).
+   Prefixes: rt- route pages, h5- new home sections, g5- global pieces. */
+
+/* ---------- global pieces ---------- */
+
+.landing .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.landing .aurora i { position: absolute; width: 56vmax; height: 56vmax; border-radius: 50%; filter: blur(80px); opacity: 0.4; will-change: transform; }
+.landing .aurora i:nth-child(1) { left: -14vmax; top: -18vmax; background: radial-gradient(closest-side, var(--teal), transparent); animation: landing-aur1 26s ease-in-out infinite alternate; }
+.landing .aurora i:nth-child(2) { right: -18vmax; top: 24vh; background: radial-gradient(closest-side, var(--yellow), transparent); opacity: 0.2; animation: landing-aur2 32s ease-in-out infinite alternate; }
+.landing .aurora i:nth-child(3) { left: 18vw; bottom: -30vmax; background: radial-gradient(closest-side, var(--accent), transparent); opacity: 0.28; animation: landing-aur3 38s ease-in-out infinite alternate; }
+@keyframes landing-aur1 { to { transform: translate(22vw, 18vh) scale(1.2); } }
+@keyframes landing-aur2 { to { transform: translate(-26vw, -10vh) scale(0.85); } }
+@keyframes landing-aur3 { to { transform: translate(24vw, -16vh) scale(1.15); } }
+
+/* header: active route and the extra link room */
+.landing .nav a[aria-current="page"] { color: var(--ink); }
+.landing .nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 6px; height: 2px; border-radius: 2px; background: var(--yellow); }
+.landing .nav a { position: relative; }
+
+/* footer additions */
+
+/* ---------- generated art, avatars, chips, fields ---------- */
+
+/* ---------- route view ---------- */
+
+/* departments */
+
+/* projects */
+
+/* view transition for the project hero (shared element) */
+
+/* events */
+
+/* people */
+
+/* journal */
+
+/* about */
+
+/* apply wizard and sign-in */
+
+/* ---------- new home sections ---------- */
+
+/* ---------- late additions ---------- */
+.landing #main:focus { outline: none; }
+/* Entrance slides start a little outside the column; clip them so the page never scrolls sideways mid-animation. */
+.landing #main, .landing .footer { overflow-x: clip; }
+
+/* v5 more: velocity marquee, roles panels, terminal, week scrollytelling, before and after, shader band with odometers. */
+
+/* ---------- velocity marquee ---------- */
+.landing .vm { padding-block: clamp(2.5rem, 7vh, 4.5rem); overflow: hidden; display: grid; gap: 0.4rem; }
+.landing .vm-row { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
+.landing .vm-track { display: flex; align-items: center; gap: clamp(1.2rem, 3vw, 2.6rem); padding-right: clamp(1.2rem, 3vw, 2.6rem); flex-shrink: 0; }
+.landing .vm-w { font-size: clamp(3rem, 1.4rem + 7.5vw, 8.75rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.15; color: var(--ink); }
+.landing .vm-w.hl { color: var(--accent); }
+.landing .vm-row.o .vm-w { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.landing .vm-row.o .vm-w.hl { -webkit-text-stroke-color: var(--accent); }
+.landing .vm-sep { font-size: clamp(1.6rem, 0.9rem + 2.8vw, 3.6rem); color: var(--yellow); }
+
+/* ---------- roles: expanding panels ---------- */   /* art sits above the text, never behind it */
+
+/* ---------- terminal ---------- */
+
+/* ---------- a week in the club: scrollytelling with a sticky phone ---------- */
+
+/* ---------- before and after ---------- */
+
+/* ---------- shader band with odometers ---------- */
+.landing .shd { position: relative; overflow: hidden; padding-block: clamp(5rem, 16vh, 10rem); color: #EAF2FA; background: radial-gradient(120% 90% at 18% 20%, #386876 0%, transparent 55%), radial-gradient(90% 80% at 85% 75%, rgba(247, 183, 58, 0.25) 0%, transparent 60%), #101528; }
+.landing .shd canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.landing .shd-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16, 21, 40, 0.82) 0%, rgba(16, 21, 40, 0.45) 55%, rgba(16, 21, 40, 0.15) 100%); pointer-events: none; }
+.landing .shd .wrap { position: relative; }
+.landing .shd-kicker { margin: 0 0 1rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #F7B73A; }
+.landing .shd h2 { max-width: 15ch; margin: 0; color: inherit; font-size: clamp(2.4rem, 1.3rem + 4.6vw, 5.8rem); line-height: 1.1; }

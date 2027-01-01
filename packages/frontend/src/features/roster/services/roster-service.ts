@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { apiDelete, apiGet, apiPatch, apiPost, apiPostCsv } from "@/shared/lib/api";
 import {
   activeResultSchema,
@@ -41,5 +42,5 @@ export async function setMemberActive(id: string, active: boolean): Promise<void
 
 /** Takes the person off this semester's roster. The account stays. */
 export async function removeMember(id: string): Promise<void> {
-  await apiDelete(`/staff/members/${encodeURIComponent(id)}`);
+  await apiDelete(`/staff/members/${encodeURIComponent(id)}`, z.undefined());
 }

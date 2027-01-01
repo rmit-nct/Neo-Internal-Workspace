@@ -7,7 +7,7 @@ import { EntryPanel } from "./entry-panel";
 import { EmailCodeInput } from "./email-code-input";
 import { Input } from "@/shared/ui/input";
 
-export function MemberSignIn() {
+export function MemberSignIn({ onSignedIn }: { onSignedIn?: () => void } = {}) {
   const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -36,7 +36,8 @@ export function MemberSignIn() {
       if (!response.ok) setError(t(response.status === 429 ? "limited" : "error"));
       else if (sent) {
         sessionStorage.setItem("niw.auth.notice", "signedIn");
-        window.location.reload();
+        if (onSignedIn) onSignedIn();
+        else window.location.reload();
       }
       else setSent(true);
     } catch { setError(t("error")); }

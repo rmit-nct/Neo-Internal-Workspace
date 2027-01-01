@@ -1,0 +1,132 @@
+/* Copied from design/landing-page/index-v5.html by script: every rule is inside .landing, every keyframe starts with landing-. */
+/* The file's second style block. It must come after source.css. */
+/* =====================================================================================================
+   v4 "unleashed": dials 10 / 10 / 5, by the owner's decision ("break the limits"). Everything below is additive to v3.
+   ===================================================================================================== */
+
+/* ---------- Particle logo (hero) ---------- */
+.landing .stage-intro { position: relative; width: min(100%, 34rem); aspect-ratio: 1 / 0.92; margin-inline: auto; cursor: crosshair; }
+.landing .stage-intro::before {   /* a soft pale disc so the navy parts of the logo stay readable on dark */
+  content: ""; position: absolute; inset: 2% 4%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--plate-face) 92%, transparent) 0 52%, transparent 100%);
+  opacity: 0; transition: opacity 1.2s var(--ease) 0.4s;
+}
+.landing.has-particles .stage-intro::before { opacity: 1; }
+.landing .logo-canvas { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; pointer-events: none; display: none; }
+.landing.has-particles .logo-canvas { display: block; }
+.landing.has-particles .stage-intro .stage { display: none; }
+
+/* ---------- Live background, sparkles and cursor ---------- */
+.landing .dot-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+.landing .fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 58; pointer-events: none; }
+.landing .cursor-dot { position: fixed; left: 0; top: 0; z-index: 59; pointer-events: none; opacity: 0; border-radius: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--accent); transition: opacity 0.3s var(--ease); }
+.landing .cursor-dot.is-on { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .landing .cursor-dot { display: none; } }
+
+/* ---------- Header tools: command menu button, theme toggle ---------- */
+.landing .tool-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 40px; min-height: 40px; padding: 0 0.6rem;
+  border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink); cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--line); font: inherit;
+  transition: background-color var(--dur) var(--ease);
+}
+@media (hover: hover) { .landing .tool-btn:hover { background: var(--tint-teal); } }
+.landing .kbd { display: inline-block; font: inherit; font-size: 0.72rem; font-weight: 600; line-height: 1.5; padding: 0 0.4rem; border-radius: 6px; color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--line); }
+.landing .icon-sun { display: none; }
+.dark .landing .icon-moon { display: none; }
+.dark .landing .icon-sun { display: block; }
+@media (max-width: 1199px) { .landing .cmd-btn .kbd { display: none; } }
+@media (max-width: 960px) { .landing .cmd-btn { display: none; } }
+/* On phones the header has no room for a third button, so the theme switch moves into the menu. */
+.landing .mobile-menu .menu-theme { display: none; }
+.landing .mobile-menu .menu-theme button {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: inherit; font: inherit; font-weight: 600; font-size: 1.05rem; text-align: left; cursor: pointer;
+}
+@media (max-width: 520px) { .landing .header-actions .theme-btn { display: none; } .landing .mobile-menu .menu-theme { display: block; } }
+html:has(.landing)::view-transition-old(root), html:has(.landing)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html:has(.landing)::view-transition-old(root) { z-index: 1; }
+html:has(.landing)::view-transition-new(root) { z-index: 2; }
+
+/* ---------- Marquee band ---------- */
+.landing .marquee { overflow: hidden; border-block: 1px solid var(--line); padding-block: clamp(1rem, 3vh, 2rem); user-select: none; }
+.landing .marquee-row { display: flex; width: max-content; transform: skewX(var(--skew, 0deg)); will-change: transform; }
+.landing .marquee-item {
+  display: inline-flex; align-items: center; gap: clamp(1.2rem, 3vw, 2.5rem); padding-right: clamp(1.2rem, 3vw, 2.5rem); white-space: nowrap;
+  font-size: clamp(3rem, 1rem + 8vw, 8.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.08;
+  color: transparent; -webkit-text-stroke: 1.5px var(--ink);
+}
+.landing .marquee-row.is-fill .marquee-item { font-size: clamp(1.5rem, 0.6rem + 3.2vw, 3.4rem); color: var(--ink-soft); -webkit-text-stroke: 0; letter-spacing: -0.02em; font-weight: 700; }
+.landing .marquee-sep { display: inline-block; flex: none; width: 0.26em; height: 0.26em; background: var(--yellow); transform: rotate(45deg); }
+.landing .marquee-row.is-fill .marquee-sep { background: var(--teal); }
+
+/* ---------- Facts that count up ---------- */
+.landing .stats { padding-block: clamp(3rem, 9vh, 6rem) 0; }
+.landing .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem); }
+.landing .stats-grid li { display: flex; flex-direction: column; gap: 0.35rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.landing .stat-num { font-size: clamp(3.4rem, 1.4rem + 6.4vw, 7.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.landing .stat-num b { font-weight: 800; text-shadow: 0.035em 0.035em 0 var(--yellow); }
+.landing .stat-num small { font-size: 0.3em; margin-left: 0.2em; letter-spacing: 0; color: var(--accent); font-weight: 700; }
+.landing .stat-label { color: var(--ink-soft); font-weight: 500; }
+@media (max-width: 760px) { .landing .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; } }
+
+/* ---------- Horizontal semester (desktop): the section pins and its cards slide sideways along a drawn timeline ---------- */
+.landing .sem-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; max-width: none; }
+.landing .sem-count { display: none; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.landing .sem-count b { font-size: clamp(2rem, 1rem + 3vw, 3.6rem); color: var(--accent); letter-spacing: -0.03em; }
+.landing .sem-svg { display: none; }
+.landing .sem--h .sem-count { display: block; }
+.landing .sem--h .sem-pin { min-height: calc(100dvh - var(--header-h) - 1.5rem); display: flex; flex-direction: column; justify-content: center; }
+.landing .sem--h .sem-viewport { width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; padding-block: 1.5rem 0.5rem; }
+.landing .sem--h .sem-track { position: relative; width: max-content; padding-left: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter))); padding-right: 24vw; padding-bottom: 5rem; will-change: transform; }
+.landing .sem--h .sem-grid { display: flex; gap: 1.5rem; align-items: stretch; }
+.landing .sem--h .sem-tile { flex: 0 0 clamp(17rem, 26vw, 23rem); grid-column: auto; grid-row: auto; min-height: clamp(17rem, 46vh, 24rem); }
+.landing .sem--h .sem-svg { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.landing .sem-line { stroke: var(--line); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+.landing .sem-line-on { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.landing .sem-nodes circle { fill: var(--bg); stroke: var(--line); stroke-width: 2; transition: fill 0.3s var(--ease), stroke 0.3s var(--ease); }
+.landing .sem-nodes circle.is-on { fill: var(--yellow); stroke: var(--ink); }
+.landing .sem-comet { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; filter: drop-shadow(0 0 10px rgba(247, 183, 58, 0.9)); }
+.landing .sem-no { position: absolute; right: 1.1rem; top: 0.6rem; z-index: -1; font-size: clamp(4.5rem, 7vw, 7rem); font-weight: 800; line-height: 1; letter-spacing: -0.05em; opacity: 0.12; pointer-events: none; }
+
+/* ---------- Tilt and glare, section dots, depth ---------- */
+.landing .dots { position: fixed; right: clamp(0.4rem, 1.2vw, 1.2rem); top: 50%; z-index: 40; display: flex; flex-direction: column; gap: 0; transform: translateY(-50%); }
+.landing .dots a { position: relative; display: grid; place-items: center; width: 30px; height: 30px; }
+.landing .dots i { width: 8px; height: 8px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-soft); transition: transform 0.35s var(--ease), background-color 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+.landing .dots a.is-active i { transform: scale(1.7); background: var(--accent); box-shadow: none; }
+@media (hover: hover) { .landing .dots a:hover i { transform: scale(1.5); background: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--ink); } }
+@media (max-width: 1099px) { .landing .dots { display: none; } }
+.landing .tooltip[data-side="left"]::before { top: 50%; left: auto; right: -4px; margin: -4px 0 0; }
+
+/* ---------- Video backgrounds (MotionSites free backgrounds), tinted into the palette ---------- */
+.landing .closing, .landing .signin-card { isolation: isolate; position: relative; overflow: hidden; }
+.landing .bg-video { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease); mix-blend-mode: screen; filter: sepia(1) hue-rotate(165deg) saturate(2.4) brightness(0.95); }
+.landing .bg-video.is-ready { opacity: 0.55; }
+.landing .closing .logo-tile { cursor: grab; touch-action: none; z-index: 2; }
+
+/* ---------- Giant footer wordmark that reacts to the pointer ---------- */
+.landing .wordmark { display: flex; justify-content: center; padding-block: clamp(1.5rem, 5vh, 3rem) clamp(1.5rem, 4vh, 2.5rem); font-size: min(7.2vw, 8rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; user-select: none; }
+.landing .wordmark span { display: inline-block; flex: none; will-change: transform; color: var(--ink); text-shadow: 0.03em 0.03em 0 var(--yellow); transition: color 0.25s; }
+.landing .wordmark .sp { width: 0.3em; text-shadow: none; }
+.landing .wordmark span.is-hot { color: var(--accent); }
+
+/* ---------- Command menu ---------- */
+.landing .cmd { position: fixed; inset: 0; z-index: 70; display: grid; justify-items: center; align-items: start; padding: min(16vh, 8rem) 1rem 1rem; }
+.landing .cmd[hidden] { display: none; }
+.landing .cmd-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+.landing .cmd-panel { position: relative; width: min(100%, 40rem); border-radius: var(--radius-box); background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: 0 0 0 1px var(--line), 0 40px 80px -30px rgba(10, 14, 30, 0.6); overflow: hidden; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.landing .cmd-input { display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 1rem; border-bottom: 1px solid var(--line); }
+.landing .cmd-input .icon { color: var(--accent); }
+.landing .cmd-input input { flex: 1; min-width: 0; min-height: 56px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1.1rem; }
+.landing .cmd-input input::placeholder { color: var(--ink-soft); }
+.landing .cmd-list { position: relative; max-height: min(52vh, 25rem); overflow-y: auto; padding: 0.5rem; overscroll-behavior: contain; }
+.landing .cmd-group { padding: 0.7rem 0.75rem 0.3rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.landing .cmd-item { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.8rem; min-height: 48px; padding: 0 0.75rem; border-radius: var(--radius-control); cursor: pointer; font-weight: 500; }
+.landing .cmd-item .icon-tile { width: 32px; height: 32px; background: var(--tint-teal); }
+.landing .cmd-item .icon { font-size: 1.1rem; color: var(--accent); }
+.landing .cmd-item mark { background: transparent; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.landing .cmd-item .kbd { margin-left: auto; }
+.landing .cmd-hl { position: absolute; z-index: 0; left: 0.5rem; right: 0.5rem; top: 0; height: 48px; border-radius: var(--radius-control); background: var(--tint-teal); pointer-events: none; transition: transform 0.28s var(--ease), height 0.28s var(--ease), opacity 0.2s; }
+.landing .cmd-empty { padding: 1.5rem; text-align: center; color: var(--ink-soft); }
+.landing .cmd-foot { display: flex; gap: 1.25rem; padding: 0.65rem 1rem; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--ink-soft); }
+.landing .cmd-foot span { display: inline-flex; align-items: center; gap: 0.35rem; }

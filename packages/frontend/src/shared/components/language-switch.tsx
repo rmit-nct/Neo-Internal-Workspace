@@ -11,7 +11,8 @@ const short: Record<Locale, string> = { en: "EN", vi: "VI" };
 
 // A two-button segmented switch (design source: the header of design/landing-page/index-v5.html).
 // The short codes are what sighted people see; each button's accessible name is the language's own name.
-export function LanguageSwitch({ className }: { className?: string }) {
+// `compact`: on phones only the other language shows, as one button. The navigation bar needs the room.
+export function LanguageSwitch({ className, compact = false }: { className?: string; compact?: boolean }) {
   const t = useTranslations("shell");
   const current = useLocale() as Locale;
   const router = useRouter();
@@ -45,6 +46,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
             onClick={() => choose(locale)}
             className={cn(
               "inline-flex h-8 min-w-10 items-center justify-center rounded-md px-2 text-sm font-semibold transition-colors duration-(--duration-fast) ease-standard pointer-coarse:min-h-10",
+              compact && pressed && "max-sm:hidden",
               pressed ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >

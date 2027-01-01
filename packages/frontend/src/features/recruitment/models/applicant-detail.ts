@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { toVietnamDay } from "@/shared/lib/format";
-import { chosenDepartments, positions, type Applicant, type Decision, type Department } from "./applicant";
+import { chosenDepartments, positions, type Applicant } from "./applicant";
+import { decisionsFor, notesFor, reviewShape } from "./review";
 
 // One application as GET /api/phase1/staff/applications/:id returns it (the key names come from the
 // registration form). Links are checked here, so a stored value that is not http(s) never reaches an <a href>.
@@ -14,6 +15,7 @@ export const applicantDetailSchema = z.object({
   email: z.string(),
   verified: z.string().refine((value) => !Number.isNaN(Date.parse(value))),
   status: z.string(),
+  ...reviewShape,
   fields: z.object({
     fullName: z.string(),
     dateOfBirth: z.string(),
@@ -38,8 +40,6 @@ type ApplicantDetailDto = z.output<typeof applicantDetailSchema>;
 /** The record does not carry the CV's size; the list row knows it, and the panel fills it in when rendering. */
 export function toApplicant(dto: ApplicantDetailDto): Applicant {
   const f = dto.fields;
-  const decisions: Partial<Record<Department, Decision>> = {};
-  for (const department of chosenDepartments(f)) decisions[department] = { status: "pending" };
   return {
     id: dto.id,
     spam: dto.spam ?? false,
@@ -58,6 +58,7 @@ export function toApplicant(dto: ApplicantDetailDto): Applicant {
     portfolioUrl: f.portfolioUrl,
     answers: { motivation: f.motivation, expectations: f.expectations, questions: f.questions },
     consentOn: toVietnamDay(f.consentOn),
-    decisions,
+    decisions: decisionsFor(dto, "cv", chosenDepartments(f)),
+    notes: { cv: notesFor(dto, "cv"), interview: notesFor(dto, "interview") },
   };
 }

@@ -35,6 +35,9 @@ export type Decision = {
   decidedOn?: string; // ISO date
 };
 
+/** The two review rounds. The interview only exists for departments that approved the CV. */
+export type RoundName = "cv" | "interview";
+
 export type Applicant = {
   id: string;
   spam?: boolean;
@@ -55,13 +58,29 @@ export type Applicant = {
   answers: { motivation: string; expectations: string; questions: string | null };
   consentOn: string;
   decisions: Partial<Record<Department, Decision>>;
+  /** Saved notes by round and department (single record only; never in the list). */
+  notes: Record<RoundName, Partial<Record<Department, string>>>;
 };
 
 /** What the list shows. The list endpoint leaves out phone, date of birth, answers and the CV link on purpose. */
 export type ApplicantSummary = Pick<
   Applicant,
   "id" | "fullName" | "email" | "school" | "major" | "semester" | "choice1" | "choice2" | "submittedOn" | "decisions"
-> & { cv: Pick<Applicant["cv"], "fileName" | "sizeBytes"> };
+> & {
+  cv: Pick<Applicant["cv"], "fileName" | "sizeBytes">;
+  /** The departments that interview this applicant (those that approved the CV) and their interview decisions. */
+  interview: { departments: Department[]; decisions: Partial<Record<Department, Decision>> };
+};
+
+/**
+ * The applicant as one round sees it: `decisions` holds that round's statuses, so the table, the counts and the
+ * tabs work the same for both rounds. The interview round lists only applicants that reached it.
+ */
+export function inRound(applicant: ApplicantSummary, round: RoundName): ApplicantSummary | null {
+  if (round === "cv") return applicant;
+  if (!applicant.interview.departments.length) return null;
+  return { ...applicant, decisions: applicant.interview.decisions };
+}
 
 /** The departments an applicant chose, in choice order, each once (both Marcom choices make one decision). */
 export function chosenDepartments(applicant: Pick<Applicant, "choice1" | "choice2">): Department[] {

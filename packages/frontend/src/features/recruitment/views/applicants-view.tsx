@@ -2,7 +2,8 @@
 
 import { MemberSignIn } from "@/shared/components/member-sign-in";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { CheckCircle, Tray } from "@phosphor-icons/react";
 import { ApplicantDetailSheet } from "../components/applicant-detail-sheet";
@@ -10,12 +11,17 @@ import { ApplicantList } from "../components/applicant-list";
 import { ApplicantTable } from "../components/applicant-table";
 import { DepartmentSplit } from "../components/department-split";
 import { ListMessage, ListSkeleton } from "../components/list-state";
+import { RejectDialog, type RejectTarget } from "../components/reject-dialog";
+import { RoundNotice } from "../components/round-notice";
+import type { ReviewControls } from "../components/review-sections";
 import { Tabs, TabsList, TabsTrigger, TabCount } from "@/shared/ui/tabs";
 import { departmentCounts, forView, viewCounts, type ListView } from "../applicant-status";
 import { useApplicants } from "../hooks/use-applicants";
+import { useRounds } from "../hooks/use-rounds";
+import { saveDecision, type DecisionChange } from "../services/recruitment-service";
 import { useStaff } from "@/shared/hooks/use-staff";
 import { scopeOf } from "../models/staff";
-import { scopeToDepartment, type ApplicantSummary } from "../models/applicant";
+import { inRound, scopeToDepartment, type ApplicantSummary, type Department, type RoundName } from "../models/applicant";
 
 // The recruitment desk on real data (tracker task 1, tasks/plan.md). The server decides which applicants
 // this account may see; the page shows them. Decisions are not part of this step (they come with the
@@ -28,7 +34,10 @@ export function ApplicantsView() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { state: listState, retry } = useApplicants();
+  const tDept = useTranslations("department");
+  const { state: listState, retry, applyReview } = useApplicants();
+  const { rounds, reload: reloadRounds } = useRounds();
+  const [rejectTarget, setRejectTarget] = useState<(RejectTarget & { round: RoundName }) | null>(null);
   const me = useStaff();
   // Wait for both answers, so a manager never sees every department for a moment.
   const state =
@@ -40,7 +49,14 @@ export function ApplicantsView() {
   const scope = me.status === "ready" ? scopeOf(me.staff) : null;
   const only = scope ? [scope] : undefined;
 
-  const applicants = state.status === "ready" ? state.applicants.map((a) => scopeToDepartment(a, scope)) : NONE;
+  // The round on show lives in the address too (?round=interview). The interview lists only the applicants
+  // that reached it; every count, tab and bar below works on that round's decisions.
+  const round: RoundName = searchParams.get("round") === "interview" ? "interview" : "cv";
+  const everyone = state.status === "ready" ? state.applicants : NONE;
+  const applicants = everyone.flatMap((a) => {
+    const inThisRound = inRound(a, round);
+    return inThisRound ? [scopeToDepartment(inThisRound, scope)] : [];
+  });
 
   // The open record lives in the address (?applicant=<id>), so it can be shared and Back closes it.
   const selectedId = searchParams.get("applicant");
@@ -60,6 +76,76 @@ export function ApplicantsView() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
+  function changeRound(next: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "cv") params.delete("round");
+    else params.set("round", next);
+    params.delete("view");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  // Saving a decision: the server answers with the applicant's decisions, which replace the old ones here.
+  async function decide(id: string, on: RoundName, department: Department, change: DecisionChange): Promise<boolean> {
+    try {
+      applyReview(id, await saveDecision(id, on, department, change));
+      reloadRounds();
+      return true;
+    } catch {
+      toast.error(t("decision.saveFailed"));
+      return false;
+    }
+  }
+
+  const statusOf = (id: string, on: RoundName, department: Department) => {
+    const a = everyone.find((x) => x.id === id);
+    return (on === "cv" ? a?.decisions : a?.interview.decisions)?.[department]?.status ?? "pending";
+  };
+
+  // Approve acts at once and offers Undo; Reject asks first (it names the consequence).
+  async function approve(id: string, on: RoundName, department: Department) {
+    const previous = statusOf(id, on, department);
+    if (!(await decide(id, on, department, { status: "approved" }))) return;
+    toast.success(t("toast.approved", { department: tDept(department) }), {
+      action: {
+        label: t("toast.undo"),
+        onClick: async () => {
+          if (await decide(id, on, department, { status: previous === "pending" ? null : previous }))
+            toast(t("toast.undone", { department: tDept(department) }));
+        },
+      },
+    });
+  }
+
+  // Focus after the confirm dialog: the button that opened it if it is still there (Cancel), else the panel's
+  // title, else the applicant's row. Never the page body.
+  const rejectOpener = useRef<{ element: Element | null; id: string }>({ element: null, id: "" });
+  function returnFocusAfterReject(event: Event) {
+    const { element, id } = rejectOpener.current;
+    const visible = (selector: string) =>
+      Array.from(document.querySelectorAll<HTMLElement>(selector)).find((el) => el.offsetParent !== null);
+    const target =
+      element instanceof HTMLElement && element.isConnected && element.matches("button")
+        ? element
+        : (visible('[role="dialog"] [data-slot="sheet-title"]') ?? visible(`[data-applicant-id="${id}"]`));
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
+  }
+
+  function requestReject(id: string, on: RoundName, department: Department) {
+    rejectOpener.current = { element: document.activeElement, id };
+    const found = everyone.find((a) => a.id === id);
+    const applicant = found && inRound(found, on);
+    if (applicant) setRejectTarget({ applicant, department, round: on, othersHidden: scope !== null });
+  }
+
+  async function confirmReject(target: RejectTarget & { round: RoundName }) {
+    setRejectTarget(null);
+    if (await decide(target.applicant.id, target.round, target.department, { status: "rejected" }))
+      toast.success(t("toast.rejected", { department: tDept(target.department) }));
+  }
+
   const lastOpenedId = useRef<string | null>(null);
   useEffect(() => {
     if (selectedId) lastOpenedId.current = selectedId;
@@ -67,6 +153,20 @@ export function ApplicantsView() {
 
   // The list row already knows the CV's size; the record itself does not carry it.
   const selectedCvBytes = applicants.find((a) => a.id === selectedId)?.cv.sizeBytes ?? null;
+
+  const selectedSummary = everyone.find((a) => a.id === selectedId);
+  const reviewControls: ReviewControls | null = selectedSummary
+    ? {
+        summary: scopeToDepartment(selectedSummary, scope),
+        scope,
+        notes: {},
+        sentRounds: (rounds?.rounds ?? []).filter((r) => r.state === "sent").map((r) => r.round),
+        onApprove: (on, department) => void approve(selectedSummary.id, on, department),
+        onReject: (on, department) => requestReject(selectedSummary.id, on, department),
+        onReset: (on, department) => void decide(selectedSummary.id, on, department, { status: null }),
+        onSaveNote: (department, note) => decide(selectedSummary.id, "interview", department, { note }),
+      }
+    : null;
 
   function close() {
     const params = new URLSearchParams(searchParams.toString());
@@ -104,17 +204,26 @@ export function ApplicantsView() {
       <header className="px-4 md:px-8">
         <div className="surface-tile grid gap-8 rounded-box border p-4 sm:p-5 md:p-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="animate-rise text-sm font-medium text-muted-foreground">{t("round")}</p>
+            <p className="animate-rise text-sm font-medium text-muted-foreground">{t(`rounds.${round}`)}</p>
             <h1 className="animate-rise text-2xl font-bold" style={{ "--i": 1 } as React.CSSProperties}>
               {t("title")}
             </h1>
             <p className="animate-rise max-w-[52ch] text-md text-muted-foreground" style={{ "--i": 2 } as React.CSSProperties}>
               {t("description")}
             </p>
+            <Tabs value={round} onValueChange={changeRound} className="animate-rise mt-4" style={{ "--i": 3 } as React.CSSProperties}>
+              <TabsList aria-label={t("rounds.label")} indicatorClassName="bg-foreground" className="rounded-full p-1">
+                {(["cv", "interview"] as const).map((key) => (
+                  <TabsTrigger key={key} value={key} className="px-3.5 data-[state=active]:bg-foreground data-[state=active]:text-background">
+                    {t(`rounds.${key}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
             <Tabs
               value={view}
               onValueChange={changeView}
-              className="animate-rise mt-4 lg:mt-auto lg:pt-6"
+              className="animate-rise mt-3 lg:mt-auto lg:pt-6"
               style={{ "--i": 3 } as React.CSSProperties}
             >
               <TabsList aria-label={t("tabs.label")} indicatorClassName="bg-foreground"
@@ -151,7 +260,13 @@ export function ApplicantsView() {
         </div>
       </header>
 
-      <div key={view} className="mt-4 px-4 md:px-8">
+      {me.status === "ready" && (
+        <div className="px-4 md:px-8">
+          <RoundNotice status={rounds?.rounds.find((r) => r.round === round)} asAdmin={scope === null} />
+        </div>
+      )}
+
+      <div key={`${round}-${view}`} className="mt-4 px-4 md:px-8">
         {state.status === "loading" && <ListSkeleton />}
 
         {state.status === "error" && <ListMessage failure={state.failure} onRetry={retry} />}
@@ -176,6 +291,8 @@ export function ApplicantsView() {
                   selectedId={selectedId}
                   justChanged={null}
                   onOpen={open}
+                  onApprove={(id, department) => void approve(id, round, department)}
+                  onReject={(id, department) => requestReject(id, round, department)}
                 />
               </div>
               <div className="md:hidden">
@@ -191,7 +308,8 @@ export function ApplicantsView() {
         )}
       </div>
 
-      <ApplicantDetailSheet id={selectedId} cvBytes={selectedCvBytes} scope={scope} onClose={close} onCloseAutoFocus={returnFocusToRow} />
+      <ApplicantDetailSheet id={selectedId} cvBytes={selectedCvBytes} scope={scope} review={reviewControls} onClose={close} onCloseAutoFocus={returnFocusToRow} />
+      <RejectDialog target={rejectTarget} onCancel={() => setRejectTarget(null)} onCloseAutoFocus={returnFocusAfterReject} onConfirm={(target) => void confirmReject(target as RejectTarget & { round: RoundName })} />
     </div>
   );
 }

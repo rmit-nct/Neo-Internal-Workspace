@@ -16,7 +16,7 @@ const answers = (focus: string) => ({
 const pending: Decision = { status: "pending" };
 const byManager = (status: DecisionStatus, decidedOn: string): Decision => ({ status, decidedBy: "manager", decidedOn });
 
-export const sampleApplicants: Applicant[] = [
+export const sampleApplicants: Omit<Applicant, "notes">[] = [
   {
     id: "app-01",
     fullName: "Nguyễn Văn A",
