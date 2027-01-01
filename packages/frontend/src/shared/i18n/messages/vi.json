@@ -469,6 +469,150 @@
       }
     }
   },
+  "tasks": {
+    "title": "Bảng task",
+    "create": "Tạo task",
+    "loading": "Đang tải bảng task",
+    "retry": "Thử lại",
+    "columns": "Các cột",
+    "emptyColumn": "Chưa có task",
+    "unassigned": "Chưa giao cho ai",
+    "overdue": "quá hạn",
+    "returned": "Cần sửa lại",
+    "undo": "Hoàn tác",
+    "edit": "Sửa task",
+    "delete": "Xóa task",
+    "deleted": "Đã xóa {title}",
+    "move": "Chuyển",
+    "moveNamed": "Chuyển {title}",
+    "itemCount": "{count} file và link",
+    "status": {
+      "todo": "Cần làm",
+      "in_progress": "Đang làm",
+      "waiting": "Chờ duyệt",
+      "done": "Hoàn thành"
+    },
+    "step": {
+      "start": "Bắt đầu task",
+      "putBack": "Chuyển về Cần làm",
+      "submit": "Gửi duyệt",
+      "withdraw": "Rút lại để sửa",
+      "approve": "Duyệt",
+      "return": "Yêu cầu sửa"
+    },
+    "stepDone": {
+      "start": "Đã bắt đầu {title}",
+      "putBack": "Đã chuyển {title} về Cần làm",
+      "submit": "Đã gửi {title} cho Project Lead",
+      "withdraw": "Đã rút lại {title}",
+      "approve": "Đã duyệt {title}",
+      "return": "Đã trả lại {title} kèm góp ý"
+    },
+    "empty": {
+      "title": "Chưa có task nào",
+      "lead": "Hãy tạo task đầu tiên và giao cho một người trong nhóm.",
+      "member": "Task sẽ hiện ở đây khi Project Lead tạo."
+    },
+    "error": {
+      "title": "Không tải được bảng task",
+      "hint": "Hãy kiểm tra kết nối rồi thử lại."
+    },
+    "actionError": {
+      "changed": "Task này vừa có thay đổi. Bảng đã được cập nhật lại.",
+      "size": "File lớn hơn 10 MB.",
+      "type": "File hoặc link này không được chấp nhận.",
+      "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+      "forbidden": "Bạn không có quyền làm việc này với task.",
+      "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+      "failed": "Chưa thực hiện được. Hãy kiểm tra kết nối rồi thử lại."
+    },
+    "detail": {
+      "assignee": "Người thực hiện",
+      "due": "Deadline",
+      "attachments": "File đính kèm",
+      "evidence": "Minh chứng",
+      "reviews": "Lịch sử duyệt",
+      "approved": "{name} đã duyệt, {date}",
+      "returned": "{name} yêu cầu sửa, {date}",
+      "formerLead": "Lead cũ",
+      "needsEvidence": "Hãy thêm ít nhất một file, ảnh hoặc link làm minh chứng. Sau đó bạn mới gửi duyệt được.",
+      "none": {
+        "attachment": "Không có file đính kèm",
+        "evidence": "Chưa có minh chứng"
+      }
+    },
+    "items": {
+      "linkLabel": "Thêm link hoặc file",
+      "addLink": "Thêm link",
+      "addFile": "Chọn file",
+      "remove": "Xóa {name}",
+      "rule": "File PDF, ảnh, Office, văn bản hoặc ZIP, tối đa 10 MB.",
+      "full": "Tối đa {max} file và link.",
+      "error": {
+        "url": "Nhập địa chỉ đầy đủ, bắt đầu bằng https:// hoặc http://.",
+        "type": "Chọn file PDF, ảnh, Office, văn bản hoặc ZIP và không phải file trống.",
+        "size": "Chọn file tối đa 10 MB."
+      }
+    },
+    "dialog": {
+      "approve": {
+        "title": "Duyệt {title}?",
+        "description": "Task chuyển sang Hoàn thành và sau đó không sửa được nữa.",
+        "cancel": "Hủy",
+        "confirm": "Duyệt"
+      },
+      "return": {
+        "title": "Yêu cầu sửa {title}?",
+        "description": "Task quay lại Đang làm. Người thực hiện sẽ thấy góp ý của bạn.",
+        "comment": "Cần sửa gì?",
+        "commentError": "Nhập góp ý, tối đa 1.000 ký tự.",
+        "cancel": "Hủy",
+        "confirm": "Gửi góp ý"
+      },
+      "delete": {
+        "title": "Xóa {title}?",
+        "description": "Task, file, minh chứng và lịch sử duyệt sẽ bị xóa với cả nhóm. Không thể hoàn tác.",
+        "cancel": "Giữ lại",
+        "confirm": "Xóa task"
+      }
+    },
+    "form": {
+      "createTitle": "Tạo task",
+      "editTitle": "Sửa task",
+      "description": "Cả nhóm đều xem được task. Người được giao sẽ nhận email khi còn dưới 24 giờ tới deadline.",
+      "title": "Tên task",
+      "assignee": "Giao cho",
+      "chooseAssignee": "Chọn một người",
+      "date": "Deadline",
+      "time": "Giờ (Việt Nam, UTC+7)",
+      "about": "Mô tả (không bắt buộc)",
+      "attachments": "File đính kèm (không bắt buộc)",
+      "create": "Tạo task",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu",
+      "cancel": "Hủy",
+      "created": "Đã tạo {title}",
+      "saved": "Đã lưu {title}",
+      "filesMissing": "Đã tạo task, nhưng có {count} file hoặc link chưa thêm được. Hãy mở task và thử lại.",
+      "checkFields": "Hãy kiểm tra {count} mục được đánh dấu.",
+      "fieldError": {
+        "title": "Nhập tên task, tối đa 120 ký tự.",
+        "description": "Mô tả tối đa 2.000 ký tự.",
+        "assignee": "Chọn một người trong nhóm.",
+        "date": "Chọn ngày.",
+        "past": "Deadline phải ở trong tương lai.",
+        "time": "Nhập giờ."
+      },
+      "saveError": {
+        "refused": "Máy chủ từ chối một mục. Hãy kiểm tra rồi thử lại.",
+        "changed": "Nhóm hoặc task vừa có thay đổi. Hãy tải lại trang rồi thử lại.",
+        "signin": "Phiên đăng nhập đã hết. Hãy tải lại trang và đăng nhập.",
+        "forbidden": "Chỉ Project Lead được sửa task.",
+        "rateLimited": "Quá nhiều yêu cầu. Hãy đợi vài phút rồi thử lại.",
+        "failed": "Không lưu được task. Hãy kiểm tra kết nối rồi thử lại."
+      }
+    }
+  },
   "workshops": {
     "semester": "Học kỳ hiện tại",
     "title": "Workshop",

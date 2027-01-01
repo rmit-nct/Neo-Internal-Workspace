@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowSquareOut, GithubLogo, LinkSimple, MagnifyingGlass, PencilSimple, VideoCamera, WarningCircle } from "@phosphor-icons/react";
 import { initials } from "@/shared/lib/format";
+import { TaskBoard } from "@/features/tasks";
 import { MemberSignIn } from "@/shared/components/member-sign-in";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
@@ -72,6 +73,7 @@ export function ProjectView({ id }: { id: string }) {
             )}
           </header>
           <Details project={state.data} />
+          <TaskBoard projectId={state.data.id} projectName={state.data.name} members={state.data.members} />
           {state.data.repo && (
             <section className="glass-table mt-4 flex flex-col gap-4 rounded-box border p-5 md:p-8">
               <h2 className="text-xl font-bold">{t("github.title")}</h2>

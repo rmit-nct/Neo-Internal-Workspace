@@ -18,6 +18,7 @@ import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
 import { rosterRoutes } from "./roster.mjs";
 import { projectRoutes } from "./projects.mjs";
 import { workshopRoutes } from "./workshops.mjs";
+import { taskRoutes } from "./tasks.mjs";
 
 const { sql, sign } = await connect();
 export const app = express();
@@ -258,6 +259,7 @@ recruitmentRoutes(api, { sql, reject, depts, sign, limiter });
 rosterRoutes(api, { sql, reject });
 projectRoutes(api, { sql, reject });
 workshopRoutes(api, { sql, reject });
+taskRoutes(api, { sql, reject, limiter });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;

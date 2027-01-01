@@ -5,11 +5,9 @@ const STATUSES = ["planning", "active", "paused", "done"];
 const MAX_MEMBERS = 50;
 const MAX_LINKS = 12;
 
-export function projectRoutes(api, { sql, reject }) {
+/** Who may read which project. The task board asks the same question, so both use this one answer. */
+export function projectAccess({ sql, reject }) {
   const isTechManager = (staff) => staff.role === "manager" && staff.dept === "tech";
-  const mustManage = (req) => {
-    if (!isTechManager(req.staff)) reject("Tech Manager access required.", 403);
-  };
   const currentSemester = async () => {
     const [row] = await sql("SELECT id FROM niw_private.semester WHERE is_current");
     if (!row) reject("No current semester.", 409);
@@ -35,6 +33,14 @@ export function projectRoutes(api, { sql, reject }) {
     if (!row) reject("Unknown project.", 404);
     return row;
   }
+  return { isTechManager, currentSemester, visible, viewer, findProject };
+}
+
+export function projectRoutes(api, { sql, reject }) {
+  const { isTechManager, currentSemester, visible, viewer, findProject } = projectAccess({ sql, reject });
+  const mustManage = (req) => {
+    if (!isTechManager(req.staff)) reject("Tech Manager access required.", 403);
+  };
 
   function text(value, field, max, required = false) {
     if (typeof value !== "string") reject("Check " + field + ".");

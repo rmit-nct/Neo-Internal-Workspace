@@ -469,6 +469,150 @@
       }
     }
   },
+  "tasks": {
+    "title": "Task board",
+    "create": "New task",
+    "loading": "Loading the task board",
+    "retry": "Try again",
+    "columns": "Columns",
+    "emptyColumn": "Nothing here",
+    "unassigned": "Nobody yet",
+    "overdue": "overdue",
+    "returned": "Changes requested",
+    "undo": "Undo",
+    "edit": "Edit task",
+    "delete": "Delete task",
+    "deleted": "{title} deleted",
+    "move": "Move",
+    "moveNamed": "Move {title}",
+    "itemCount": "{count, plural, one {# file or link} other {# files and links}}",
+    "status": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "waiting": "Waiting for review",
+      "done": "Done"
+    },
+    "step": {
+      "start": "Start task",
+      "putBack": "Move back to To do",
+      "submit": "Submit for review",
+      "withdraw": "Take back from review",
+      "approve": "Approve",
+      "return": "Request changes"
+    },
+    "stepDone": {
+      "start": "{title} is in progress",
+      "putBack": "{title} is back in To do",
+      "submit": "{title} was sent to the Project Lead",
+      "withdraw": "{title} is in progress again",
+      "approve": "{title} is done",
+      "return": "{title} went back with your comment"
+    },
+    "empty": {
+      "title": "No tasks yet",
+      "lead": "Create the first task and give it to someone in the team.",
+      "member": "Tasks appear here when the Project Lead creates them."
+    },
+    "error": {
+      "title": "The task board could not be loaded",
+      "hint": "Check your connection, then try again."
+    },
+    "actionError": {
+      "changed": "This task has changed in the meantime. The board is up to date again.",
+      "size": "The file is larger than 10 MB.",
+      "type": "This file or link was not accepted.",
+      "signin": "Your session has ended. Reload the page and sign in.",
+      "forbidden": "You cannot do this with this task.",
+      "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+      "failed": "That did not work. Check your connection, then try again."
+    },
+    "detail": {
+      "assignee": "Assigned to",
+      "due": "Deadline",
+      "attachments": "Attachments",
+      "evidence": "Evidence",
+      "reviews": "Review history",
+      "approved": "Approved by {name}, {date}",
+      "returned": "Changes requested by {name}, {date}",
+      "formerLead": "a former lead",
+      "needsEvidence": "Add at least one file, image or link as evidence. Then you can submit the task for review.",
+      "none": {
+        "attachment": "No attachments",
+        "evidence": "No evidence yet"
+      }
+    },
+    "items": {
+      "linkLabel": "Add a link or a file",
+      "addLink": "Add link",
+      "addFile": "Choose file",
+      "remove": "Remove {name}",
+      "rule": "PDF, image, Office, text or ZIP file, up to 10 MB.",
+      "full": "Up to {max} files and links.",
+      "error": {
+        "url": "Enter a full address that starts with https:// or http://.",
+        "type": "Choose a PDF, image, Office, text or ZIP file that is not empty.",
+        "size": "Choose a file of up to 10 MB."
+      }
+    },
+    "dialog": {
+      "approve": {
+        "title": "Approve {title}?",
+        "description": "The task moves to Done. It cannot be changed after that.",
+        "cancel": "Cancel",
+        "confirm": "Approve"
+      },
+      "return": {
+        "title": "Request changes to {title}?",
+        "description": "The task goes back to In progress. The person who does it sees your comment.",
+        "comment": "What should change?",
+        "commentError": "Write a comment of up to 1,000 characters.",
+        "cancel": "Cancel",
+        "confirm": "Request changes"
+      },
+      "delete": {
+        "title": "Delete {title}?",
+        "description": "The task, its files, evidence and review history are deleted for the whole team. This cannot be undone.",
+        "cancel": "Keep task",
+        "confirm": "Delete task"
+      }
+    },
+    "form": {
+      "createTitle": "New task",
+      "editTitle": "Edit task",
+      "description": "The whole team sees the task. The person you choose gets an email when the deadline is less than 24 hours away.",
+      "title": "Task name",
+      "assignee": "Assign to",
+      "chooseAssignee": "Choose a person",
+      "date": "Deadline",
+      "time": "Time (Vietnam, UTC+7)",
+      "about": "Description (optional)",
+      "attachments": "Attachments (optional)",
+      "create": "Create task",
+      "save": "Save changes",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "created": "{title} created",
+      "saved": "{title} saved",
+      "filesMissing": "The task was created, but {count, plural, one {# attachment} other {# attachments}} could not be added. Open the task and try again.",
+      "checkFields": "Check the {count, plural, one {# field} other {# fields}} marked above.",
+      "fieldError": {
+        "title": "Enter a name of up to 120 characters.",
+        "description": "Keep the description under 2,000 characters.",
+        "assignee": "Choose someone in the team.",
+        "date": "Choose a date.",
+        "past": "The deadline must be in the future.",
+        "time": "Enter a time."
+      },
+      "saveError": {
+        "refused": "The server refused one of the fields. Check them and try again.",
+        "changed": "The team or the task has changed. Reload the page and try again.",
+        "signin": "Your session has ended. Reload the page and sign in.",
+        "forbidden": "Only the Project Lead can change tasks.",
+        "rateLimited": "Too many requests. Wait a few minutes, then try again.",
+        "failed": "The task could not be saved. Check your connection, then try again."
+      }
+    }
+  },
   "workshops": {
     "semester": "Current semester",
     "title": "Workshops",

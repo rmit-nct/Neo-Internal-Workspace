@@ -59,6 +59,16 @@ export async function apiPostCsv<S extends z.ZodType>(path: string, csv: string,
   return parsed.data;
 }
 
+/** POST a form that may hold a file and check the JSON answer, with the same failure handling as `apiGet`. */
+export async function apiPostForm<S extends z.ZodType>(path: string, form: FormData, schema: S): Promise<z.output<S>> {
+  // No Content-Type here: the browser adds it together with the boundary between the parts.
+  const response = await fetch(BASE + path, { method: "POST", cache: "no-store", body: form });
+  if (!response.ok) throw new ApiError(response.status);
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) throw new ApiError(502);
+  return parsed.data;
+}
+
 /** PATCH a JSON body and check the JSON answer, with the same failure handling as `apiGet`. */
 export async function apiPatch<S extends z.ZodType>(path: string, body: unknown, schema: S): Promise<z.output<S>> {
   const response = await fetch(BASE + path, {
@@ -78,3 +88,6 @@ export async function apiDelete(path: string): Promise<void> {
   const response = await fetch(BASE + path, { method: "DELETE", cache: "no-store" });
   if (!response.ok) throw new ApiError(response.status);
 }
+
+/** The address of a file, for a download link. The sign-in cookie goes with it. */
+export const apiHref = (path: string): string => BASE + path;
