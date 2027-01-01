@@ -128,7 +128,10 @@ export function rosterRoutes(api, { sql, reject }) {
     const removed = await sql(
       `DELETE FROM niw_private.roster_member r USING niw_private.app_user u
         WHERE r.user_id = u.id AND r.semester_id = $4 AND ${target} RETURNING r.user_id`,
-      [...targetParams(req), await currentSemester()]);
+      [...targetParams(req), await currentSemester()]).catch(error => {
+        if (error.constraint === "member_fee_roster_fk") reject("An issued fee requires this roster entry.", 409);
+        throw error;
+      });
     if (!removed.length) reject("Unknown member.", 404);
     res.sendStatus(204);
   });

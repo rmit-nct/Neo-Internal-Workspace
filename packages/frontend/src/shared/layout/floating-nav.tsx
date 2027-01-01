@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { IdentificationCard, UserCircle, CalendarDots, EnvelopeSimple, GearSix, SignOut, SquaresFour, Sun, UsersThree, type Icon } from "@phosphor-icons/react";
+import { Receipt, IdentificationCard, UserCircle, CalendarDots, EnvelopeSimple, GearSix, SignOut, SquaresFour, Sun, UsersThree, type Icon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/shared/lib/utils";
 import { BrandMark } from "@/shared/components/brand-mark";
@@ -26,12 +26,13 @@ import { NAV_COOKIE } from "./nav-cookie";
 // More items join as their pages are built; a role only ever sees the items it can use (docs/DESIGN.md,
 // "Navigation and address"), so an item that not everyone can open says for whom it is. Below 1024px there are icons only, and on
 // phones the theme switch sits in the account menu, so that Admin's items fit without scrolling the bar.
-const items: { href: string; labelKey: "members" | "profile" | "overview" | "applicants" | "interviews" | "emails" | "settings"; Icon: Icon; roles: Staff["role"][] | null }[] = [
+const items: { href: string; labelKey: "fees" | "members" | "profile" | "overview" | "applicants" | "interviews" | "emails" | "settings"; Icon: Icon; roles: Staff["role"][] | null }[] = [
   { href: "/admin/overview", labelKey: "overview", Icon: SquaresFour, roles: ["admin"] },
   { href: "/admin/applicants", labelKey: "applicants", Icon: UsersThree, roles: ["admin", "manager"] },
   { href: "/admin/interviews", labelKey: "interviews", Icon: CalendarDots, roles: ["admin", "manager"] },
   { href: "/admin/emails", labelKey: "emails", Icon: EnvelopeSimple, roles: ["admin"] },
   { href: "/admin/members", labelKey: "members", Icon: IdentificationCard, roles: ["admin", "manager"] },
+  { href: "/member/fees", labelKey: "fees", Icon: Receipt, roles: ["member", "manager", "admin"] },
   { href: "/profile", labelKey: "profile", Icon: UserCircle, roles: null },
   { href: "/admin/settings", labelKey: "settings", Icon: GearSix, roles: ["admin"] },
 ];

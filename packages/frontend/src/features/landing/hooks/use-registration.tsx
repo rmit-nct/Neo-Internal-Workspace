@@ -11,8 +11,19 @@ export function RegistrationProvider({ children }: { children: React.ReactNode }
   const [registration, setRegistration] = useState<Registration | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    getRegistration(controller.signal).then(setRegistration, () => {}); // unknown stays neutral, the link to the form works
-    return () => controller.abort();
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      try {
+        const next = await getRegistration(controller.signal);
+        if (!controller.signal.aborted) setRegistration(next);
+      } catch {
+        if (!controller.signal.aborted) setRegistration(null);
+      } finally {
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 15000);
+      }
+    }
+    void refresh();
+    return () => { controller.abort(); clearTimeout(timer); };
   }, []);
   return <RegistrationContext value={registration}>{children}</RegistrationContext>;
 }

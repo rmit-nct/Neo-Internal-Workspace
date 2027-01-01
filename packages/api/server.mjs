@@ -21,6 +21,8 @@ import { semesterRoutes } from "./src/modules/semesters/semesters.routes.mjs";
 import { interviewRoutes } from "./src/modules/interviews/interviews.routes.mjs";
 import { emailRoutes } from "./src/modules/emails/emails.routes.mjs";
 import { recruitmentRoutes, visibleScope } from "./recruitment.mjs";
+import { memberFeeRoutes } from "./member-fee-routes.mjs";
+import { memberFeeWebhookRoutes } from "./member-fee-webhook.mjs";
 import { rosterRoutes } from "./roster.mjs";
 
 const sendApplicantCode = applicantMailer(process.env, localDir);
@@ -239,6 +241,7 @@ api.post("/applications", limiter(30), upload, async (req, res) => {
     reject("Already submitted, code used, or registration closed.", 409);
   res.status(201).json({ id, status: "Pending review" });
 });
+memberFeeWebhookRoutes(api, { sql });
 authRoutes(api, { sql, limiter });
 api.get("/staff/me", (req, res) => res.json(req.staff));
 recruitmentRoutes(api, { sql, withTransaction, depts, sign });
@@ -246,6 +249,7 @@ semesterRoutes(api, { sql, withTransaction });
 interviewRoutes(api, { sql, withTransaction, depts, sign });
 emailRoutes(api, { sql });
 rosterRoutes(api, { sql, reject });
+memberFeeRoutes(api, { sql });
 api.put("/staff/semester", async (req, res) => {
   if (req.staff.role !== "admin") reject("Admin access required.", 403);
   const { starts, ends, opened } = req.body;
